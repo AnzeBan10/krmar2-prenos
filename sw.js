@@ -1,5 +1,5 @@
 /* Krmar 2 – service worker: deluje brez povezave po prvem nalaganju */
-const V='krmar2-v10t';
+const V='krmar2-v10u';
 const CORE=["./", "./index.html", "./three.min.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./fonts/fonts.css", "./fonts/bc-400-ext.woff2", "./fonts/bc-400.woff2", "./fonts/bc-500-ext.woff2", "./fonts/bc-500.woff2", "./fonts/bc-600-ext.woff2", "./fonts/bc-600.woff2", "./fonts/bc-700-ext.woff2", "./fonts/bc-700.woff2", "./fonts/is-normal-ext.woff2", "./fonts/is-normal.woff2", "./fonts/is-italic-ext.woff2", "./fonts/is-italic.woff2"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});

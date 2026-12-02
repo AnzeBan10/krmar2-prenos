@@ -492,7 +492,7 @@ body.sailhide #b-sail,body.sailhide #b-auto,body.sailhide #sl-sheet{display:none
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v10.16';window.APP_BUILD="29937163";
+window.APP_VER='v10.17';window.APP_BUILD="29937203";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -2202,9 +2202,18 @@ function funnel(M,o){
     M.bx(x-0.5,x+0.5,o.y0+o.h*0.08,o.y0+o.h*0.98,o.f-o.r*0.95-0.15,o.f-o.r*0.95,cc(0x3a3e42));
   }
 }
+const HOUSE_DECKS=[];
 function lifeboats(M,H,f,y,w,n){
-  const o=cc(0xe0601c),g=cc(0xcfd0c8);
-  for(const sd of[-1,1])for(let i=0;i<n;i++){const ff=f+i*8.5;M.bx(sd*w-1.2,sd*w+1.2,y,y+2.2,ff-3.5,ff+3.5,o);M.bx(sd*w-1.25,sd*w+1.25,y+0.9,y+1.15,ff-3.6,ff+3.6,g);}
+  const o=cc(0xe0601c),g=cc(0xcfd0c8),pl=cc(0x6b7176);
+  let outer=false;
+  {let best=null,bd=0.7;for(const d of HOUSE_DECKS){const dy=Math.min(Math.abs(d.y0-y),Math.abs(d.y1-y));if(dy<bd&&f>=d.a-0.5&&f<=d.b+0.5){bd=dy;best=d;}}if(best){w=best.w;outer=true;}}   // polna nadgradnja: čoln visi ob steni na ploščadi
+  for(const sd of[-1,1])for(let i=0;i<n;i++){const ff=f+i*8.5;
+    if(outer){ // ploščad na steni nadgradnje + čoln na njej (prej je čoln lebdel ob steni)
+      const x0=sd*(w-0.15),x1=sd*(w+2.7);M.bx(Math.min(x0,x1),Math.max(x0,x1),y-0.18,y,ff-3.8,ff+3.8,pl);
+      for(const q of[-3.4,3.4]){const xa=sd*(w+0.1),xb=sd*(w+2.5);M.bx(Math.min(xa,xb),Math.max(xa,xb),y-0.18-1.1,y-0.18,ff+q-0.05,ff+q+0.05,pl);}   // opornika pod ploščadjo
+      M.bx(Math.min(sd*(w+0.1),sd*(w+2.6)),Math.max(sd*(w+0.1),sd*(w+2.6)),y,y+2.2,ff-3.5,ff+3.5,o);M.bx(Math.min(sd*(w+0.05),sd*(w+2.65)),Math.max(sd*(w+0.05),sd*(w+2.65)),y+0.9,y+1.15,ff-3.6,ff+3.6,g);
+    }else{M.bx(sd*w-1.2,sd*w+1.2,y,y+2.2,ff-3.5,ff+3.5,o);M.bx(sd*w-1.25,sd*w+1.25,y+0.9,y+1.15,ff-3.6,ff+3.6,g);}
+  }
 }
 function shipCrane(M,x,f,y0,o){
   const ped=cc(0xd9d5c8),jib=cc(o.col||0xc9a43a),dk=cc(0x4a4f52);
@@ -2244,7 +2253,7 @@ function shipDetail(M,H,c){
     for(const sd of[-1,1]){M.bx(sd*xw-0.035,sd*xw+0.035,yb+0.04,yb+1.0,fa,fb,gr);M.bx(sd*xw-0.035,sd*xw+0.035,yb+0.94,yb+1.0,fa,fb,gr);
       for(let q=0;q<4;q++){const ff=fa+q*(fb-fa)/3;M.bx(sd*xw-0.04,sd*xw+0.04,yb+0.04,yb+0.98,ff-0.03,ff+0.03,gr);}
       // splavi za reševanje ob nadstavbi
-      for(let i=0;i<3;i++)cylH(M,sd*(w+0.45),yb-1.15-0,hs.f0+1.2+i*2.4,hs.f0+2.8+i*2.4,0.34,i%2?or:wh,8);}
+      for(let i=0;i<3;i++)cylH(M,sd*((hs.wt!=null?hs.wt:w)+0.45),yb-1.15-0,hs.f0+1.2+i*2.4,hs.f0+2.8+i*2.4,0.34,i%2?or:wh,8);}
   }
   // posadka in potniki na palubi
   {const rgv=(k)=>{let h=(k*2654435761)>>>0;return()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296;};},R=rgv((L*13|0)+ty.length*7);
@@ -2338,23 +2347,45 @@ function winBand(MW,H,x,y0,y1,f0,f1,step,both){
 }
 function house2(M,MW,H,o){
   const dh=o.dh||2.9,fr=cc(0xcfd0c8),dk=cc(0x555a5e);let f0=o.f0,f1=o.f1,w=o.w,y=o.y0;const col=cc(o.col||0xe6e4dc);
+  /* v10.16b: nadgradnja je enako široka kot most in trup (ne več ožji blok z mostom, ki štrli ven): vsaka paluba sledi širini trupa pri palubi (zožitev krme),
+     ostane le ozek rob (hodnik) ob ogradi. Stranski (sekundarni) bloki so lahko ozki: o.full===false */
+  const full=o.full!==false,hwA=f=>H.hbDAt(f)*0.965,SEG=6,dkRec=[];
   for(let j=0;j<o.n;j++){
-    M.bx(-w,w,y,y+dh,f0,f1,col);
-    winBand(MW,H,w,y+dh*0.3,y+dh*0.72,f0+1.2,f1-2.0,Math.max(1.8,dh*0.75));
-    if(j>=o.n-2)MW.bx(-w+0.4,w-0.4,y+dh*0.3,y+dh*0.75,f1,f1+0.07,cc(0xffffff));
-    M.bx(-w-0.1,w+0.1,y+dh-0.1,y+dh,f0-0.1,f1+0.1,fr); // balkon / ograja
-    y+=dh;f0+=o.s0||0;f1-=o.s1||0;w*=o.sw||0.95;
+    if(full){
+      const ns=Math.max(1,Math.round((f1-f0)/SEG)),sl=(f1-f0)/ns;
+      for(let q=0;q<ns;q++){
+        const a=f0+q*sl,b=a+sl,ws=Math.min(hwA(a),hwA(b))*(1-0.004*j);
+        M.bx(-ws,ws,y,y+dh,a,b+(q===ns-1?0:0.02),col);
+        winBand(MW,H,ws,y+dh*0.3,y+dh*0.72,a+(q===0?1.2:0.1),b-(q===ns-1?2.0:0.1),Math.max(1.8,dh*0.75));
+        M.bx(-ws-0.1,ws+0.1,y+dh-0.1,y+dh,a-(q===0?0.1:0),b+(q===ns-1?0.1:0.02),fr);
+        dkRec.push({y0:y,y1:y+dh,a,b,w:ws});
+        if(q===ns-1)w=ws;
+      }
+      if(j>=o.n-2){const wf=Math.min(hwA(f1-1),hwA(f1))*(1-0.004*j);MW.bx(-wf+0.4,wf-0.4,y+dh*0.3,y+dh*0.75,f1,f1+0.07,cc(0xffffff));}
+    }else{
+      M.bx(-w,w,y,y+dh,f0,f1,col);
+      winBand(MW,H,w,y+dh*0.3,y+dh*0.72,f0+1.2,f1-2.0,Math.max(1.8,dh*0.75));
+      if(j>=o.n-2)MW.bx(-w+0.4,w-0.4,y+dh*0.3,y+dh*0.75,f1,f1+0.07,cc(0xffffff));
+      M.bx(-w-0.1,w+0.1,y+dh-0.1,y+dh,f0-0.1,f1+0.1,fr); // balkon / ograja
+      dkRec.push({y0:y,y1:y+dh,a:f0,b:f1,w});
+    }
+    y+=dh;f0+=o.s0||0;f1-=o.s1||0;if(!full)w*=o.sw||0.95;
   }
-  const wf0=f1-5.6,wf1=f1+0.3,yb=y,bw=o.wing==null?w+4:o.wing,bh=3.0;
+  const wf0=f1-5.6,wf1=f1+0.3,yb=y,bh=3.0,wTop=w;
+  // krilo mostu: pri polni širini enako široko kot nadgradnja (+ majhen previs), sicer kot prej
+  const bw=full?Math.min(w+0.5,hwA(wf1+0.9)+0.5):(o.wing==null?w+4:o.wing);
   M.bx(-bw,bw,yb,yb+bh,wf0,wf1+0.9,col);
   MW.bx(-bw+0.4,bw-0.4,yb+1.0,yb+2.5,wf1+0.9,wf1+0.97,cc(0xffffff));
   for(const sg of[-1,1])MW.bx(sg>0?bw:-bw-0.07,sg>0?bw+0.07:-bw,yb+1.0,yb+2.5,wf0+0.6,wf1+0.5,cc(0xffffff));
-  M.bx(-w-0.3,w+0.3,yb+bh,yb+bh+0.15,wf0-0.4,wf1+1.0,dk);
+  M.bx(-bw-0.3,bw+0.3,yb+bh,yb+bh+0.15,wf0-0.4,wf1+1.0,dk);
   const mf=(f0+f1)/2-1.5,mh=(o.mast||9)+1.4;
   M.cyl([0,yb+bh+0.1,mf],[0,yb+mh,mf],0.3,0.12,6,cc(0xc9ced3),false);
   M.bx(-1.9,1.9,yb+mh*0.62,yb+mh*0.62+0.18,mf-0.25,mf+0.25,cc(0x888e95));
   M.bx(-1.0,1.0,yb+bh+0.15,yb+bh+0.9,mf-1.0,mf+1.0,cc(0x8a9096));
-  return {top:yb+bh+0.15,yb,w,f0,f1,bw,br:{y0:yb,y1:yb+bh,f0:wf0,f1:wf1+0.9,hw:bw}};
+  if(full)HOUSE_DECKS.push(...dkRec);
+  /* w: širina za okrasje (krilne ploščadi so pri w+3,6 oz. w+2,4 → ob robu mostu); wt: širina zgornje palube bloka (rešilni splavi ob steni) */
+  const wRet=full?Math.max(1.5,bw-(H.L>150?3.2:2.0)):w;
+  return {top:yb+bh+0.15,yb,w:wRet,wt:wTop,f0,f1,bw,br:{y0:yb,y1:yb+bh,f0:wf0,f1:wf1+0.9,hw:bw}};
 }
 function contBays(CM,H,zones,dk,maxT,pitch,rowsMax,lod,col0){
   const base=dk+1.7;
@@ -2418,7 +2449,7 @@ function buildShip(id,opt){
   opt=opt||{};
   const D=SHIPDEF[id],P=VESSELS[id],S=SHIPSTYLE[id],L=D.len,B=D.beam,T=D.T,ty=D.type;
   const M=new Mesher(),MW=new Mesher(),CM=[new Mesher(),new Mesher(),new Mesher()],X=new THREE.Group();
-  FUNNELS.length=0;CDEC.length=0;
+  FUNNELS.length=0;CDEC.length=0;HOUSE_DECKS.length=0;
   const res={g:X,P,L,B,cam:{},ship:true,yOff:0,def:D};
   const H=mkHull(M,{L,B,dK:T,fd:S.fb,bowRise:S.sheerB,sternRise:S.sheerB*0.25,sm:S.sm,tr:S.tr,bp:S.bp,sp:S.sp,rMid:0.985,rBow:S.rB,rStern:S.rS,cw:0.99,cd:0.15,flatKeel:S.fk,kStern:S.kS,kBow:S.kB,
     N:opt.lod?24:(L>250?40:32),railH:Math.min(1.8,0.9+L*0.002),bootH:Math.min(1.4,0.04*T+0.3),camber:0.25,cols:{anti:S.anti,boot:S.boot,top:S.top,rail:S.rail},deckCol:()=>S.deck});
@@ -2440,7 +2471,7 @@ function buildShip(id,opt){
     const bf0=af(cfg.b[0]),bf1=bf0+L*cfg.b[1],w=B*cfg.b[3]*0.5;
     hs=house2(M,MW,H,{f0:bf0,f1:bf1,w,y0:dk((bf0+bf1)/2)+1.7,n:cfg.b[2],dh:(id==='s_feeder'||id==='s_mfeed')?2.8:3.1,col:0xe4e2da,s0:0.2,s1:0.1,sw:0.96,mast:id==='s_ulcv'?14:9});
     let ef=null;
-    if(cfg.e){const f0=af(cfg.e[0]),f1=f0+L*cfg.e[1];ef=house2(M,MW,H,{f0,f1,w:B*0.115,y0:dk(f0)+1.7,n:cfg.e[2],dh:3.1,col:0xdcdad2,sw:0.94,mast:0});
+    if(cfg.e){const f0=af(cfg.e[0]),f1=f0+L*cfg.e[1];ef=house2(M,MW,H,{full:false,f0,f1,w:B*0.115,y0:dk(f0)+1.7,n:cfg.e[2],dh:3.1,col:0xdcdad2,sw:0.94,mast:0});
       funnel(M,{f:(f0+f1)/2,y0:ef.top-0.1,h:B*0.17,r:B*0.065,col:S.top,band:0xd7d2c4});}
     else{funnel(M,{f:bf0+L*0.02,y0:hs.yb-6,h:11,r:2.6,col:S.top,band:0xd7d2c4});}
     lifeboats(M,H,bf0+1,dk(bf0)+1.7+3.1*2,w+0.4,1);
@@ -2520,13 +2551,13 @@ function buildShip(id,opt){
       // kontejnerji na palubi
       contBays(CM,H,[[hf0+4,hf1-4,0.28]],dk(0),4,13.4,6,opt.lod,0x23405e);}
     if(ty==='coast'){ M.cyl([0,dk(af(0.92)),af(0.92)],[0,dk(af(0.92))+8,af(0.92)],0.3,0.14,6,K(0xc9ced3),false);}
-    lifeboats(M,H,bf0+1,dk(bf0)+nD*2.8,bw*0.5*0.95,1);
+    lifeboats(M,H,bf0+1,dk(bf0)+(nD-1)*2.8,bw*0.5*0.95,1);
     if(ty!=='coast')fo();
     cams(hs,hs.top);
   }else if(ty==='heavy'){
     const bf0=af(0.78);hs=house2(M,MW,H,{f0:bf0,f1:bf0+L*0.1,w:B*0.34,y0:dk(bf0),n:5,dh:3.0,col:0xe6e4dc,s0:0.3,s1:0.2,sw:0.95,mast:9});
     // krmna hiša + dimnik
-    const ef=house2(M,MW,H,{f0:af(0.03),f1:af(0.03)+16,w:B*0.2,y0:dk(af(0.04)),n:3,dh:3.0,col:0xdcdad2,sw:0.94,mast:0});
+    const ef=house2(M,MW,H,{full:false,f0:af(0.03),f1:af(0.03)+16,w:B*0.2,y0:dk(af(0.04)),n:3,dh:3.0,col:0xdcdad2,sw:0.94,mast:0});
     funnel(M,{f:af(0.03)+5,y0:ef.top-0.5,h:6,r:1.8,col:S.top,band:0xd7d2c4});
     const hf0=af(0.12),hf1=af(0.52);
     for(let i=0;i<2;i++){const a=hf0+i*(hf1-hf0)/2+0.5,b=hf0+(i+1)*(hf1-hf0)/2-0.5,fm=(a+b)/2,w=hw(fm)*0.7;M.bx(-w,w,dk(fm),dk(fm)+1.6,a,b,K(0x6a6e70));M.bx(-w+0.4,w-0.4,dk(fm)+1.6,dk(fm)+1.75,a+0.3,b-0.3,K(0x484c4e));}
@@ -2871,22 +2902,30 @@ function buildTug(opt){
   const H=mkHull(M,{L,B,dK:4.4,fd:2.6,bowRise:0.8,sternRise:0.0,sm:0.45,tr:0.9,bp:2.4,sp:1.8,rMid:0.98,rBow:0.8,rStern:0.95,cw:0.95,cd:0.2,flatKeel:0.4,N:22,railH:0.4,bootH:0.4,kStern:0.6,kBow:0.5,
     cols:{anti:0x3a2320,boot:0x111111,top:0xc4332a,rail:0x1a1c1e},deckCol:()=>0x4b5256});
   const W=cc(0xe6e4dc),dk=cc(0x2a2f33);
-  M.bx(-4.0,4.0,2.6,5.2,-5.5,5.5,W,{f1s:-1.5,ix:0.1});M.bx(-3.4,3.4,5.2,7.4,-4.0,3.8,W,{f1s:-1.0});
-  windowBand(M,3.4,5.8,6.8,-3.5,3.2,1.3,cc(GLASS),cc(0xcfd0c8));
-  M.bx(-3.4+0.3,3.4-0.3,5.9,6.9,3.8,3.9,cc(GLASS));
+  /* v10.16b: ladijska hišica je široka skoraj kot trup (prej ozek blok na sredini) in ima steklo na vseh straneh (stekla prej sploh ni bilo vidnega –
+     steklo se risa v ločeni prosojni mreži, ki je remorker ni imel) */
+  const hwT=f=>H.hbDAt(f)*0.93,w1=Math.min(4.6,hwT(5.5),hwT(-5.5)),w2=w1-0.45,GL=cc(GLASS),FR=cc(0xcfd0c8);
+  M.bx(-w1,w1,2.6,5.2,-5.5,5.5,W,{f1s:-1.2,ix:0.1});M.bx(-w2,w2,5.2,7.4,-4.0,3.6,W);
+  windowBand(M,w1,3.9,4.8,-4.4,3.2,1.5,GL,FR);                    // okenca spodnje hišice
+  windowBand(M,w2,5.75,6.85,-3.5,3.1,1.3,GL,FR);                   // okna poveljniškega mostu (boki)
+  M.bx(-w2+0.35,w2-0.35,5.75,6.85,3.6,3.66,GL);M.bx(-w2+0.35,w2-0.35,5.75,6.85,-4.06,-4.0,GL);   // čelno in zadnje okno
+  for(const x of[-w2*0.5,0,w2*0.5])M.bx(x-0.05,x+0.05,5.72,6.88,3.59,3.68,FR);
+  M.bx(-w2-0.1,w2+0.1,7.4,7.52,-4.15,3.75,cc(0xcfd0c8));           // streha z robom
   M.cyl([0,5.2,-6.0],[0,10.4,-6.0],1.6,1.3,12,cc(0xc4332a),true);M.cyl([0,9.4,-6.0],[0,9.9,-6.0],1.62,1.32,12,cc(0x111111),false);
   M.bx(-0.3,0.3,7.4,9.6,0.5,1.0,cc(0x888e95));
   for(let i=-3;i<=3;i++)M.bx(-1.4,1.4,1.2,1.9,L*0.5-0.6+0.01*i,L*0.5+0.3,dk); // odbijač na premcu
   M.cyl([-B/2*0.96,2.0,-L*0.5+4],[B/2*0.96,2.0,-L*0.5+4],0.35,0.35,8,dk,true);
   weather(M,0.4,3,0.7);
-  const mat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:30,specular:0x1c1c1c}),hull=new THREE.Mesh(M.build(),mat);hull.castShadow=true;hull.receiveShadow=true;X.add(hull);
+  const mat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:30,specular:0x1c1c1c}),tgeo=M.build(),hull=new THREE.Mesh(tgeo,mat);hull.castShadow=true;hull.receiveShadow=true;X.add(hull);
+  if(M.IG.length){const gg=new THREE.BufferGeometry();gg.setAttribute('position',tgeo.attributes.position);gg.setAttribute('color',tgeo.attributes.color);gg.setAttribute('normal',tgeo.attributes.normal);gg.setIndex(M.IG);
+    const gm=new THREE.Mesh(gg,new THREE.MeshPhongMaterial({vertexColors:true,transparent:true,opacity:0.38,shininess:90,specular:0x8fb0c4,depthWrite:false,side:THREE.DoubleSide}));gm.renderOrder=3;gm.frustumCulled=false;X.add(gm);res.glass=gm;}
   // napisi in podrobnosti
   {const tn=['PETER','VELA','SOČA','MIRNA'][(opt&&opt.i!=null?opt.i:((Math.random()*4)|0))%4];
    const nm=textTex('KOPER TUG '+tn,{col:0xffffff,w:512,h:64,ls:4,outline:'rgba(20,10,8,.55)'});
    const wX=mkWallX(H,L);
    for(const sd of[-1,1]){
      X.add(hullDecal(nm,9,1.15,1.8,1.95,sd,0.06,wX));                                   // ime na boku trupa (sledi obliki trupa)
-     X.add(hullDecal(textTex('10 t BP '+((480000/9810)|0),{col:0xf4f1e6,w:256,h:48,ls:2,fw:'600'}),4.2,0.8,-1.0,3.9,sd,0,()=>4.03)); // vlečna sila na steni ladijske hišice
+     X.add(hullDecal(textTex('10 t BP '+((480000/9810)|0),{col:0xf4f1e6,w:256,h:48,ls:2,fw:'600'}),4.2,0.8,-1.0,3.2,sd,0,()=>w1+0.0)); // vlečna sila na steni ladijske hišice
      X.add(cylDecal(emblemTex('KT','#14304f','#ffcf3a'),2.2,2.2,0,7.7,-6.0,1.6,1.3,5.2,10.4,sd,0.05));  // znak na dimniku (ovit okoli valja)
      X.add(hullDecal(draftTex(1,4),0.5,2.4,-(L/2-1.4),0.4,sd,0.05,wX));                       // ugrezne oznake
    }
@@ -7865,17 +7904,23 @@ function navFixSpec(res,pts){
     // 1) ob svetilki je stena ali jambor (≤0.6 m): pritrditev z roko
     for(const d of[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){
       const h=hit(o,new THREE.Vector3(d[0],d[1],d[2]),0.6);
-      if(h){spec.push({i,arm:[p.x+d[0]*h.distance,p.y,p.f-d[2]*h.distance]});kind='arm';break;}
+      if(h){spec.push({i,t:'arm',arm:[p.x+d[0]*h.distance,p.y,p.f-d[2]*h.distance]});kind='arm';break;}
     }
     if(kind)return;
     // 2) pod svetilko je površina: jamborček do nje
     const dn=hit(V(p.x,p.y-u*0.5,p.f),new THREE.Vector3(0,-1,0),Math.max(14,L*0.1));
-    if(dn&&p.y-dn.point.y>u){spec.push({i,post:[p.x,dn.point.y,p.y-u,p.f]});return;}
-    if(dn){spec.push({i});return;}
+    if(dn&&p.y-dn.point.y>u){spec.push({i,t:'post',post:[p.x,dn.point.y,p.y-u,p.f]});return;}
+    if(dn){spec.push({i,t:'rest'});return;}
     // 3) ob trupu brez opore pod seboj: vodoraven nosilec proti simetrali
     const dir=p.x>0?-1:(p.x<0?1:0);
-    if(dir){const h=hit(o,new THREE.Vector3(dir,0,0),Math.max(3,Math.abs(p.x)+0.5));if(h){spec.push({i,arm:[p.x+dir*h.distance,p.y,p.f]});return;}}
-    spec.push({i});
+    if(dir){const h=hit(o,new THREE.Vector3(dir,0,0),Math.max(3,Math.abs(p.x)+0.5));if(h){spec.push({i,t:'arm2',arm:[p.x+dir*h.distance,p.y,p.f]});return;}}
+    // 4) svetilka je zunaj trupa (npr. bočna luč čolna ob zoženem premcu): premaknemo jo proti simetrali na prvo trdno površino pod njo (paluba, ograja, streha)
+    const sg=p.x>=0?1:-1;
+    for(let t=1;t<=16;t++){
+      const xt=p.x-sg*Math.abs(p.x)*t*0.055,h=hit(V(xt,p.y+1.5,p.f),new THREE.Vector3(0,-1,0),Math.max(3,p.y*1.2+3));
+      if(h&&h.point.y>p.y-2.2&&h.point.y<p.y+1.2){spec.push({i,t:'moved',mv:[xt,p.y,p.f],post:[xt,h.point.y,Math.max(h.point.y+u*2,p.y-u),p.f]});return;}
+    }
+    spec.push({i,t:'float'});
   });
   return spec;
 }
@@ -7900,6 +7945,7 @@ function navFixApply(res,id,opt){
   if(opt.lod||!res.nav.length)return;
   let spec=NAVFIX[id];
   if(!spec){spec=NAVFIX[id]=navFixSpec(res,res.nav)||[];}
+  for(const q of spec)if(q.mv&&res.nav[q.i]){const n=res.nav[q.i];n.x=q.mv[0];n.y=q.mv[1];n.f=q.mv[2];}   // luč, ki je bila zunaj trupa, je premaknjena na oporo
   navFixBuild(res,res.nav,spec);
 }
 const _buildVessel0=buildVessel;
