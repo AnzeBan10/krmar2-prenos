@@ -492,7 +492,7 @@ body.sailhide #b-sail,body.sailhide #b-auto,body.sailhide #sl-sheet{display:none
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v10.9';window.APP_BUILD="29936634";
+window.APP_VER='v10.10';window.APP_BUILD="29936818";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -546,35 +546,35 @@ const VESSELS={
   jadrnica:{id:'jadrnica',name:'Jadrnica 31',cls:'Križarka',blurb:'Zanesljiva družinska jadrnica z motorčkom.',len:9.4,beam:3.1,draft:1.7,mass:5200,sail:true,
     sailA:42,dmin:9*D2R,dmax:92*D2R,hce:4.2,stab:33000,wh:600,keelA:1.5,
     r1:60,r2:55,r3:1800,vh:2.85,plane:0,cdax:1.6,cday:7,
-    turnR:2.4,vref:2.6,rmax:32*D2R,rrate:19*D2R,tmax:1500,tmaxR:900,vtop:3.2,rollT:3.2,cap:9,diff:2,wash:1.2,walk:0.5},
+    turnR:1.1,vref:2.6,rmax:32*D2R,rrate:19*D2R,tmax:2500,tmaxR:1500,kT:0.5,vtop:3.5,rollT:3.2,cap:9,diff:2,wash:1.2,walk:0.5},
   regatna:{id:'regatna',name:'Regatna 40',cls:'Regatna jadrnica',blurb:'Hitra, ostra in zahtevna. Velika jadra.',len:12.2,beam:3.7,draft:2.3,mass:6800,sail:true,
     sailA:88,dmin:8*D2R,dmax:92*D2R,hce:5.6,stab:115000,wh:900,keelA:2.8,
     r1:30,r2:28,r3:1500,vh:3.7,plane:0.12,cdax:2,cday:9,
-    turnR:2.9,vref:3.2,rmax:30*D2R,rrate:16*D2R,tmax:1800,tmaxR:1000,vtop:3.4,rollT:3.0,cap:9,diff:4,wash:1.2,walk:0.5},
+    turnR:1.0,vref:3.2,rmax:30*D2R,rrate:16*D2R,tmax:1700,tmaxR:900,kT:0.5,vtop:3.8,rollT:3.0,cap:9,diff:4,wash:1.2,walk:0.5},
   katamaran:{id:'katamaran',name:'Katamaran 35',cls:'Katamaran',blurb:'Zelo hiter in skoraj brez nagiba. Dva motorja.',len:10.6,beam:5.6,draft:0.95,mass:5200,sail:true,
     sailA:62,dmin:8*D2R,dmax:92*D2R,hce:5.0,stab:95000,wh:350,keelA:1.5,
     r1:34,r2:26,r3:800,vh:4.6,plane:0.3,cdax:2.6,cday:12,
-    turnR:3.0,vref:3.6,rmax:30*D2R,rrate:19*D2R,tmax:3200,tmaxR:1800,vtop:4,rollT:2.4,cap:9,diff:3,wash:1.5,walk:0},
+    turnR:1.8,vref:3.6,rmax:30*D2R,rrate:19*D2R,tmax:2800,tmaxR:2200,kT:0.5,vtop:5.6,rollT:2.4,cap:9,diff:3,wash:1.5,walk:0},
   gliser:{vec:true,id:'gliser',name:'Gliser',cls:'Hitri čoln',blurb:'Drsi po vodi. Naglo obrača, previdno s plinom.',len:7.5,beam:2.5,draft:0.5,mass:2000,sail:false,
     sailA:0,keelA:0.9,
     r1:22,r2:14,r3:330,vh:3.2,plane:0.7,cdax:1.8,cday:7,
-    turnR:3.4,vref:10,rmax:30*D2R,rrate:34*D2R,tmax:6800,tmaxR:2200,vtop:17,rollT:2.0,cap:9,diff:3,wash:2.5,walk:0.6,bank:1},
+    turnR:2.6,vref:10,rmax:30*D2R,rrate:34*D2R,tmax:6800,tmaxR:2200,vtop:17,rollT:2.0,cap:9,diff:3,wash:2.5,walk:0.6,bank:1},
   gumenjak:{vec:true,id:'gumenjak',name:'Gumenjak',cls:'Reševalni čoln',blurb:'Lahek, napihljiv in hiter. Odlično pluje po valovih.',len:6.2,beam:2.4,draft:0.35,mass:1100,sail:false,
     sailA:0,keelA:0.7,
     r1:16,r2:10,r3:240,vh:2.8,plane:0.75,cdax:1.4,cday:5.5,
     turnR:2.8,vref:10,rmax:32*D2R,rrate:40*D2R,tmax:5200,tmaxR:1800,vtop:19.5,rollT:1.8,cap:9,diff:3,wash:2.2,walk:0.5,bank:1},
   jahta:{id:'jahta',name:'Motorna jahta',cls:'Motorna jahta',blurb:'Udobna in stabilna. Veter jo rad odnaša.',len:12.6,beam:4.2,draft:1.1,mass:11500,sail:false,
     sailA:0,keelA:3.0,
-    r1:200,r2:260,r3:400,vh:4.3,plane:0.1,cdax:7,cday:34,
-    turnR:2.6,vref:5,rmax:30*D2R,rrate:21*D2R,tmax:21000,tmaxR:9000,vtop:9.5,rollT:3.6,cap:9,diff:2,wash:3.2,bow:1300,stern:1000,walk:0.4,bank:0.3},
+    r1:200,r2:170,r3:500,vh:4.3,plane:0.45,cdax:7,cday:34,
+    turnR:1.5,vref:5,rmax:30*D2R,rrate:21*D2R,tmax:28150,tmaxR:12000,kT:0.55,vtop:9,rollT:3.6,cap:9,diff:2,wash:3.2,bow:1300,stern:1000,walk:0.4,bank:0.3},
   kuter:{id:'kuter',name:'Ribiški kuter',cls:'Delovna ladja',blurb:'Težak in počasen. Dolga zavorna pot.',len:11.5,beam:3.9,draft:1.5,mass:11500,sail:false,
     sailA:0,keelA:4.5,
     r1:300,r2:400,r3:2200,vh:3.4,plane:0,cdax:6,cday:30,
-    turnR:2.3,vref:2.8,rmax:32*D2R,rrate:13*D2R,tmax:11000,tmaxR:5500,vtop:5.5,rollT:4.0,cap:9,diff:3,wash:3,walk:0.5},
+    turnR:1.4,vref:2.8,rmax:32*D2R,rrate:13*D2R,tmax:22500,tmaxR:9000,kT:0.5,vtop:4.5,rollT:4.0,cap:9,diff:3,wash:3,walk:0.5},
   trajekt:{id:'trajekt',name:'Trajekt',cls:'Ladja',blurb:'Ogromna vztrajnost. Načrtuj manevre vnaprej.',len:42,beam:10.5,draft:2.8,mass:430000,sail:false,
     sailA:0,keelA:60,
     r1:2000,r2:2500,r3:0,vh:99,plane:0,cdax:60,cday:420,
-    turnR:4.6,vref:6.5,rmax:35*D2R,rrate:6*D2R,tmax:165000,tmaxR:70000,vtop:9,rollT:7.5,cap:9,diff:5,wash:4,walk:0,bow:26000,engLag:2.8}
+    turnR:1.6,vref:6.5,rmax:35*D2R,rrate:6*D2R,tmax:165000,tmaxR:70000,vtop:9,rollT:7.5,cap:9,diff:5,wash:4,walk:0,bow:26000,engLag:2.8}
 };
 const VESSEL_LIST=['jolla','jadrnica','regatna','katamaran','gliser','gumenjak','jahta','kuter','trajekt'];
 function deriveVessel(P){
@@ -656,11 +656,11 @@ function stepBoat(B,inp,env,dt){
     Mz+=-P.wh*Math.sin(B.heel)*(1+2*sstep(0.38,0.7,Math.abs(B.heel)))*B.vx*Math.abs(B.vx);
     if(Math.abs(B.heel)>P.cap&&!B.capsized){B.capsized=3;}
   }else{
-    const heelEq=-Math.atan(0.8*B.w*B.vx/GRAV)*(P.bank?-1.3:1);
+    const heelEq=-Math.atan(0.8*B.w*B.vx/GRAV)*(P.bank?-(0.35+0.3*Math.min(1,P.bank)):1);
     B.heel+=(heelEq-B.heel)*(1-Math.exp(-dt/0.7));
   }
   // pogon
-  const vt=Math.max(0,B.vx), thrust=B.eng>=0?P.tmax*B.eng*(1-(P.plane>0.5?0.5:0.3)*clamp(vt/P.vtop,0,1)):P.tmaxR*B.eng;
+  const vt=Math.max(0,B.vx), kT=P.kT!=null?P.kT:(P.plane>0.5?0.5:0.3), thrust=B.eng>=0?P.tmax*B.eng*(1-kT*clamp(vt/P.vtop,0,1)):P.tmaxR*B.eng;
   Fx+=thrust;
   if(B.ext){Fx+=B.ext.fx;Fy+=B.ext.fy;Mz+=B.ext.mz;}   // zunanje sile (remorkerji)
   if(B.int){Fx+=B.int.fx;Fy+=B.int.fy;Mz+=B.int.mz;}   // interakcija z bližnjimi plovili
@@ -670,8 +670,9 @@ function stepBoat(B,inp,env,dt){
     if(P.stern){Fy+=B.ts*P.stern*te;Mz-=B.ts*P.stern*te*P.len*0.42;}}
   // kobilica / trup (hitrost glede na vodo)
   const vyc=B.vy-B.w*P.ak;
-  const kl=P.k1*Math.abs(B.vx)+P.k0;
-  const Fky=-kl*vyc-P.k2*Math.abs(vyc)*vyc;
+  const plS=P.plane>0.4?1-0.5*sstep(P.vh*1.3,P.vh*2.2,Math.abs(B.vx)):1;   // plovec na planiranju: manj bočnega upora → zdrsne v ovinku
+  const kl=(P.k1*Math.abs(B.vx)+P.k0)*plS;
+  const Fky=-kl*vyc-P.k2*plS*Math.abs(vyc)*vyc;
   Fy+=Fky;Mz+=-P.ak*Fky;
   const V2=B.vx*B.vx+B.vy*B.vy;
   const Di=Fky*Fky/(P.ki*(V2+0.5));
@@ -693,7 +694,8 @@ function stepBoat(B,inp,env,dt){
   const fwd=[sh,ch], wto=env.wv?[Math.cos(env.wv.to),Math.sin(env.wv.to)]:[0,0];
   const head=Math.max(0,-(fwd[0]*wto[0]+fwd[1]*wto[1]));
   const hsL=env.wv?wvHsAt(env.wv,B.x,B.y):0;
-  R+=0.35*P.mass*hsL*hsL/P.len*head*sstep(0.3,2,sp);
+  const wvCap=(P.tmax>0?P.tmax:P.mass*0.8)*(1-kT*clamp(sp/P.vtop,0,1))*(0.7+0.28*clamp((hsL/P.len-0.1)/0.5,0,1));   // zgornja meja upora valov: delež razpoložljivega potiska
+  {const Raw=0.45*P.mass*hsL*hsL/P.len*head*sstep(0.3,2,sp);R+=Raw/(1+Raw/wvCap);}   // dodatni upor valov nasiči: plovilo v velikih valovih še vedno napreduje (počasi)
   Fx-=(B.vx>=0?1:-1)*R*(B.vx<0?1.5:1);
   // kormilo
   // tok čez kormilo: naprej = hitrost ali curek vijaka; vzvratno = predznak se obrne (krma sledi kolesu)
@@ -702,7 +704,7 @@ function stepBoat(B,inp,env,dt){
   const Nr=P.Kr*vr*Math.abs(vr)*Math.sin(B.rud)*(vr<0&&!P.ship&&!P.vec?2.2:1)*(1-0.3*clamp((2.6-dr)/1.6,0,1));   // vzvratno: kormilo je ob vijaku manj učinkovito, a pri majhnih plovilih še vedno odzivno
   Mz+=Nr;
   const Fyr=-Nr/P.ar;
-  Fy+=Fyr;Fx-=Math.abs(Fyr)*Math.abs(Math.sin(B.rud))*0.3;
+  Fy+=Fyr;Fx-=Math.abs(Fyr)*Math.abs(Math.sin(B.rud))*(P.ship?0.3:0.6);
   // vrtljiv izvenkrmnik / pogon: potisk usmerjen s kolesom deluje tudi vzvratno in pri majhni hitrosti
   if(P.vec&&Math.abs(thrust)>1){
     const fade=thrust>0?1-sstep(1.2,4.5,Math.max(0,B.vx)):1;
@@ -719,7 +721,8 @@ function stepBoat(B,inp,env,dt){
   if(hsL>0.05){
     const wdx=Math.cos(env.wv.to),wdy=Math.sin(env.wv.to),fb=wdx*sh+wdy*ch,fs=wdx*ch-wdy*sh;
     const wd=0.09*1025*GRAV*hsL*hsL/16*(P.len*Math.abs(fs)+P.beam*Math.abs(fb))*(1-0.6*sstep(0.8,4,Math.abs(B.vx)));
-    Fx+=wd*fb;Fy+=wd*fs;Mz+=-wd*fs*P.len*0.07;
+    let dfx=wd*fb;if(dfx<0){const m=-dfx;dfx=-m/(1+m/wvCap);}   // drift proti valovom: nasičen, da plovilo s polnim plinom vedno speljе
+    Fx+=dfx*(fb<0&&B.vx>0?0.3:1);Fy+=wd*fs;Mz+=-wd*fs*P.len*0.07;
   }
   // tokovi: strižni tok vzdolž trupa vrti plovilo (predvsem na mestu)
   if(env.cur&&P.len<260){
@@ -4860,7 +4863,7 @@ void main(){
 }`;
 const WATER_FS=GLSL_COMMON+`
 uniform vec4 uW[6];uniform float uWL[6];uniform vec3 uCam,uDeep,uShallow,uBodyLight,uFogCol;
-uniform float uRip,uWhite,uHs,uHo,uFogD,uQ,uUnder;
+uniform float uRip,uWhite,uHs,uHo,uFogD,uQ,uUnder,uPxA;
 uniform sampler2D uDepth;uniform vec4 uDInfo;uniform vec2 uDSize;
 uniform sampler2D uShl;uniform vec4 uShI;uniform vec2 uShS;
 varying vec3 vWorld;
@@ -4869,8 +4872,9 @@ void main(){
   vec2 g=vec2(0.);float hh=0.;
   float sl=1.;if(uShI.w>0.5){vec2 uvs=(vec2(wx-uShI.x,wy-uShI.y)/uShI.z+0.5)/uShS;sl=texture2D(uShl,clamp(uvs,vec2(0.002),vec2(0.998))).r;}
   float uHl=uHo*sl;
+  float foot=dist*dist*uPxA/max(abs(uCam.y-Pw.y),0.3);   // velikost slikovne pike na vodi [m]: drobni valovi se zgladijo, ko jih piksel ne razreši (brez migotanja/pikslov)
   for(int i=0;i<6;i++){
-    float fade=1.-smoothstep(uWL[i]*10.,uWL[i]*60.,dist);
+    float fade=(1.-smoothstep(uWL[i]*10.,uWL[i]*60.,dist))*(1.-smoothstep(0.3*uWL[i],1.0*uWL[i],foot));
     float a=uW[i].x*wx+uW[i].y*wy+uW[i].w,A=uW[i].z*fade*sl;
     g+=A*cos(a)*vec2(uW[i].x,uW[i].y);hh+=A*sin(a);
   }
@@ -4878,7 +4882,8 @@ void main(){
   vec2 rp=Pw.xz*1.5;
   vec2 r1=vec2(vn(rp+uTime*vec2(0.5,0.2)),vn(rp*1.37+vec2(9.,3.)-uTime*vec2(0.3,0.45)))-0.5;
   vec2 r2=vec2(vn(rp*3.1+uTime*vec2(0.7,-0.3)),vn(rp*3.7-uTime*0.6+vec2(4.,8.)))-0.5;
-  g+=(r1*0.22+r2*0.12)*uRip*near;
+  float rf1=1.-smoothstep(0.12,0.5,foot*1.5),rf2=1.-smoothstep(0.06,0.28,foot*3.7);
+  g+=(r1*0.22*rf1+r2*0.12*rf2)*uRip*near;
   vec3 N=normalize(vec3(-g.x,1.,g.y));
   vec2 uvd=(vec2(wx-uDInfo.x,wy-uDInfo.y)/uDInfo.z+0.5)/uDSize;
   float depth=60.;
@@ -4891,7 +4896,7 @@ void main(){
   if(uQ>0.5&&uSunDir.y>0.){
     vec3 Nm=normalize(N+vec3((vn(Pw.xz*3.7+uTime*0.7)-0.5)*0.17,0.,(vn(Pw.xz*4.3-uTime*0.6+7.)-0.5)*0.17)*near);
     vec3 Rm=reflect(-V,Nm);float sg=pow(max(dot(Rm,uSunDir),0.),240.);
-    refl+=uSunCol*sg*(0.9+clamp(uHl/2.6,0.,1.))*(1.-uOver*0.9)*near*2.2;
+    refl+=uSunCol*sg*(0.9+clamp(uHl/2.6,0.,1.))*(1.-uOver*0.9)*near*rf2*2.2;
   }
   float sea=clamp(uHl/2.6,0.,1.);
   float a=1.-exp(-depth*0.42);
@@ -4904,7 +4909,7 @@ void main(){
   if(uWhite>0.01){
     float nz=vn(Pw.xz*0.8+uTime*0.15)*0.7+vn(Pw.xz*2.3-uTime*0.2)*0.3;
     float cr=hh/(uHl*0.55+0.1)+0.35*(nz-0.5)+0.25*length(g);
-    foam=smoothstep(0.78+0.3*sea,1.25+0.5*sea,cr)*uWhite*near*(1.-0.2*sea);
+    foam=smoothstep(0.78+0.3*sea,1.25+0.5*sea,cr)*uWhite*near*(1.-0.2*sea)*(1.-0.5*smoothstep(0.4,2.5,foot));
   }
   float shore=(1.-smoothstep(0.04,1.3,depth))*smoothstep(0.,0.1,depth);
   float sw=0.5+0.5*sin(depth*10.-uTime*1.7+vn(Pw.xz*0.7)*6.);
@@ -4983,7 +4988,7 @@ G.init=function(canvas,o){
   o=o||{};
   const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   G.mobile=mobile;
-  const R=new THREE.WebGLRenderer({canvas,antialias:!mobile&&!o.noAA,powerPreference:'high-performance',preserveDrawingBuffer:!!o.preserve});
+  const R=new THREE.WebGLRenderer({canvas,antialias:!o.noAA,powerPreference:'high-performance',preserveDrawingBuffer:!!o.preserve});
   R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.95;
   R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
   G.R=R;
@@ -5000,7 +5005,7 @@ G.init=function(canvas,o){
   const wu=Object.assign({},SKYU,{
     uW:{value:Array.from({length:6},()=>new THREE.Vector4())},uWL:{value:new Array(6).fill(20)},uCenter:{value:new THREE.Vector3()},uCam:{value:new THREE.Vector3()},
     uDeep:{value:new THREE.Color(0.008,0.05,0.09)},uShallow:{value:new THREE.Color(0.06,0.3,0.3)},uBodyLight:{value:new THREE.Color(1,1,1)},uFogCol:{value:new THREE.Color(0.6,0.7,0.8)},
-    uRip:{value:0.5},uWhite:{value:0},uHs:{value:0.5},uHo:{value:0.5},uShl:{value:null},uShI:{value:new THREE.Vector4(0,0,1,0)},uShS:{value:new THREE.Vector2(1,1)},uFogD:{value:0.0004},uQ:{value:1},uUnder:{value:0},uDepth:{value:null},uDInfo:{value:new THREE.Vector4()},uDSize:{value:new THREE.Vector2(1,1)}});
+    uRip:{value:0.5},uWhite:{value:0},uHs:{value:0.5},uHo:{value:0.5},uShl:{value:null},uShI:{value:new THREE.Vector4(0,0,1,0)},uShS:{value:new THREE.Vector2(1,1)},uFogD:{value:0.0004},uQ:{value:1},uUnder:{value:0},uPxA:{value:0.001},uDepth:{value:null},uDInfo:{value:new THREE.Vector4()},uDSize:{value:new THREE.Vector2(1,1)}});
   G.wu=wu;
   const wm=new THREE.ShaderMaterial({uniforms:wu,vertexShader:WATER_VS,fragmentShader:WATER_FS,transparent:true,depthWrite:false,blending:THREE.CustomBlending,
     blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
@@ -5027,7 +5032,7 @@ G.init=function(canvas,o){
 G.setQuality=function(q){
   G.quality=q;const R=G.R;
   const dpr=window.devicePixelRatio||1;
-  G.basePR=q==='low'?Math.min(dpr,1):q==='med'?Math.min(dpr,G.mobile?1.15:1.5):Math.min(dpr,G.mobile?1.4:2);
+  G.basePR=q==='low'?Math.min(dpr,G.mobile?1.25:1):q==='med'?Math.min(dpr,G.mobile?1.7:1.5):Math.min(dpr,G.mobile?2.1:2);   // telefon: višja ločljivost (prej 1.15 → zamegljeno/pikselirano); samodejna prilagoditev (perfTick) jo zniža, če je prepočasno
   R.setPixelRatio(G.basePR*(G.scale||1));
   const sm=q==='low'?0:q==='med'?(G.mobile?512:1024):(G.mobile?1024:2048);
   G.sun.castShadow=sm>0;R.shadowMap.enabled=sm>0;
@@ -5043,7 +5048,7 @@ G.resize=function(){
   const c=G.R.domElement,w=c.clientWidth||window.innerWidth,h=c.clientHeight||window.innerHeight;
   G.R.setSize(w,h,false);G.cam.aspect=w/h;
   G.cam.fov=w/h<0.85?78:w/h<1.2?66:58;G.cam.updateProjectionMatrix();
-  G.px=G.R.domElement.height/(2*Math.tan(G.cam.fov*Math.PI/360));
+  G.px=G.R.domElement.height/(2*Math.tan(G.cam.fov*Math.PI/360));if(G.wu)G.wu.uPxA.value=1/Math.max(200,G.px);
   if(G.post)G.post.resize();
 };
 
@@ -8949,7 +8954,7 @@ function reloadPreview(){
 let lastTs=0,acc=0,menuT=0;
 /* ---------- zmogljivost: omejitev FPS + samodejna ločljivost ---------- */
 const PERF={ema:33.3,bad:0,good:0,skip:60,last:0,floor:0};
-const PT=[{s:1},{s:0.85},{s:0.85,g:0},{s:0.7,g:0},{s:0.7,g:0,q:'low'},{s:0.55,g:0,q:'low'}];
+const PT=[{s:1},{s:0.88},{s:0.88,g:0},{s:0.78,g:0},{s:0.78,g:0,q:'low'},{s:0.66,g:0,q:'low'}];
 function perfApply(i){
   i=clamp(i|0,0,PT.length-1);const t=PT[i];GS.set.perfTier=i;PERF.skip=75;PERF.bad=PERF.good=0;PERF.last=performance.now();
   if(t.q)G.setQuality(t.q);else if(G.quality!==(GS.set.quality==='auto'?(G.mobile?'med':'high'):GS.set.quality))applyQuality();
@@ -8972,14 +8977,14 @@ function frame(ts){
   requestAnimationFrame(frame);
   {const fps=GS.set.fps==null?30:GS.set.fps;if(fps>0&&ts-lastTs<1000/fps-3)return;}
   const raw=ts-lastTs;perfTick(raw);
-  const dt=Math.min(0.08,raw/1000||0.016);lastTs=ts;
+  const dt=Math.min(0.25,raw/1000||0.016);lastTs=ts;
   if(!GS.B||!GS.W)return;
   try{
     if(GS.screen==='menu'){
       env.t+=dt;GS.t=env.t;shelterTick(dt);stepBoat(GS.B,{},env,dt);G.camS.orb=(G.camS.orb||0)+dt*0.14;
       G.update(dt,{t:env.t,wv:GS.wv,sailsUp:true,shake:0,menuShift:0.2});
     }else{
-      if(!GS.paused){acc+=dt;let n=0;while(acc>=1/60&&n<6){physStep(1/60);acc-=1/60;n++;}if(n>=6)acc=0;updateInputs(dt);}
+      if(!GS.paused){acc+=dt;let n=0;while(acc>=1/60&&n<12){physStep(1/60);acc-=1/60;n++;}if(n>=12)acc=Math.min(acc,1/60);updateInputs(dt);}
       BR.update(dt);VHF.update(dt);
       G.update(dt,{t:env.t,wv:GS.wv,sailsUp:GS.inp.sailsUp,shake:shakeT>0?shakeA*shakeT*2:0});
       hudUpdate(dt);AU.update(dt);
