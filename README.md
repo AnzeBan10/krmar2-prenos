@@ -8,4 +8,4 @@ Javna stran za prenos igre **Krmar 2** (simulator plovbe).
 - Windows (namestitev): https://github.com/AnzeBan10/krmar2-prenos/raw/main/Krmar2-Windows.exe
 - Računalnik brez namestitve (ZIP, odpri index.html): https://github.com/AnzeBan10/krmar2-prenos/raw/main/Krmar2-brskalnik.zip
 
-Verzija: v10.14
+Verzija: spletna igra in ZIP v10.15 (APK in Windows še v10.14 – posodobitev sledi)
