@@ -492,7 +492,7 @@ body.sailhide #b-sail,body.sailhide #b-auto,body.sailhide #sl-sheet{display:none
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v10.15';window.APP_BUILD="29937042";
+window.APP_VER='v10.16';window.APP_BUILD="29937163";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -1189,7 +1189,7 @@ function makeOdprto(cfg){
   const lz=Math.max(3,W.zAt(400,300));
   W.S.cyl.push({x:400,y:300,z0:lz,z1:lz+22,r0:3,r1:2,col:0xe8e4d8});W.S.cyl.push({x:400,y:300,z0:lz+22,z1:lz+25,r0:2.5,r1:2.5,col:0x2a2f36});
   addLight(W,400,300,lz+23.5,[1,0.95,0.8],70,'flash',8,0,0.3);
-  addCardinals(W,-1200,900,350);
+  addCardinals(W,-1200,900,170);   // plitvina (3,2 m) s sigmo 260 m: pri polmeru 350 m je bilo morje že 25 m globoko, boje so stale v praznem; zdaj tik izven območja <10 m
   addMark(W,1500,700,'newd');addMark(W,-300,1700,'iso');addMark(W,0,-500,'safe');
   [[900,-250],[960,-190],[1020,-250],[960,-310]].forEach((p,i)=>addMark(W,p[0],p[1],'yellow',{ph:i*1.5}));
   W.ai=[{id:'trajekt',loop:[[-2200,-1500],[2200,-1200],[2300,200],[-2200,-300]],v:7,off:0},{id:'regatna',loop:[[-800,1500],[900,1300],[1100,200],[-300,600]],v:4.2,sail:true},
@@ -2055,9 +2055,62 @@ function textTex(txt,o){
   if(x.letterSpacing!==undefined&&!o.nols)x.letterSpacing=(o.ls||Math.round(Hh*0.05))+'px';
   if(o.outline){x.lineWidth=Hh*0.09;x.strokeStyle=o.outline;x.lineJoin='round';x.strokeText(txt,0,0);}
   x.fillStyle=col;x.fillText(txt,0,0);x.restore();
-  const t=new THREE.CanvasTexture(c);t.anisotropy=4;t.encoding=THREE.sRGBEncoding;_tt[key]=t;return t;
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;t.encoding=THREE.sRGBEncoding;t.userData={txt:txt};_tt[key]=t;return t;
 }
 function decalMat(tex){return new THREE.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});}
+/* točna polovična širina trupa na mestu f (naprej) in višini y: interpolacija po postajah mkHull (H.stat[].pl), torej isti podatki kot jadro samo.
+   Prej je napise vodil približek (linearno med vodno črto in palubo), ki je na bokih in premcu zgrešil za pol metra in več → napis je bil v trupu. */
+function _plX(pl,y){
+  const n=pl.length;if(y<=pl[0].y)return pl[0].x;
+  for(let i=1;i<n;i++){const p=pl[i];if(y<=p.y){const q=pl[i-1],d=p.y-q.y;return d>1e-6?q.x+(p.x-q.x)*(y-q.y)/d:p.x;}}
+  return pl[n-1].x;
+}
+function hullHalfW(H,f,y){
+  const S=H&&H.stat;if(!S||!S.length)return null;
+  let a=0,b=S.length-1;
+  if(f<=S[0].f)b=a=0;else if(f>=S[b].f)a=b;else while(b-a>1){const m=(a+b)>>1;if(S[m].f<=f)a=m;else b=m;}
+  const xa=_plX(S[a].pl,y);if(a===b)return xa;
+  const xb=_plX(S[b].pl,y),t=(f-S[a].f)/(S[b].f-S[a].f);return xa+(xb-xa)*t;
+}
+/* napis ovit okoli valja (dimnik): ravna plošča je na okroglem dimniku ob robovih lebdela do 1 m stran.
+   r0 = polmer pri yb, r1 = polmer pri yt (dimnik je prisekan stožec); sd = ±1 stran, u narašča proti premcu na desni. */
+function cylDecal(tex,w,h,x0,y,f,r0,r1,yb,yt,sd,off){
+  const nu=Math.max(4,Math.min(24,Math.ceil(w/Math.max(0.3,r0*0.22)))),pos=[],uv=[],idx=[],dir=sd>0?1:-1;
+  for(let j=0;j<=1;j++)for(let i=0;i<=nu;i++){
+    const u=i/nu,uu=(u-0.5)*w,yy=y+(j-0.5)*h,t=clamp((yy-yb)/Math.max(1e-6,yt-yb),0,1),r=(r0+(r1-r0)*t)*0.99;
+    const xx=Math.sqrt(Math.max(r*r-uu*uu,r*r*0.04));
+    pos.push(x0+sd*(xx+(off==null?0.05:off)),yy,-(f+dir*uu));uv.push(u,j);
+  }
+  for(let i=0;i<nu;i++){const a=i,b=i+1,c=i+nu+1,d=c+1;idx.push(a,b,d,a,d,c);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,decalMat(tex));m.frustumCulled=false;return m;
+}
+function mkWallX(H,L){
+  const fn=(f,y)=>{const e=hullHalfW(H,f,y);if(e!=null)return e;
+    const s=clamp(f/L+0.5,0,1),hd=H.hbDAt(f),hb=hd*H.wlR(s),fd=H.fdS(s);return hb+(hd-hb)*clamp(y/fd,0,1);};
+  // navpični obseg trupa pri f (kobilica … paluba): napis pod kobilico bi lebdel v zraku
+  fn.yr=(f)=>{const S=H&&H.stat;if(!S||!S.length)return[-1e9,1e9];
+    let a=0,b=S.length-1;if(f<=S[0].f)b=a=0;else if(f>=S[b].f)a=b;else while(b-a>1){const m=(a+b)>>1;if(S[m].f<=f)a=m;else b=m;}
+    const ya=S[a].pl,yb=S[b].pl,t=a===b?0:(f-S[a].f)/(S[b].f-S[a].f),lo=ya[0].y+(yb[0].y-ya[0].y)*t,hi=ya[ya.length-1].y+(yb[yb.length-1].y-ya[ya.length-1].y)*t;return[lo,hi];};
+  return fn;
+}
+/* napis, ki sledi obliki trupa (v10.16): ravna plošča je na ukrivljenem premcu ali bokih delno lebdela v zraku, delno pa je bila v trupu in
+   se ni videla. Zato je mreža razdeljena po dolžini in višini, vsako oglišče pa leži na površini trupa (wallX) + majhen odmik.
+   wallX(f,y) = polovična širina trupa na mestu f (naprej) in višini y; sd = +1 desni, −1 levi bok; u narašča proti premcu na desnem boku. */
+function hullDecal(tex,w,h,f,y,sd,off,wallX,ox){
+  let y0=y-h/2,y1=y+h/2,v0=0;
+  if(wallX.yr){const r=wallX.yr(f);if(y0<r[0]+0.03){v0=(r[0]+0.03-y0)/h;y0=r[0]+0.03;}if(y1>r[1]-0.02)y1=r[1]-0.02;}   // ne lebdi pod kobilico / nad palubo
+  if(y1-y0<0.05){y1=y0+0.05;}
+  const hh=y1-y0,vTop=1-Math.max(0,(y+h/2-y1))/h;
+  const nf=Math.max(3,Math.min(60,Math.ceil(w/Math.max(0.4,w/26)))),ny=Math.max(2,Math.min(14,Math.ceil(hh/0.7))),pos=[],uv=[],idx=[],dir=sd>0?1:-1;
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nf;i++){
+    const u=i/nf,v=j/ny,ff=f+dir*(u-0.5)*w,yy=y0+v*hh;
+    pos.push(sd*(wallX(ff,yy)+off+(ox||0)),yy,-ff);uv.push(u,v0+(vTop-v0)*v);
+  }
+  for(let j=0;j<ny;j++)for(let i=0;i<nf;i++){const a=j*(nf+1)+i,b=a+1,c=a+nf+1,d=c+1;idx.push(a,b,d,a,d,c);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,decalMat(tex));m.frustumCulled=false;return m;
+}
 function draftTex(n0,n1){
   const key='dr'+n0+'_'+n1;if(_tt[key])return _tt[key];
   const n=n1-n0+1,c=document.createElement('canvas');c.width=96;c.height=96*n;const x=c.getContext('2d');
@@ -2525,13 +2578,13 @@ function buildShip(id,opt){
     if(ty==='roro'){for(const [a,b,k] of seg){const fa=L*a,fb=L*b,fm=(fa+fb)/2;const w=hw(fm)*k*0.97;M.bx(-w,w,dk(fm),dk(fm)+bh,fa,fb,K(0xc9c6bd));
         for(const sd of[-1,1])for(let f=fa+4;f<fb-8;f+=13){M.bx(sd>0?w:-w-0.1,sd>0?w+0.1:-w,dk(fm)+2.0,dk(fm)+4.6,f,f+5,K(0x353a40));}}
       M.bx(-hw(af(0.5))*0.97,hw(af(0.5))*0.97,dk(0)+bh,dk(0)+bh+0.3,af(0.05),af(0.82),K(0x555a5d));}
-    else{for(const sd of[-1,1]){const f0=af(0.2);M.bx(sd>0?hw(f0)-0.2:-hw(f0)-0.1,sd>0?hw(f0)+0.1:-hw(f0)+0.2,dk(f0)-12,dk(f0)-5,f0,f0+20,K(0x2d3238));}}
+    else{for(const sd of[-1,1]){const f0=af(0.2);for(let f=f0;f<f0+19.9;f+=2){const h2=hw(f+1);M.bx(sd>0?h2-0.2:-h2-0.2,sd>0?h2+0.2:-h2+0.2,dk(f0)-12,dk(f0)-5,f,f+2.02,K(0x2d3238));}}} // stranska vrata: po odsekih sledijo steni trupa (prej so molela iz trupa v obliki 'E')
     const bf0=ty==='pctc'?af(0.74):af(0.76);
     hs=house2(M,MW,H,{f0:bf0,f1:bf0+L*0.07,w:B*(ty==='pctc'?0.38:0.3),y0:dk(bf0)+bh,n:ty==='pctc'?3:3,dh:2.9,col:0xe6e4dc,s0:0.2,s1:0.1,sw:0.95,mast:ty==='pctc'?8:9});
     for(const sd of[-1,1])funnel(M,{x:sd*B*0.34,f:af(0.07),y0:dk(af(0.07))+bh,h:ty==='pctc'?5:8,r:ty==='pctc'?1.4:2.0,col:S.top,band:0xd7d2c4});
     // krmna rampa
     M.slab(-B*0.3,B*0.3,dk(af(0.0))+ (ty==='pctc'?0:bh*0.7),af(0.0),dk(af(0.0))-6,af(0.0)-L*0.06,0.5,K(0x3a3f42));
-    if(ty==='pctc'){for(const sd of[-1,1])M.bx(sd>0?hw(af(0.4)):-hw(af(0.4))-0.2,sd>0?hw(af(0.4))+0.2:-hw(af(0.4)),dk(af(0.4))-14,dk(af(0.4))-3,af(0.37),af(0.43),K(0x3a3f42));}
+    if(ty==='pctc'){for(const sd of[-1,1])for(let f=af(0.37);f<af(0.43)-0.01;f+=2){const h2=hw(f+1);M.bx(sd>0?h2:-h2-0.2,sd>0?h2+0.2:-h2,dk(af(0.4))-14,dk(af(0.4))-3,f,f+2.02,K(0x3a3f42));}}
     lifeboats(M,H,bf0+1,dk(bf0)+bh+2.9*3,B*0.3+0.2,1);
     fo();cams(hs,hs.top);
   }else if(ty==='psv'){
@@ -2585,16 +2638,20 @@ function buildShip(id,opt){
   for(let g=0;g<3;g++){if(!CM[g].I.length){tm.push(null);continue;}weather(CM[g],0.5,5+g*3,0.5);const m=new THREE.Mesh(CM[g].build(),mat);m.castShadow=true;X.add(m);tm.push(m);}
   const tex=nameTex(S.name,S.nc),tp=nameTex(S.port,S.nc);
   const nw=Math.min(L*0.26,70);
-  const wallX=(f,y)=>{const s=clamp(f/L+0.5,0,1),hd=H.hbDAt(f),hb=hd*H.wlR(s),fd=H.fdS(s);return hb+(hd-hb)*clamp(y/fd,0,1);};
-  const plane=(tx,w,h,f,y,sd,off)=>{ // napis na boku trupa
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),decalMat(tx));
-    const xo=Math.max(wallX(f,y-h/2),wallX(f,y+h/2))+(off==null?0.16:off);
-    m.position.set(sd*xo,y,-f);m.rotation.y=sd>0?Math.PI/2:-Math.PI/2;X.add(m);return m;};
+  const wallX=mkWallX(H,L);
+  const plane=(tx,w,h,f,y,sd,off)=>{ // napis na boku trupa (sledi obliki trupa)
+    const m=hullDecal(tx,w,h,f,y,sd,off==null?Math.max(0.16,L*0.0006):Math.max(off,L*0.0005),wallX);X.add(m);return m;};
   const decals=[];
+  let lad=null; // f-obseg potniške lestve (glej shipDetail) – napis se ji mora izogniti
+  if(hs&&L>=100){const fa=hs.f0+(hs.f1-hs.f0)*0.4,tp=dk(fa)-0.3,bt=tp-Math.min(8,dk(fa)+4);lad=[fa-Math.min(9,(tp-bt)*1.2)-1.2,fa+1.2];}
   const hullLine=(COMPANIES[ty]||COMPANIES.gen)[(id.length*7+L|0)%(COMPANIES[ty]||COMPANIES.gen).length];
   for(const sd of[-1,1]){
-    decals.push(plane(tex,Math.min(L*0.20,52),Math.min(L*0.20,52)/8,L*0.385,S.fb*0.62,sd));                  // ime na premcu
-    if(ty!=='coast')decals.push(plane(textTex(hullLine,{col:S.nc,w:1024,h:96,ls:10}),Math.min(L*0.34,96),Math.min(L*0.34,96)*96/1024,-L*0.1,S.fb*0.62,sd)); // ime podjetja
+    {const bw=Math.min(L*0.20,52),bc=L>=85?Math.min(L*0.385,L*0.415-1.8-bw/2):L*0.385;decals.push(plane(tex,bw,bw/8,bc,S.fb*0.62,sd));}   // ime na premcu (aft od sidrnih ušes)
+    if(ty!=='coast'){ // ime podjetja: ne čez potniško lestev (desni bok) in ne čez stranska vrata pctc
+      const lw=ty==='pctc'?L*0.25:Math.min(L*0.34,96),bw0=Math.min(L*0.20,52),bc0=L>=85?Math.min(L*0.385,L*0.415-1.8-bw0/2):L*0.385;
+      let fcL=ty==='pctc'?L*0.065:-L*0.1;
+      if(sd>0&&lad&&fcL+lw/2>lad[0]&&fcL-lw/2<lad[1]){const pa=lad[0]-lw/2,pb=lad[1]+lw/2;fcL=(Math.abs(pa-fcL)<Math.abs(pb-fcL)&&pa-lw/2>-L/2+3||pb+lw/2>bc0-bw0/2-1)?pa:pb;}
+      decals.push(plane(textTex(hullLine,{col:S.nc,w:1024,h:96,ls:10}),lw,lw*96/1024,fcL,S.fb*0.62,sd));}
     // ugrezne oznake (bok premca, sredina, krma)
     const n1=Math.floor(D.T+1.5),n0=Math.max(1,Math.floor(D.T-3.5)),tx=draftTex(n0,n1),h=(n1-n0+1)*1.0,ym=((n0+n1)/2+0.5)-D.T;
     for(const f of[L*0.455,-L*0.455])plane(tx,0.62*h/(n1-n0+1),h,f,ym,sd,0.12);
@@ -2614,7 +2671,7 @@ function buildShip(id,opt){
       'ATLAS TANKERS':['AT','#20303c','#ffb000'],'KVARNER OIL':['KO','#a6322a','#ffffff'],'AUTO ADRIA LINES':['AA','#0f2a44','#ffffff'],'BELA LOGISTICS':['BL','#d8d5cc','#14304f'],'FROST LINE':['FL','#d8e8f0','#1d3f8f'],'ADRIA CRUISES':['AC','#1b2f4a','#ffcf3a'],'MARE NOSTRUM':['MN','#0d6b73','#ffffff'],'JADRAN FERRIES':['JF','#1d3f8f','#ffffff'],'KVARNER CHEM':['KC','#e8e6dc','#1f3b5c']};
     const em=EM[hullLine]||[hullLine[0]+(hullLine.split(' ')[1]||'')[0],'#14304f','#ffffff'],tx=emblemTex(em[0],em[1],em[2]);
     for(const o of FUNNELS){const r=o.r,sz=r*1.55,y=o.y0+o.h*0.56;
-      for(const sd of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),decalMat(tx));m.position.set((o.x||0)+sd*(r*0.9+0.07),y,-o.f);m.rotation.y=sd>0?Math.PI/2:-Math.PI/2;X.add(m);}}}
+      for(const sd of[-1,1])X.add(cylDecal(tx,sz,sz,o.x||0,y,o.f,r,r*0.82,o.y0,o.y0+o.h,sd,0.05));}}
   // napisi na kontejnerjih
   if(CDEC.length){
     const NV=5,names=[hullLine,'KARST LINE','NORDSTERN','ADRIA CARGO','MARE LINE'],cv=document.createElement('canvas');cv.width=512;cv.height=64*NV;const cx=cv.getContext('2d');
@@ -2656,11 +2713,9 @@ const BOAT_MARK={
 function addBoatMarks(res,id){
   const T=BOAT_MARK[id],H=res.markH||res.H;if(!T||!H||!H.hbDAt||!H.fdS)return;
   const L=H.L,X=res.g,ox=id==='katamaran'?2.05:0;
-  const wallX=(f,y)=>{const s=clamp(f/L+0.5,0,1),hd=H.hbDAt(f),hb=hd*H.wlR(s),fd=H.fdS(s);return hb+(hd-hb)*clamp(y/fd,0,1);};
+  const wallX=mkWallX(H,L);
   const side=(tx,w,h,f,sd,hp,sdOnly)=>{
-    const y=H.fdS(clamp(f/L+0.5,0,1))*hp,xo=Math.max(wallX(f,y-h/2),wallX(f,y+h/2))+0.02;
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),decalMat(tx));
-    m.position.set(sd*(xo+(ox&&sd?ox:0)),y,-f);m.rotation.y=sd>0?Math.PI/2:-Math.PI/2;X.add(m);return m;};
+    const y=H.fdS(clamp(f/L+0.5,0,1))*hp,m=hullDecal(tx,w,h,f,y,sd,0.035,wallX,ox&&sd?ox:0);X.add(m);return m;};
   const nt=textTex(window.__BOATNAME||T.n,{col:T.c,w:512,h:96,ls:5,outline:T.o,nols:false}),rt=textTex(T.r,{col:T.c,w:384,h:96,ls:4,outline:T.o});
   const nw=clamp(L*0.30,0.55,6.5),rw=clamp(L*0.2,0.45,3.0);
   for(const sd of[-1,1]){
@@ -2668,9 +2723,11 @@ function addBoatMarks(res,id){
     side(rt,rw,rw*96/384,L*0.24,sd,0.52);
   }
   if(T.tr&&H.hbDAt(-L/2)>0.3){
-    const y=H.fdS(0)*0.55,sw=Math.min(nw*0.9,H.hbDAt(-L/2)*1.7),m=new THREE.Mesh(new THREE.PlaneGeometry(sw,sw*96/512),decalMat(nt));
-    m.position.set(0,y,L/2+0.05);X.add(m);
-    const rw2=Math.min(rw,sw*0.6),m2=new THREE.Mesh(new THREE.PlaneGeometry(rw2,rw2*96/384),decalMat(rt));m2.position.set(0,y-sw*96/512*0.9,L/2+0.05);X.add(m2);
+    // zrcalo krme; pri katamaranu ima vsak trup svoje zrcalo (med trupoma ni površine, na kateri bi napis držal)
+    const y=H.fdS(0)*0.55,sw=Math.min(nw*0.9,H.hbDAt(-L/2)*1.7);
+    for(const x0 of(ox?[-ox,ox]:[0])){
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(sw,sw*96/512),decalMat(nt));m.position.set(x0,y,L/2+0.05);X.add(m);
+      const rw2=Math.min(rw,sw*0.6),m2=new THREE.Mesh(new THREE.PlaneGeometry(rw2,rw2*96/384),decalMat(rt));m2.position.set(x0,Math.max(y-sw*96/512*0.9,H.fdS(0)*0.2),L/2+0.05);X.add(m2);}
   }
 }
 function loadVisual(e,k){if(e&&e.m&&e.m.setLoad)e.m.setLoad(k);}
@@ -2788,7 +2845,7 @@ function makeLuka(cfg){
       P.buoys.push({x:cx-nx*hw,y:cy-ny*hw,kind:'red',light:true,per:4,ph:(i+k)%2});
       P.buoys.push({x:cx+nx*hw,y:cy+ny*hw,kind:'green',light:true,per:4,ph:(i+k+1)%2});}
   }
-  addMark(W,-1400,-2480,'safe');addMark(W,-1100,-2400,'cW');addMark(W,-1620,-2160,'cN');
+  addMark(W,-1400,-2480,'safe');   // vplutna oznaka »varne vode«; zahodni/severni kardinali sta bila v 44 m globoki vodi brez nevarnosti (eden tik ob prvi rdeči boji) → odstranjena
   const gp=[[-1000,-1700],[-650,-1100],[-330,-500],[-60,50],[0,420]];
   gp.forEach((p,i)=>gates.push({x:p[0],y:p[1],name:'Prehod '+(i+1),rad:70}));
   W.gates=gates;
@@ -2826,12 +2883,14 @@ function buildTug(opt){
   // napisi in podrobnosti
   {const tn=['PETER','VELA','SOČA','MIRNA'][(opt&&opt.i!=null?opt.i:((Math.random()*4)|0))%4];
    const nm=textTex('KOPER TUG '+tn,{col:0xffffff,w:512,h:64,ls:4,outline:'rgba(20,10,8,.55)'});
-   for(const sd of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(9,1.15),decalMat(nm));m.position.set(sd*(B/2*0.96+0.12),1.95,-1.8);m.rotation.y=sd>0?Math.PI/2:-Math.PI/2;X.add(m);
-     const m2=new THREE.Mesh(new THREE.PlaneGeometry(4.2,0.8),decalMat(textTex('10 t BP '+((480000/9810)|0),{col:0xf4f1e6,w:256,h:48,ls:2,fw:'600'})));m2.position.set(sd*(2.6+0.36),3.4,-0.8);m2.rotation.y=sd>0?Math.PI/2:-Math.PI/2;X.add(m2);
-     const em=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),decalMat(emblemTex('KT','#14304f','#ffcf3a')));em.position.set(sd*(1.6*0.9+0.12),7.7,6.0);em.rotation.y=sd>0?Math.PI/2:-Math.PI/2;X.add(em);
-    }
-   const bn=new THREE.Mesh(new THREE.PlaneGeometry(3.0,0.9),decalMat(textTex('KOPER',{col:0xffffff,w:256,h:48,ls:3})));bn.position.set(0,2.2,-L/2-0.05);bn.rotation.y=Math.PI;X.add(bn);
-   for(const sd of[-1,1]){const dr=new THREE.Mesh(new THREE.PlaneGeometry(0.5,2.4),decalMat(draftTex(1,4)));dr.position.set(sd*(B/2*0.62+0.1),0.4,L/2-1.4);dr.rotation.y=sd>0?Math.PI/2:-Math.PI/2;X.add(dr);}
+   const wX=mkWallX(H,L);
+   for(const sd of[-1,1]){
+     X.add(hullDecal(nm,9,1.15,1.8,1.95,sd,0.06,wX));                                   // ime na boku trupa (sledi obliki trupa)
+     X.add(hullDecal(textTex('10 t BP '+((480000/9810)|0),{col:0xf4f1e6,w:256,h:48,ls:2,fw:'600'}),4.2,0.8,-1.0,3.9,sd,0,()=>4.03)); // vlečna sila na steni ladijske hišice
+     X.add(cylDecal(emblemTex('KT','#14304f','#ffcf3a'),2.2,2.2,0,7.7,-6.0,1.6,1.3,5.2,10.4,sd,0.05));  // znak na dimniku (ovit okoli valja)
+     X.add(hullDecal(draftTex(1,4),0.5,2.4,-(L/2-1.4),0.4,sd,0.05,wX));                       // ugrezne oznake
+   }
+   const bn=new THREE.Mesh(new THREE.PlaneGeometry(3.0,0.9),decalMat(textTex('KOPER',{col:0xffffff,w:256,h:48,ls:3})));bn.position.set(0,2.0,L/2+0.05);X.add(bn); /* krmno ogledalo: na premcu je trup spicast, napis je lebdel v zraku */
   }
   // gumijasti odbijači po boku
   res.H=H;res.hull=hull;res.cam={helm:[0,7.4,2.0],bow:[0,4.5,12],r:50,hgt:7};res.upd=function(){};
@@ -3650,6 +3709,20 @@ function tugToWorld(B,xs,fs){const sh=Math.sin(B.h),ch=Math.cos(B.h);return[B.x+
 function tugToLocal(B,wx,wy){const sh=Math.sin(B.h),ch=Math.cos(B.h),dx=wx-B.x,dy=wy-B.y;return[dx*ch-dy*sh,dx*sh+dy*ch];}
 function tugSlotPos(B,i,out){const P=B.p,sl=TUG_SLOT[i],fs=sl.f*P.len,xs=sl.s*(tugHb(P,fs)+TUG_L/2-1.2+(out||0));return[xs,fs];}
 function tugFleet(){return GS.ai.filter(a=>a.tug);}
+/* je točka dovolj globoka in prosta za vlečnik? (ob pomolu je mesto na strani kvaja kopno/plitvina – tja vlečnik ne more; v10.16: tam ne obtiči za vedno, ampak počaka in drugi pomagajo) */
+function tugSpotFree(x,y,zm){
+  const W=GS.W;if(!W)return true;
+  if(W.zAt(x,y)>(zm==null?-3.2:zm))return false;
+  if(W.obst)for(const q of W.obst){if(q.kind==='buoy'||q.kind==='boat'||q.kind==='wreck')continue;const dx=x-q.x,dy=y-q.y,rr=Math.hypot(q.hx,q.hy)+10;if(dx*dx+dy*dy>rr*rr)continue;
+    const c=Math.cos(q.a||0),sn=Math.sin(q.a||0);if(sdBox(dx*c+dy*sn,-dx*sn+dy*c,0,0,q.hx,q.hy)<8)return false;}
+  return true;
+}
+function tugSlotFree(B,i){
+  const sp=tugSlotPos(B,i,2),w=tugToWorld(B,sp[0],sp[1]),sh=Math.sin(B.h),ch=Math.cos(B.h);
+  if(!tugSpotFree(w[0],w[1]))return false;
+  for(const k of[-0.5,0.5])if(!tugSpotFree(w[0]+sh*TUG_L*k,w[1]+ch*TUG_L*k))return false;
+  const o=tugToWorld(B,sp[0]+Math.sign(sp[0])*9,sp[1]);return tugSpotFree(o[0],o[1]);
+}
 function tugAvail(){const P=GS.B&&GS.B.p;return !!(P&&P.ship&&P.len>=90&&!TUGS.off&&tugFleet().length>=4);}
 function tugForce(P){return clamp(0.008*P.mass,300e3,1100e3);}
 function tugReset(){TUGS.called=false;TUGS.auto=false;TUGS.manual=false;TUGS.cmd.bow=TUGS.cmd.stern=TUGS.cmd.pull=0;TUGS.list=[];TUGS.forceN=0;TUGS.dismissed=false;
@@ -3666,8 +3739,8 @@ function tugCall(auto){
   (function rec(i,used,sum){if(sum>=bestC)return;if(i===4){bestC=sum;bestP=pick.slice();return;}
     for(let k=0;k<fleet.length;k++){if(used&(1<<k))continue;pick[i]=k;rec(i+1,used|(1<<k),sum+cost[k][i]);}})(0,0,0);
   const list=[];
-  for(let i=0;i<4;i++){const t=fleet[bestP[i]];t.assist=true;t.slot=i;t.state='go';t.ready=false;t.wi=0;t.wf=null;list.push(t);}
-  TUGS.said=false;TUGS.manual=false;TUGS.list=list;TUGS.called=true;TUGS.dismissed=false;
+  for(let i=0;i<4;i++){const t=fleet[bestP[i]];t.assist=true;t.slot=i;t.state='go';t.ready=false;t.wi=0;t.wf=null;t.B.moored=false;t.nav=null;t.navT=null;t.avT=null;list.push(t);}   /* v10.16: mirujoč vlečnik v svojem bazenu (Koper) je imel moored=true in se ob klicu ni premaknil */
+  TUGS.said=false;TUGS.age=0;TUGS.ws=null;TUGS.sOff=null;TUGS.manual=false;TUGS.list=list;TUGS.called=true;TUGS.dismissed=false;
   toast(auto?'Remorkerji so na poti proti vam':'Remorkerji so poklicani',2.2);
 }
 function tugRelease(msg){
@@ -3702,13 +3775,18 @@ function tugPre(B,dt){
   let fx=0,fy=0,mz=0,n=0;
   const hb=TUGS.list,r=(i)=>hb[i]&&hb[i].ready?1:0;
   const L=P.len*0.4;
-  // potisk: levi vlečnik potiska v desno (+), desni v levo (−)
-  const t0=Math.max(0,cb)*Ft*r(0),t1=Math.max(0,-cb)*Ft*r(1),t2=Math.max(0,cs)*Ft*r(2),t3=Math.max(0,-cs)*Ft*r(3);
-  fy+=t0-t1+t2-t3;mz+=(t0-t1)*L-(t2-t3)*L;
-  // vlek (potisk/vlek po vzdolžni osi)
-  if(cp<0)fx-=(r(2)+r(3))*Ft*0.7*-cp;else if(cp>0)fx+=(r(0)+r(1))*Ft*0.7*cp;
+  // potisk: levi vlečnik potiska v desno (+), desni v levo (−). v10.16: če je na eni strani vlečnik blokiran (kvaj), ga nadomesti vlečnik na drugi strani – vleče po vrvi navzven (60 % moči)
+  const nR=r(0)+r(1)+r(2)+r(3),boost=nR>=1&&nR<=2?1.4:1;
+  const side=(c,rl,rr)=>c>0?c*Ft*boost*(rl+0.6*rr*(1-rl)):-(-c)*Ft*boost*(rr+0.6*rl*(1-rr));
+  const fyb=side(cb,r(0),r(1)),fys=side(cs,r(2),r(3)),t0=Math.max(0,fyb),t1=Math.max(0,-fyb),t2=Math.max(0,fys),t3=Math.max(0,-fys);
+  fy+=fyb+fys;mz+=fyb*L-fys*L;
+  // vlek (potisk/vlek po vzdolžni osi): vsi vlečnik na mestu lahko vlečejo ali potiskajo, tisti na pravi strani (premec naprej, krma nazaj) z polno močjo
+  if(cp<0)fx-=(r(2)+r(3)+0.8*(r(0)+r(1)))*Ft*0.7*boost*-cp;else if(cp>0)fx+=(r(0)+r(1)+0.8*(r(2)+r(3)))*Ft*0.7*boost*cp;
   n=Math.abs(t0)+Math.abs(t1)+Math.abs(t2)+Math.abs(t3)+Math.abs(fx);
-  if(!TUGS.said&&TUGS.list.every(a=>a.ready)){TUGS.said=true;if(!TUGS.manual){TUGS.auto=true;toast('Remorkerji so na položaju – pomagajo pri privezu (7 = ročno vodenje)',3);}else toast('Remorkerji so na položaju',1.8);}
+  TUGS.age=(TUGS.age||0)+dt;
+  {const nr=TUGS.list.filter(a=>a.ready).length,act=TUGS.list.filter(a=>a.state==='go'||a.state==='kin');
+   // prej je bilo treba, da pridejo VSI štirje: če en vlečnik ni mogel do mesta (kvaj, plitvina), so ostali samo stali ob trupu in niso naredili nič
+   if(!TUGS.said&&nr>=2&&(act.every(a=>a.ready)||TUGS.age>150)){TUGS.said=true;if(!TUGS.manual){TUGS.auto=true;toast(nr<4?'Remorkerji ('+nr+') so na položaju – pomagajo pri privezu (7 = ročno vodenje)':'Remorkerji so na položaju – pomagajo pri privezu (7 = ročno vodenje)',3);}else toast('Remorkerji so na položaju',1.8);}}
   TUGS.forceN=n;TUGS.eff={cb,cs,cp};
   B.ext={fx,fy,mz};
   // razdalja: če ladja zapusti območje, odpustimo remorkerje
@@ -3738,10 +3816,24 @@ function tugGoal(a,PB,q){
 function tugAutoCmd(B,P,Ft,dt){
   const W=GS.W,bt=W.berthFor?W.berthFor(P):null;if(!bt)return null;
   const dx=bt.x-B.x,dy=bt.y-B.y,dist=Math.hypot(dx,dy);
-  if(dist>320)return null;
-  const sh=Math.sin(B.h),ch=Math.cos(B.h),fp={len:P.len,mass:P.mass,I:P.I,bow:Ft,stern:Ft};   // en vlečnik na bok: moč = Ft
-  const o=dpControl(B,fp,{x:bt.x,y:bt.y,h:bt.h},dt);
-  const ef=dx*sh+dy*ch,vf=(B.gx||0)*sh+(B.gy||0)*ch,el=(B.x-bt.x)*ch-(B.y-bt.y)*sh;
+  if(dist>320&&!TUGS.pastB)return null;
+  const sh=Math.sin(bt.h),ch=Math.cos(bt.h),ef=dx*sh+dy*ch;
+  /* v10.16: stran vode (ladja ne sme biti potisnjena v plitvino ob pomolu): globlja stran je vodna */
+  const dd=P.beam/2+10;
+  if(TUGS.ws==null||TUGS.wsK!==bt.x+':'+bt.y){TUGS.wsK=bt.x+':'+bt.y;TUGS.ws=W.zAt(bt.x+ch*dd,bt.y-sh*dd)<=W.zAt(bt.x-ch*dd,bt.y+sh*dd)?1:-1;TUGS.sOff=null;}
+  const ws=TUGS.ws,need=-(P.draft*1.05+0.4);
+  TUGS.sT=(TUGS.sT||0)-dt;
+  if(TUGS.sT<=0||TUGS.sOff==null){TUGS.sT=0.5;
+    let sel=60;const ox=-ef*sh,oy=-ef*ch;
+    for(const sv of[0,3,6,9,12,16,21,28,38,50]){
+      let ok=true;for(const k of[-0.3,0,0.3]){const x=bt.x+ox+k*P.len*sh+ws*sv*ch,y=bt.y+oy+k*P.len*ch-ws*sv*sh;if(W.zAt(x,y)>need){ok=false;break;}}
+      if(ok){sel=sv;break;}}
+    if(TUGS.sOff==null)TUGS.sOff=sel;TUGS.sSel=sel;}
+  TUGS.sOff+=clamp(TUGS.sSel-TUGS.sOff,-dt*1.2,dt*1.2);
+  const so=TUGS.sOff*ws,tx=bt.x+so*ch,ty=bt.y-so*sh;
+  const fp={len:P.len,mass:P.mass,I:P.I,bow:Ft,stern:Ft};   // en vlečnik na bok: moč = Ft
+  const o=dpControl(B,fp,{x:tx,y:ty,h:bt.h,fh:bt.h},dt);
+  const vf=(B.gx||0)*sh+(B.gy||0)*ch,el=(B.x-tx)*ch-(B.y-ty)*sh;
   // vzdolžno: najprej se ladja prečno približa pomolu, šele nato drsi naprej (hitrost naprej se zmanjša, dokler je bočni odmik velik)
   const al=Math.max(1e-4,2*Ft*0.7*0.5/P.mass),lim=1.8*(1-0.75*clamp(Math.abs(el)/Math.max(12,P.beam*1.5),0,1));
   const vd=Math.sign(ef)*Math.min(0.8*Math.sqrt(2*al*Math.max(0,Math.abs(ef)-1.2)),lim);
@@ -3759,7 +3851,27 @@ function tugAssistStep(a,dt){
     return;
   }
   const i=a.slot,P=PB.p;
+  // mesto ob trupu je kopno/plitvina/pomol (npr. stran, kjer je kvaj)? Preverjamo ~2× na sekundo, z zamikom, da ne utripa.
+  if(i>=0&&(a.state==='go'||a.state==='kin'||a.state==='wait')){
+    a.bt=(a.bt||0)+dt;
+    if(a.bt>0.5){a.bt=0;const fr=tugSlotFree(PB,i);a.fr=fr?Math.min(6,(a.fr||0)+1):Math.max(-4,(a.fr||0)-1);}
+    const blocked=(a.fr||0)<=-3,freeAgain=(a.fr||0)>=4;
+    if(blocked&&(a.state==='go'||a.state==='kin')){
+      if(a.state==='kin'){T.moored=false;const gx=PB.gx||0,gy=PB.gy||0,sh=Math.sin(T.h),ch=Math.cos(T.h);T.vx=gx*sh+gy*ch;T.vy=gx*ch-gy*sh;T.w=0;}
+      a.state='wait';a.ready=false;a.wi=0;a.wf=null;
+    }else if(freeAgain&&a.state==='wait'){a.state='go';a.wi=0;a.wf=null;}
+  }
+  if(a.state==='wait'){
+    T.moored=false;
+    // počaka pred premcem/za krmo na strani, kjer je odprta voda (zunaj ozkega prostora med ladjo in kvajem)
+    const sl=TUG_SLOT[i],q=[sl.s*(P.beam/2+TUG_L*0.9),sl.f>0?P.len/2+TUG_L+55:-P.len/2-TUG_L-55],gq=tugGoal(a,PB,q),w=tugToWorld(PB,gq[0],gq[1]);
+    const dx=w[0]-T.x,dy=w[1]-T.y,d=Math.hypot(dx,dy),vs=Math.hypot(PB.gx||0,PB.gy||0);
+    if(tugSpotFree(w[0],w[1]))tugSteer(a,dx+(PB.gx||0)*3,dy+(PB.gy||0)*3,clamp(vs+d*0.05,0,d<15?vs:5.2),dt);
+    else stepBoat(T,{rudder:0,throttle:0},env,dt);
+    return;
+  }
   if(a.state==='go'){
+    T.moored=false;
     const sp=tugSlotPos(PB,i,34),gq=tugGoal(a,PB,sp),w=tugToWorld(PB,gq[0],gq[1]),direct=(gq===sp);
     // zasedel na plitvini/kopnem (npr. ob obali pri domačem položaju): najprej ga potisnemo proti globljemu, po 10 s ga postavimo k sosednjemu vlečniku v vodi
     if((T.gnd||0)>0.05&&Math.hypot(T.vx,T.vy)<1.0){
@@ -3795,9 +3907,73 @@ function tugAssistStep(a,dt){
     return;
   }
 }
+/* v10.16: iskanje poti za vlečnike (A* po grobi mreži 30 m, ki jo gradimo sproti): obplujejo polotoke, zalive in mole, namesto da obtičijo v plitvini */
+const NAV={cs:30,W:null,m:new Map()};
+function navCell(ix,iy){
+  const W=GS.W;if(NAV.W!==W){NAV.W=W;NAV.m=new Map();}
+  const k=(ix+4000)*8191+(iy+4000);let v=NAV.m.get(k);
+  if(v===undefined){const cs=NAV.cs,x=ix*cs,y=iy*cs,e=cs*0.35;
+    v=tugSpotFree(x,y,-6)&&tugSpotFree(x+e,y,-5.5)&&tugSpotFree(x-e,y,-5.5)&&tugSpotFree(x,y+e,-5.5)&&tugSpotFree(x,y-e,-5.5);NAV.m.set(k,v);}
+  return v;
+}
+function navLos(x0,y0,x1,y1,sa,sb){
+  const dx=x1-x0,dy=y1-y0,d=Math.hypot(dx,dy);if(d<1)return true;
+  for(let r=sa;r<d-sb;r+=18)if(!tugSpotFree(x0+dx/d*r,y0+dy/d*r,-5.2))return false;
+  return true;
+}
+function navAStar(sx,sy,gx,gy){
+  const cs=NAV.cs,six=Math.round(sx/cs),siy=Math.round(sy/cs),gix=Math.round(gx/cs),giy=Math.round(gy/cs);
+  const near=(ix,iy)=>{if(navCell(ix,iy))return[ix,iy];for(let r=1;r<=5;r++){let best=null,bd=1e9;for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;if(navCell(ix+a,iy+b)){const d=a*a+b*b;if(d<bd){bd=d;best=[ix+a,iy+b];}}}if(best)return best;}return null;};
+  const st=near(six,siy),gl=near(gix,giy);if(!st||!gl)return null;
+  const key=(ix,iy)=>(ix+4000)*8191+(iy+4000),h=(ix,iy)=>Math.hypot(ix-gl[0],iy-gl[1]);
+  const heap=[],push=(it)=>{heap.push(it);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;const t=heap[p];heap[p]=heap[i];heap[i]=t;i=p;}},
+    pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;const t=heap[m];heap[m]=heap[i];heap[i]=t;i=m;}}return top;};
+  const gs=new Map(),from=new Map();gs.set(key(st[0],st[1]),0);push([h(st[0],st[1]),st[0],st[1]]);
+  let n=0,found=false;
+  while(heap.length&&n++<9000){
+    const it=pop(),ix=it[1],iy=it[2],k0=key(ix,iy),g0=gs.get(k0);
+    if(ix===gl[0]&&iy===gl[1]){found=true;break;}
+    if(it[0]>g0+h(ix,iy)+1e-6)continue;
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+      if(!a&&!b)continue;const jx=ix+a,jy=iy+b;
+      if(Math.abs(jx-six)>100||Math.abs(jy-siy)>100)continue;
+      if(!navCell(jx,jy))continue;
+      if(a&&b&&(!navCell(ix+a,iy)||!navCell(ix,iy+b)))continue;   // brez rezanja vogalov
+      const g1=g0+(a&&b?1.414:1),k1=key(jx,jy),gp=gs.get(k1);
+      if(gp===undefined||g1<gp){gs.set(k1,g1);from.set(k1,k0);push([g1+h(jx,jy),jx,jy]);}
+    }
+  }
+  if(!found)return null;
+  const path=[];let k=key(gl[0],gl[1]);const ks=key(st[0],st[1]);
+  for(let guard=0;guard<2000;guard++){const iy=(k%8191)-4000,ix=((k-(iy+4000))/8191)-4000;path.push([ix*cs,iy*cs]);if(k===ks)break;k=from.get(k);if(k===undefined)break;}
+  path.reverse();return path;
+}
+function tugNav(a,x,y,gx,gy){
+  if(a.navT!=null&&GS.t>=a.navT&&GS.t-a.navT<0.5)return a.navW||null;
+  a.navT=GS.t;
+  if(navLos(x,y,gx,gy,25,45)){a.nav=null;a.navW=null;return null;}
+  if(!a.nav||GS.t-(a.navP||-99)>7||!a.navG||Math.hypot(gx-a.navG[0],gy-a.navG[1])>90){a.nav=navAStar(x,y,gx,gy);a.navP=GS.t;a.navG=[gx,gy];}
+  if(!a.nav||!a.nav.length){a.navW=null;return null;}
+  let pick=null;
+  for(let i=a.nav.length-1;i>=0;i--)if(navLos(x,y,a.nav[i][0],a.nav[i][1],25,0)){pick=a.nav[i];break;}
+  if(!pick){let bd=1e9;for(const q of a.nav){const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;pick=q;}}}
+  if(pick===a.nav[a.nav.length-1]&&navLos(pick[0],pick[1],gx,gy,0,45))pick=[gx,gy];
+  a.navW=pick;return pick;
+}
 function tugSteer(a,dx,dy,vt,dt){
-  const T=a.B,d=Math.hypot(dx,dy),want=Math.atan2(dx,dy),ps=wrapPi(want-T.h),rud=clamp(ps*1.8-T.w*2.2,-1,1);
-  stepBoat(T,{rudder:rud,throttle:clamp(0.25*(vt-T.vx)+vt*0.12,-0.3,1)*(d<6?0.3:1)},env,dt);
+  const T=a.B,d=Math.hypot(dx,dy);let want=Math.atan2(dx,dy),hasNav=false;
+  if(d>70){const wp=tugNav(a,T.x,T.y,T.x+dx,T.y+dy);if(wp){want=Math.atan2(wp[0]-T.x,wp[1]-T.y);hasNav=true;}}
+  /* v10.16: pogled naprej – vlečnik ne rine naravnost v kopno/plitvino (polotok, mol, plitvina ob obali), ampak obplove ovire */
+  if(d>70&&!hasNav){
+    if(a.avT==null||GS.t-a.avT>0.4||GS.t<a.avT){a.avT=GS.t;const pf=a.avS||1,ks=[0,pf,-pf,2*pf,-2*pf,3*pf,-3*pf,4*pf,-4*pf,5*pf,-5*pf];let sel=null;
+      for(const k of ks){const ang=want+k*0.4;let ok=true;
+        for(const r of[28,60,95,135]){if(r>d-30)break;if(!tugSpotFree(T.x+Math.sin(ang)*r,T.y+Math.cos(ang)*r,-5.5)){ok=false;break;}}
+        if(ok){sel=ang;if(k)a.avS=k>0?1:-1;break;}}
+      a.avA=sel==null?want:sel;a.avN=sel==null?0:1;}
+    if(a.avA!=null&&Math.abs(wrapPi(a.avA-want))<2.4)want=a.avA;
+  }else a.avT=null;
+  const ps=wrapPi(want-T.h),rud=clamp(ps*1.8-T.w*2.2,-1,1);
+  stepBoat(T,{rudder:rud,throttle:clamp(0.25*(vt-T.vx)+vt*0.12,-0.3,1)*(d<6?0.3:1)*(Math.abs(ps)>1.2?0.5:1)},env,dt);
 }
 
 /* ===== Vleka (vrv) in porivanje plovil – prosta plovba =====
@@ -4868,7 +5044,7 @@ vec3 skyColor(vec3 d,int oct){
   vec3 col=mix(uHor,uZen,pow(clamp(y,0.,1.),0.42));
   col=mix(col,uHor*0.55,clamp(-y*3.,0.,1.));
   float sd=max(dot(d,uSunDir),0.);
-  float glow=pow(sd,6.)*0.22+pow(sd,48.)*0.55+pow(sd,700.)*3.0;
+  float glow=pow(sd,6.)*0.13+pow(sd,48.)*0.55+pow(sd,700.)*3.0;
   col+=uSunCol*glow*(1.-uOver*0.85)*step(-0.05,uSunDir.y);
   col+=uSunCol*smoothstep(0.99965,0.99988,sd)*70.*(1.-uOver)*step(-0.01,uSunDir.y);
   float md=dot(d,uMoonDir);
@@ -4935,14 +5111,22 @@ void main(){
     float a=uW[i].x*wx+uW[i].y*wy+uW[i].w,A=uW[i].z*fade*sl,sn=0.5+0.5*sin(a);
     float fw=A*2.*(sn*sn-0.375);       // oblika vala f=2(s²−3/8), odvod 2·s·cos
     g+=A*2.*sn*cos(a)*vec2(uW[i].x,uW[i].y);hh+=fw;
-    if(i<4)hl+=fw;else{hsh+=fw;cl=max(cl,smoothstep(0.9,0.985,sn+0.07*(vn(Pw.xz*0.45+float(i)*3.7)-0.5))*fade*(i==4?1.:0.55));}      // hl: dolgi in srednji valovi (območje), cl: ozka črta ob vrhu vsakega od dveh najkrajših valov
+    if(i<4)hl+=fw;else{hsh+=fw;cl=max(cl,smoothstep(0.88,0.985,sn+0.09*(vn(Pw.xz*0.45+float(i)*3.7)-0.5))*fade*(i==4?1.:0.42));}      // hl: dolgi in srednji valovi (območje), cl: ozka črta ob vrhu vsakega od dveh najkrajših valov
   }
   float near=1.-smoothstep(40.,500.,dist);
   vec2 rp=Pw.xz*1.5;
   vec2 r1=vec2(vn(rp+uTime*vec2(0.5,0.2)),vn(rp*1.37+vec2(9.,3.)-uTime*vec2(0.3,0.45)))-0.5;
   vec2 r2=vec2(vn(rp*3.1+uTime*vec2(0.7,-0.3)),vn(rp*3.7-uTime*0.6+vec2(4.,8.)))-0.5;
   float rf1=1.-smoothstep(0.12,0.5,foot*1.5),rf2=1.-smoothstep(0.06,0.28,foot*3.7);
-  g+=(r1*0.22*rf1+r2*0.12*rf2)*uRip*near;
+  // počasne lise (sunki vetra / razlike v globini): v ugodnih lisah je gladina bolj razburkana in temnejša, drugje gladka in svetla → morje ni več enolična ploskev
+  float pn=vn(Pw.xz*0.0032+vec2(uTime*0.0035,0.))*0.55+vn(Pw.xz*0.0105-vec2(0.,uTime*0.005)+11.)*0.45;
+  float gust=smoothstep(0.34,0.68,pn);
+  g+=(r1*0.22*rf1+r2*0.12*rf2)*uRip*near*(0.62+0.85*gust);
+  // srednje ravni valčki (2–5 m): vidni tudi iz daljave, da tudi mirna gladina (marina, zaliv) ni gladka ploskev, ampak se leskeče in se na njej vidi nebo
+  float rf3=1.-smoothstep(0.35,1.8,foot);
+  vec2 r3=vec2(vn(Pw.xz*0.23+uTime*vec2(0.11,0.05)),vn(Pw.xz*0.29+vec2(3.,7.)-uTime*vec2(0.07,0.12)))-0.5;
+  vec2 r4=vec2(vn(Pw.xz*0.55-uTime*vec2(0.15,-0.08)+vec2(5.,1.)),vn(Pw.xz*0.61+uTime*vec2(0.06,0.17)+vec2(2.,9.)))-0.5;
+  g+=(r3*0.14+r4*0.11)*rf3*(0.55+0.45*uRip)*(0.7+0.6*gust);
   vec3 N=normalize(vec3(-g.x,1.,g.y));
   vec2 uvd=(vec2(wx-uDInfo.x,wy-uDInfo.y)/uDInfo.z+0.5)/uDSize;
   float depth=60.;
@@ -4971,6 +5155,7 @@ void main(){
   body+=uShallow*uBodyLight*0.5*smoothstep(0.2,1.0,hh/(uHl+0.3)+0.45)*0.45*(1.-0.75*sea);
   body+=uShallow*uBodyLight*0.2*pow(1.-ndv,2.)*(1.-0.7*sea);
   // svetloba, ki prosojno prežarja grebene (turkizni grebeni proti soncu) + pobočja valov, obrnjena proti soncu
+  body*=mix(vec3(1.06,1.03,0.94),vec3(0.84,0.95,1.1),gust*(0.45+0.55*sea));            // v sunkih modrikasto globoko, v zatišju zelenkasto turkizno
   float crestH=smoothstep(0.62,1.0,clamp(hh/(uHl*0.6+0.15)*0.5+0.5,0.,1.));
   float sss=pow(clamp(dot(V,-normalize(uSunDir+N*0.45)),0.,1.),2.2)*crestH*sunUp;
   body+=vec3(0.05,0.62,0.52)*uBodyLight*sss*(0.3+0.7*sea)*0.55;
@@ -4983,12 +5168,12 @@ void main(){
     // beli vrhovi: ozke črte ob grebenih kratkih valov, v zgornji polovici dolgega vala, pretrgane v pramene s počasnim šumom
     float lN=hl/(uHl*0.6+0.1);
     float zone=smoothstep(-0.25,0.35,lN+0.6*(nz-0.5));
-    float brk=smoothstep(0.54,0.72,vn(fp*0.17+uTime*0.06)*0.6+vn(fp*0.41-uTime*0.08+3.1)*0.4+0.25*(uWhite-0.5));
+    float brk=smoothstep(0.52,0.70,vn(fp*0.33+uTime*0.07)*0.5+vn(fp*0.9-uTime*0.09+3.1)*0.35+vn(fp*2.3+uTime*0.12)*0.15+0.25*(uWhite-0.5));   // pretrgano v kratke proge/lise (kapice), ne več v dolge neprekinjene črte
     float fm=smoothstep(0.05,0.6,cl)*zone*brk;
     if(fm>0.001){
       float n4=vn(fp*11.+uTime*0.35),n5=vn(fp*23.-uTime*0.4);
       float tex=n2*0.3+n3*0.35+n4*0.22+n5*0.13;
-      float lace=smoothstep(0.38,0.62,tex+0.22*fm);          // luknjasta, mehurčkasta pena z ostrimi robovi
+      float lace=smoothstep(0.40,0.66,tex+0.14*fm);          // luknjasta, mehurčkasta pena z ostrimi robovi
       float nearF=1.-smoothstep(120.,800.,dist);
       foam=fm*lace*uWhite*nearF*(1.-0.15*sea)*(1.-0.5*smoothstep(0.4,2.5,foot));
     }
@@ -5000,6 +5185,13 @@ void main(){
   body=mix(body,vec3(0.92,0.96,0.98)*uBodyLight*1.3,foam);
   float a2=max(a,foam),F2=F*(1.-foam*0.85);
   vec3 rgb=F2*refl+(1.-F2)*a2*body;
+  if(uQ>0.5&&depth<10.&&depth>0.05){   // kavstika (svetlobne mreže) na peščenem dnu v plitvini; sploh ne rišemo tam, kjer je morje globoko
+    vec2 cp=Pw.xz*0.62+N.xz*0.9;
+    float c1=vn(cp+uTime*vec2(0.22,0.14)),c2=vn(cp*1.07-uTime*vec2(0.16,0.25)+5.3),c3=vn(cp*2.1+uTime*vec2(-0.3,0.2)+2.1);
+    float cau=pow(1.-clamp(abs(c1-c2)*2.4,0.,1.),9.)*0.7+pow(1.-clamp(abs(c2-c3)*2.8,0.,1.),10.)*0.5;
+    float csh=(1.-smoothstep(2.5,10.,depth))*smoothstep(0.08,1.0,depth)*(1.-smoothstep(160.,520.,dist));
+    rgb+=vec3(0.30,0.62,0.56)*uBodyLight*cau*csh*0.26*sunUp*(1.-F2)*(1.-foam);
+  }
   float al=1.-(1.-F2)*(1.-a2);
   float fd=1.-exp(-uFogD*uFogD*dist*dist);
   rgb=mix(rgb,uFogCol,fd);al=mix(al,1.,fd);
@@ -5149,7 +5341,7 @@ G.setWeather=function(w){
   const over=clamp(sstep(0.62,1,W.cloud)*0.85+W.rain*0.75,0,1);
   G.over=over;G.night=night;G.dayF=dayF;
   const mix3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
-  let zen=mix3([0.004,0.008,0.022],[0.085,0.22,0.52],dayF),hor=mix3([0.018,0.028,0.055],[0.52,0.70,0.86],dayF);
+  let zen=mix3([0.004,0.008,0.022],[0.06,0.20,0.56],dayF),hor=mix3([0.018,0.028,0.055],[0.46,0.68,0.90],dayF);
   hor=mix3(hor,[0.95,0.46,0.22],tw*0.6*(1-over));zen=mix3(zen,[0.12,0.17,0.38],tw*0.35);
   const gray=[0.34,0.37,0.41],gl=lerp(0.04,1,dayF);
   zen=mix3(zen,[gray[0]*gl*0.8,gray[1]*gl*0.8,gray[2]*gl*0.8],over);hor=mix3(hor,[gray[0]*gl,gray[1]*gl,gray[2]*gl],over*0.9);
@@ -5229,7 +5421,7 @@ G.loadWorld=function(W){
   G.buildTerrain(grp);G.buildStructures(grp);if(W.S.trees!==false)G.buildTrees();G.buildLights();G.buildSkyline(grp);
   // barva morja po zemljevidu
   const WT={zaliv:[[0.12,0.46,0.46],[0.025,0.19,0.29]],marina:[[0.14,0.42,0.38],[0.04,0.19,0.25]],kanal:[[0.16,0.40,0.32],[0.05,0.19,0.23]],
-    luka:[[0.13,0.41,0.40],[0.03,0.18,0.26]],koper:[[0.12,0.44,0.46],[0.03,0.20,0.29]],trst:[[0.12,0.42,0.46],[0.03,0.19,0.28]],rijeka:[[0.10,0.40,0.50],[0.02,0.18,0.30]],slo:[[0.11,0.42,0.47],[0.03,0.19,0.28]],odprto:[[0.06,0.34,0.5],[0.009,0.10,0.27]]};
+    luka:[[0.13,0.41,0.40],[0.03,0.18,0.26]],koper:[[0.12,0.44,0.46],[0.03,0.20,0.29]],trst:[[0.12,0.42,0.46],[0.03,0.19,0.28]],rijeka:[[0.10,0.40,0.50],[0.02,0.18,0.30]],slo:[[0.11,0.42,0.47],[0.03,0.19,0.28]],odprto:[[0.05,0.32,0.52],[0.004,0.07,0.25]]};
   const wt=WT[W.id]||WT.zaliv;
   G.wu.uShallow.value.setRGB(wt[0][0],wt[0][1],wt[0][2]);
   G.wu.uDeep.value.setRGB(wt[1][0],wt[1][1],wt[1][2]);
@@ -5339,6 +5531,8 @@ G.buildStructures=function(grp){
       for(const m of[ih,id]){m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;grp.add(m);}
     }
   }
+  // 3D razbitine (wreck3d.js)
+  if(S.wrk3d&&S.wrk3d.length&&typeof wreck3dBuild==='function')wreck3dBuild(grp,S.wrk3d);
   // boje
   for(const b of S.buoys){const bo=G.makeBuoy(b.kind);bo.g.position.set(b.x,0,-b.y);bo.x=b.x;bo.y=b.y;grp.add(bo.g);G.buoys.push(bo);
     if(b.light){const L=mkBuoyLight(bo,b,bo.top);if(L)G.lights.push(L);}}
@@ -5381,7 +5575,7 @@ G.buildLights=function(){
 G.addDynLights=function(){};
 G.rebuildLightPts=function(){
   if(G.lightPts){G.S.remove(G.lightPts);G.lightPts.geometry.dispose();}
-  const N=G.lights.length+200,pos=new Float32Array(N*3),col=new Float32Array(N*4),sz=new Float32Array(N);
+  const N=G.lights.length+600,pos=new Float32Array(N*3),col=new Float32Array(N*4),sz=new Float32Array(N);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aCol',new THREE.BufferAttribute(col,4));g.setAttribute('aSize',new THREE.BufferAttribute(sz,1));
   G.lightPts=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{uPx:{value:G.px||800},uFogD:G.wu.uFogD},vertexShader:LIGHT_VS,fragmentShader:LIGHT_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
   G.lightPts.frustumCulled=false;G.lightPts.renderOrder=5;G.S.add(G.lightPts);G.lightsDirty=false;G.lightCap=N;
@@ -5403,14 +5597,10 @@ G.updateLights=function(t){
   // plovila: navigacijske luči
   for(const bt of G.boats){
     if(nf<0.05)break;
-    const m=bt.m,L=m.L,B=m.B,g=bt.g,sh=Math.sin(bt.B.h),ch=Math.cos(bt.B.h);
+    const m=bt.m,g=bt.g,sh=Math.sin(bt.B.h),ch=Math.cos(bt.B.h);
     const wp=(x,y,f)=>{const wx=bt.B.x+f*sh+x*ch,wy=bt.B.y+f*ch-x*sh;return[wx,g.position.y+y,-wy];};
-    const mh=(m.P.sail?m.rg.mastH:Math.max(m.cam.helm[1]+1.5,2.5));
-    const p1=wp(-B*0.45,m.H.dY(L*0.3)+0.6,L*0.3),p2=wp(B*0.45,m.H.dY(L*0.3)+0.6,L*0.3),p3=wp(0,m.H.dY(-L*0.45)+1.0,-L*0.5),p4=wp(0,mh*0.8,m.P.sail?m.rg.mastF:0);
-    const s=Math.max(2.4,Math.min(7,L*0.3));
-    if(m.ship){const cm=m.cam,hy=cm.helm[1],bw=Math.min(B*0.48,m.H.hbDAt(cm.helm[2])),fz=cm.helm[2];const q1=wp(-bw,hy-0.4,fz),q2=wp(bw,hy-0.4,fz),q3=wp(0,m.H.dY(-L*0.48)+3,-L*0.5),q4=wp(0,hy+8,fz),q5=wp(0,m.H.dY(L*0.4)+6,L*0.4);
-      put(q1[0],q1[1],q1[2],[1,0.08,0.08],6,nf*0.9);put(q2[0],q2[1],q2[2],[0.08,1,0.2],6,nf*0.9);put(q3[0],q3[1],q3[2],[1,1,0.95],5,nf*0.8);put(q4[0],q4[1],q4[2],[1,1,0.95],7,nf*0.9);put(q5[0],q5[1],q5[2],[1,1,0.95],6,nf*0.9);continue;}
-    put(p1[0],p1[1],p1[2],[1,0.08,0.08],s,nf*0.9);put(p2[0],p2[1],p2[2],[0.08,1,0.2],s,nf*0.9);put(p3[0],p3[1],p3[2],[1,1,0.95],s*0.8,nf*0.8);put(p4[0],p4[1],p4[2],[1,1,0.95],s*0.9,nf*0.8);
+    if(!m.nav&&typeof navPoints==='function')m.nav=navPoints(m);
+    if(m.nav)for(const p of m.nav){const q=wp(p.x,p.y,p.f);put(q[0],q[1],q[2],p.c,p.s,nf*p.a);}
   }
   G.lightPts.geometry.setDrawRange(0,n);
   G.lightPts.geometry.attributes.position.needsUpdate=true;G.lightPts.geometry.attributes.aCol.needsUpdate=true;G.lightPts.geometry.attributes.aSize.needsUpdate=true;
@@ -7497,15 +7687,19 @@ function reefAddRock(W,x,y,sc,bl,Rb,rg,type,idx){
   return h;
 }
 const RF_WT={ribic:{L:22,B:6.4},tovor:{L:70,B:11.5},jadr:{L:12,B:3.8},tegl:{L:36,B:9.5}};
+/* dolžine razbitin, kadar so narisane kot 3D model (wreck3d.js); ladja 'jadr' ostane stara */
+const RF_W3={ribic:27,tegl:34,tovor:56};
 function reefAddWreck(W,x,y,a,type){
-  const cell=W.grid.cell,T=RF_WT[type]||RF_WT.ribic,hl=T.L/2,hw=T.B/2,s=Math.max(11,cell*2.2),top=type==='jadr'?-1.8:-2.3;
+  const M3=typeof WRECK3D!=='undefined'&&WRECK3D.have&&type!=='jadr',L3=RF_W3[type]||RF_WT.ribic.L;
+  const cell=W.grid.cell,T=M3?{L:L3,B:L3*0.25}:(RF_WT[type]||RF_WT.ribic),hl=T.L/2,hw=T.B/2,s=Math.max(11,cell*2.2),top=type==='jadr'?-1.8:-2.3;
   const h={t:'w',x,y,a,hl,hw,s,top,sd:0,type};
   reefWreckGrid(W,h);W.reefs.push(h);
   const ca=Math.cos(a),sa=Math.sin(a),at=(o,w)=>[x+ca*hl*o-sa*(w||0),y+sa*hl*o+ca*(w||0)];
   const bx=(o,z0,z1,fl,fw,col)=>{const p=at(o);addBox(W,p[0],p[1],z0,z1,hl*fl,hw*fw,a,col,'wreck');};
   const pole=(o,w,z1,r,col)=>{const p=at(o,w);W.S.poles.push({x:p[0],y:p[1],z0:-1,z1,r,col});};
   const dk=0x2b2a28;
-  if(type==='ribic'){
+  if(M3){W.S.wrk3d.push({x,y,a,L:T.L});}
+  else if(type==='ribic'){
     bx(0,-3.5,0.12,1,1,0x3d5a73);bx(-0.3,0.1,2.9,0.2,0.72,0xd8d4c8);bx(-0.3,2.8,3.2,0.24,0.8,0x7a2d20);bx(0.32,0.1,1.1,0.09,0.55,0x555a5c);bx(0.92,0.1,2.4,0.07,0.4,0x3d5a73);
     pole(0.05,0,7.5,0.14,dk);pole(0.5,0.35,4.2,0.08,dk);
   }else if(type==='tovor'){
@@ -7534,7 +7728,7 @@ function reefAddHidden(W,x,y,type,sc,rg){
 }
 function reefApply(W){
   if(W._rf)return;W._rf=1;
-  const D=RF_DEF[W.id];W.reefs=[];W.S.rocks=[];W.S.wrecks=[];if(!D)return;
+  const D=RF_DEF[W.id];W.reefs=[];W.S.rocks=[];W.S.wrecks=[];W.S.wrk3d=[];if(!D)return;
   const rg=rndf(0x9e37+W.id.length*131+W.id.charCodeAt(0)*7),sc=D.sc;
   const P=(p,abs)=>D.ll&&!abs?sloXY(p[0],p[1]):[p[0],p[1]];
   const mk=(sz)=>({dmin:5,dmax:90,clr:Math.min(150,Math.max(48,sz*1.6+20)),bd:Math.max(90,200*sc),od:Math.max(40,90*sc),sd:W.id==='marina'?70:Math.max(120,240*sc),ld:Math.max(80,200*sc),rd:Math.max(90,260*sc)});
@@ -7573,6 +7767,147 @@ function reefApply(W){
     return old?old(x,y,z,sl,n2):null;
   };
 }
+
+/* GLTFLoader (three.js r128, examples/js/loaders, MIT) – minificiran; nalaga 3D razbitine (wreck3d.js) */
+!function(){class e extends THREE.Loader{constructor(e){super(e),this.dracoLoader=null,this.ktx2Loader=null,this.meshoptDecoder=null,this.pluginCallbacks=[],this.register(function(e){return new o(e)}),this.register(function(e){return new a(e)}),this.register(function(e){return new l(e)}),this.register(function(e){return new i(e)}),this.register(function(e){return new n(e)}),this.register(function(e){return new c(e)})}load(e,t,s,n){const r=this;let o;o=""!==this.resourcePath?this.resourcePath:""!==this.path?this.path:THREE.LoaderUtils.extractUrlBase(e),this.manager.itemStart(e);const i=function(t){n?n(t):console.error(t),r.manager.itemError(e),r.manager.itemEnd(e)},a=new THREE.FileLoader(this.manager);a.setPath(this.path),a.setResponseType("arraybuffer"),a.setRequestHeader(this.requestHeader),a.setWithCredentials(this.withCredentials),a.load(e,function(s){try{r.parse(s,o,function(s){t(s),r.manager.itemEnd(e)},i)}catch(e){i(e)}},s,i)}setDRACOLoader(e){return this.dracoLoader=e,this}setDDSLoader(){throw new Error('THREE.GLTFLoader: "MSFT_texture_dds" no longer supported. Please update to "KHR_texture_basisu".')}setKTX2Loader(e){return this.ktx2Loader=e,this}setMeshoptDecoder(e){return this.meshoptDecoder=e,this}register(e){return-1===this.pluginCallbacks.indexOf(e)&&this.pluginCallbacks.push(e),this}unregister(e){return-1!==this.pluginCallbacks.indexOf(e)&&this.pluginCallbacks.splice(this.pluginCallbacks.indexOf(e),1),this}parse(e,t,n,o){let i;const a={},l={};if("string"==typeof e)i=e;else{if(THREE.LoaderUtils.decodeText(new Uint8Array(e,0,4))===u){try{a[s.KHR_BINARY_GLTF]=new d(e)}catch(e){return void(o&&o(e))}i=a[s.KHR_BINARY_GLTF].content}else i=THREE.LoaderUtils.decodeText(new Uint8Array(e))}const c=JSON.parse(i);if(void 0===c.asset||c.asset.version[0]<2)return void(o&&o(new Error("THREE.GLTFLoader: Unsupported asset. glTF versions >=2.0 are supported.")));const h=new X(c,{path:t||this.resourcePath||"",crossOrigin:this.crossOrigin,requestHeader:this.requestHeader,manager:this.manager,ktx2Loader:this.ktx2Loader,meshoptDecoder:this.meshoptDecoder});h.fileLoader.setRequestHeader(this.requestHeader);for(let e=0;e<this.pluginCallbacks.length;e++){const t=this.pluginCallbacks[e](h);l[t.name]=t,a[t.name]=!0}if(c.extensionsUsed)for(let e=0;e<c.extensionsUsed.length;++e){const t=c.extensionsUsed[e],n=c.extensionsRequired||[];switch(t){case s.KHR_MATERIALS_UNLIT:a[t]=new r;break;case s.KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS:a[t]=new E;break;case s.KHR_DRACO_MESH_COMPRESSION:a[t]=new m(c,this.dracoLoader);break;case s.KHR_TEXTURE_TRANSFORM:a[t]=new f;break;case s.KHR_MESH_QUANTIZATION:a[t]=new T;break;default:n.indexOf(t)>=0&&void 0===l[t]&&console.warn('THREE.GLTFLoader: Unknown extension "'+t+'".')}}h.setExtensions(a),h.setPlugins(l),h.parse(n,o)}}function t(){let e={};return{get:function(t){return e[t]},add:function(t,s){e[t]=s},remove:function(t){delete e[t]},removeAll:function(){e={}}}}const s={KHR_BINARY_GLTF:"KHR_binary_glTF",KHR_DRACO_MESH_COMPRESSION:"KHR_draco_mesh_compression",KHR_LIGHTS_PUNCTUAL:"KHR_lights_punctual",KHR_MATERIALS_CLEARCOAT:"KHR_materials_clearcoat",KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS:"KHR_materials_pbrSpecularGlossiness",KHR_MATERIALS_TRANSMISSION:"KHR_materials_transmission",KHR_MATERIALS_UNLIT:"KHR_materials_unlit",KHR_TEXTURE_BASISU:"KHR_texture_basisu",KHR_TEXTURE_TRANSFORM:"KHR_texture_transform",KHR_MESH_QUANTIZATION:"KHR_mesh_quantization",EXT_TEXTURE_WEBP:"EXT_texture_webp",EXT_MESHOPT_COMPRESSION:"EXT_meshopt_compression"};class n{constructor(e){this.parser=e,this.name=s.KHR_LIGHTS_PUNCTUAL,this.cache={refs:{},uses:{}}}_markDefs(){const e=this.parser,t=this.parser.json.nodes||[];for(let s=0,n=t.length;s<n;s++){const n=t[s];n.extensions&&n.extensions[this.name]&&void 0!==n.extensions[this.name].light&&e._addNodeRef(this.cache,n.extensions[this.name].light)}}_loadLight(e){const t=this.parser,s="light:"+e;let n=t.cache.get(s);if(n)return n;const r=t.json,o=((r.extensions&&r.extensions[this.name]||{}).lights||[])[e];let i;const a=new THREE.Color(16777215);void 0!==o.color&&a.fromArray(o.color);const l=void 0!==o.range?o.range:0;switch(o.type){case"directional":i=new THREE.DirectionalLight(a),i.target.position.set(0,0,-1),i.add(i.target);break;case"point":i=new THREE.PointLight(a),i.distance=l;break;case"spot":i=new THREE.SpotLight(a),i.distance=l,o.spot=o.spot||{},o.spot.innerConeAngle=void 0!==o.spot.innerConeAngle?o.spot.innerConeAngle:0,o.spot.outerConeAngle=void 0!==o.spot.outerConeAngle?o.spot.outerConeAngle:Math.PI/4,i.angle=o.spot.outerConeAngle,i.penumbra=1-o.spot.innerConeAngle/o.spot.outerConeAngle,i.target.position.set(0,0,-1),i.add(i.target);break;default:throw new Error("THREE.GLTFLoader: Unexpected light type: "+o.type)}return i.position.set(0,0,0),i.decay=2,void 0!==o.intensity&&(i.intensity=o.intensity),i.name=t.createUniqueName(o.name||"light_"+e),n=Promise.resolve(i),t.cache.add(s,n),n}createNodeAttachment(e){const t=this,s=this.parser,n=s.json.nodes[e],r=(n.extensions&&n.extensions[this.name]||{}).light;return void 0===r?null:this._loadLight(r).then(function(e){return s._getNodeRef(t.cache,r,e)})}}class r{constructor(){this.name=s.KHR_MATERIALS_UNLIT}getMaterialType(){return THREE.MeshBasicMaterial}extendParams(e,t,s){const n=[];e.color=new THREE.Color(1,1,1),e.opacity=1;const r=t.pbrMetallicRoughness;if(r){if(Array.isArray(r.baseColorFactor)){const t=r.baseColorFactor;e.color.fromArray(t),e.opacity=t[3]}void 0!==r.baseColorTexture&&n.push(s.assignTexture(e,"map",r.baseColorTexture))}return Promise.all(n)}}class o{constructor(e){this.parser=e,this.name=s.KHR_MATERIALS_CLEARCOAT}getMaterialType(e){const t=this.parser.json.materials[e];return t.extensions&&t.extensions[this.name]?THREE.MeshPhysicalMaterial:null}extendMaterialParams(e,t){const s=this.parser,n=s.json.materials[e];if(!n.extensions||!n.extensions[this.name])return Promise.resolve();const r=[],o=n.extensions[this.name];if(void 0!==o.clearcoatFactor&&(t.clearcoat=o.clearcoatFactor),void 0!==o.clearcoatTexture&&r.push(s.assignTexture(t,"clearcoatMap",o.clearcoatTexture)),void 0!==o.clearcoatRoughnessFactor&&(t.clearcoatRoughness=o.clearcoatRoughnessFactor),void 0!==o.clearcoatRoughnessTexture&&r.push(s.assignTexture(t,"clearcoatRoughnessMap",o.clearcoatRoughnessTexture)),void 0!==o.clearcoatNormalTexture&&(r.push(s.assignTexture(t,"clearcoatNormalMap",o.clearcoatNormalTexture)),void 0!==o.clearcoatNormalTexture.scale)){const e=o.clearcoatNormalTexture.scale;t.clearcoatNormalScale=new THREE.Vector2(e,-e)}return Promise.all(r)}}class i{constructor(e){this.parser=e,this.name=s.KHR_MATERIALS_TRANSMISSION}getMaterialType(e){const t=this.parser.json.materials[e];return t.extensions&&t.extensions[this.name]?THREE.MeshPhysicalMaterial:null}extendMaterialParams(e,t){const s=this.parser,n=s.json.materials[e];if(!n.extensions||!n.extensions[this.name])return Promise.resolve();const r=[],o=n.extensions[this.name];return void 0!==o.transmissionFactor&&(t.transmission=o.transmissionFactor),void 0!==o.transmissionTexture&&r.push(s.assignTexture(t,"transmissionMap",o.transmissionTexture)),Promise.all(r)}}class a{constructor(e){this.parser=e,this.name=s.KHR_TEXTURE_BASISU}loadTexture(e){const t=this.parser,s=t.json,n=s.textures[e];if(!n.extensions||!n.extensions[this.name])return null;const r=n.extensions[this.name],o=s.images[r.source],i=t.options.ktx2Loader;if(!i){if(s.extensionsRequired&&s.extensionsRequired.indexOf(this.name)>=0)throw new Error("THREE.GLTFLoader: setKTX2Loader must be called before loading KTX2 textures");return null}return t.loadTextureImage(e,o,i)}}class l{constructor(e){this.parser=e,this.name=s.EXT_TEXTURE_WEBP,this.isSupported=null}loadTexture(e){const t=this.name,s=this.parser,n=s.json,r=n.textures[e];if(!r.extensions||!r.extensions[t])return null;const o=r.extensions[t],i=n.images[o.source];let a=s.textureLoader;if(i.uri){const e=s.options.manager.getHandler(i.uri);null!==e&&(a=e)}return this.detectSupport().then(function(r){if(r)return s.loadTextureImage(e,i,a);if(n.extensionsRequired&&n.extensionsRequired.indexOf(t)>=0)throw new Error("THREE.GLTFLoader: WebP required by asset but unsupported.");return s.loadTexture(e)})}detectSupport(){return this.isSupported||(this.isSupported=new Promise(function(e){const t=new Image;t.src="data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA",t.onload=t.onerror=function(){e(1===t.height)}})),this.isSupported}}class c{constructor(e){this.name=s.EXT_MESHOPT_COMPRESSION,this.parser=e}loadBufferView(e){const t=this.parser.json,s=t.bufferViews[e];if(s.extensions&&s.extensions[this.name]){const e=s.extensions[this.name],n=this.parser.getDependency("buffer",e.buffer),r=this.parser.options.meshoptDecoder;if(!r||!r.supported){if(t.extensionsRequired&&t.extensionsRequired.indexOf(this.name)>=0)throw new Error("THREE.GLTFLoader: setMeshoptDecoder must be called before loading compressed files");return null}return Promise.all([n,r.ready]).then(function(t){const s=e.byteOffset||0,n=e.byteLength||0,o=e.count,i=e.byteStride,a=new ArrayBuffer(o*i),l=new Uint8Array(t[0],s,n);return r.decodeGltfBuffer(new Uint8Array(a),o,i,l,e.mode,e.filter),a})}return null}}const u="glTF",h=1313821514,p=5130562;class d{constructor(e){this.name=s.KHR_BINARY_GLTF,this.content=null,this.body=null;const t=new DataView(e,0,12);if(this.header={magic:THREE.LoaderUtils.decodeText(new Uint8Array(e.slice(0,4))),version:t.getUint32(4,!0),length:t.getUint32(8,!0)},this.header.magic!==u)throw new Error("THREE.GLTFLoader: Unsupported glTF-Binary header.");if(this.header.version<2)throw new Error("THREE.GLTFLoader: Legacy binary file detected.");const n=this.header.length-12,r=new DataView(e,12);let o=0;for(;o<n;){const t=r.getUint32(o,!0);o+=4;const s=r.getUint32(o,!0);if(o+=4,s===h){const s=new Uint8Array(e,12+o,t);this.content=THREE.LoaderUtils.decodeText(s)}else if(s===p){const s=12+o;this.body=e.slice(s,s+t)}o+=t}if(null===this.content)throw new Error("THREE.GLTFLoader: JSON content not found.")}}class m{constructor(e,t){if(!t)throw new Error("THREE.GLTFLoader: No DRACOLoader instance provided.");this.name=s.KHR_DRACO_MESH_COMPRESSION,this.json=e,this.dracoLoader=t,this.dracoLoader.preload()}decodePrimitive(e,t){const s=this.json,n=this.dracoLoader,r=e.extensions[this.name].bufferView,o=e.extensions[this.name].attributes,i={},a={},l={};for(const e in o){const t=I[e]||e.toLowerCase();i[t]=o[e]}for(const t in e.attributes){const n=I[t]||t.toLowerCase();if(void 0!==o[t]){const r=s.accessors[e.attributes[t]],o=_[r.componentType];l[n]=o,a[n]=!0===r.normalized}}return t.getDependency("bufferView",r).then(function(e){return new Promise(function(t){n.decodeDracoFile(e,function(e){for(const t in e.attributes){const s=e.attributes[t],n=a[t];void 0!==n&&(s.normalized=n)}t(e)},i,l)})})}}class f{constructor(){this.name=s.KHR_TEXTURE_TRANSFORM}extendTexture(e,t){return e=e.clone(),void 0!==t.offset&&e.offset.fromArray(t.offset),void 0!==t.rotation&&(e.rotation=t.rotation),void 0!==t.scale&&e.repeat.fromArray(t.scale),void 0!==t.texCoord&&console.warn('THREE.GLTFLoader: Custom UV sets in "'+this.name+'" extension not yet supported.'),e.needsUpdate=!0,e}}class g extends THREE.MeshStandardMaterial{constructor(e){super(),this.isGLTFSpecularGlossinessMaterial=!0;const t=["#ifdef USE_SPECULARMAP","\tuniform sampler2D specularMap;","#endif"].join("\n"),s=["#ifdef USE_GLOSSINESSMAP","\tuniform sampler2D glossinessMap;","#endif"].join("\n"),n=["vec3 specularFactor = specular;","#ifdef USE_SPECULARMAP","\tvec4 texelSpecular = texture2D( specularMap, vUv );","\ttexelSpecular = sRGBToLinear( texelSpecular );","\t// reads channel RGB, compatible with a glTF Specular-Glossiness (RGBA) texture","\tspecularFactor *= texelSpecular.rgb;","#endif"].join("\n"),r=["float glossinessFactor = glossiness;","#ifdef USE_GLOSSINESSMAP","\tvec4 texelGlossiness = texture2D( glossinessMap, vUv );","\t// reads channel A, compatible with a glTF Specular-Glossiness (RGBA) texture","\tglossinessFactor *= texelGlossiness.a;","#endif"].join("\n"),o=["PhysicalMaterial material;","material.diffuseColor = diffuseColor.rgb * ( 1. - max( specularFactor.r, max( specularFactor.g, specularFactor.b ) ) );","vec3 dxy = max( abs( dFdx( geometryNormal ) ), abs( dFdy( geometryNormal ) ) );","float geometryRoughness = max( max( dxy.x, dxy.y ), dxy.z );","material.specularRoughness = max( 1.0 - glossinessFactor, 0.0525 ); // 0.0525 corresponds to the base mip of a 256 cubemap.","material.specularRoughness += geometryRoughness;","material.specularRoughness = min( material.specularRoughness, 1.0 );","material.specularColor = specularFactor;"].join("\n"),i={specular:{value:(new THREE.Color).setHex(16777215)},glossiness:{value:1},specularMap:{value:null},glossinessMap:{value:null}};this._extraUniforms=i,this.onBeforeCompile=function(e){for(const t in i)e.uniforms[t]=i[t];e.fragmentShader=e.fragmentShader.replace("uniform float roughness;","uniform vec3 specular;").replace("uniform float metalness;","uniform float glossiness;").replace("#include <roughnessmap_pars_fragment>",t).replace("#include <metalnessmap_pars_fragment>",s).replace("#include <roughnessmap_fragment>",n).replace("#include <metalnessmap_fragment>",r).replace("#include <lights_physical_fragment>",o)},Object.defineProperties(this,{specular:{get:function(){return i.specular.value},set:function(e){i.specular.value=e}},specularMap:{get:function(){return i.specularMap.value},set:function(e){i.specularMap.value=e,e?this.defines.USE_SPECULARMAP="":delete this.defines.USE_SPECULARMAP}},glossiness:{get:function(){return i.glossiness.value},set:function(e){i.glossiness.value=e}},glossinessMap:{get:function(){return i.glossinessMap.value},set:function(e){i.glossinessMap.value=e,e?(this.defines.USE_GLOSSINESSMAP="",this.defines.USE_UV=""):(delete this.defines.USE_GLOSSINESSMAP,delete this.defines.USE_UV)}}}),delete this.metalness,delete this.roughness,delete this.metalnessMap,delete this.roughnessMap,this.setValues(e)}copy(e){return super.copy(e),this.specularMap=e.specularMap,this.specular.copy(e.specular),this.glossinessMap=e.glossinessMap,this.glossiness=e.glossiness,delete this.metalness,delete this.roughness,delete this.metalnessMap,delete this.roughnessMap,this}}class E{constructor(){this.name=s.KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS,this.specularGlossinessParams=["color","map","lightMap","lightMapIntensity","aoMap","aoMapIntensity","emissive","emissiveIntensity","emissiveMap","bumpMap","bumpScale","normalMap","normalMapType","displacementMap","displacementScale","displacementBias","specularMap","specular","glossinessMap","glossiness","alphaMap","envMap","envMapIntensity","refractionRatio"]}getMaterialType(){return g}extendParams(e,t,s){const n=t.extensions[this.name];e.color=new THREE.Color(1,1,1),e.opacity=1;const r=[];if(Array.isArray(n.diffuseFactor)){const t=n.diffuseFactor;e.color.fromArray(t),e.opacity=t[3]}if(void 0!==n.diffuseTexture&&r.push(s.assignTexture(e,"map",n.diffuseTexture)),e.emissive=new THREE.Color(0,0,0),e.glossiness=void 0!==n.glossinessFactor?n.glossinessFactor:1,e.specular=new THREE.Color(1,1,1),Array.isArray(n.specularFactor)&&e.specular.fromArray(n.specularFactor),void 0!==n.specularGlossinessTexture){const t=n.specularGlossinessTexture;r.push(s.assignTexture(e,"glossinessMap",t)),r.push(s.assignTexture(e,"specularMap",t))}return Promise.all(r)}createMaterial(e){const t=new g(e);return t.fog=!0,t.color=e.color,t.map=void 0===e.map?null:e.map,t.lightMap=null,t.lightMapIntensity=1,t.aoMap=void 0===e.aoMap?null:e.aoMap,t.aoMapIntensity=1,t.emissive=e.emissive,t.emissiveIntensity=1,t.emissiveMap=void 0===e.emissiveMap?null:e.emissiveMap,t.bumpMap=void 0===e.bumpMap?null:e.bumpMap,t.bumpScale=1,t.normalMap=void 0===e.normalMap?null:e.normalMap,t.normalMapType=THREE.TangentSpaceNormalMap,e.normalScale&&(t.normalScale=e.normalScale),t.displacementMap=null,t.displacementScale=1,t.displacementBias=0,t.specularMap=void 0===e.specularMap?null:e.specularMap,t.specular=e.specular,t.glossinessMap=void 0===e.glossinessMap?null:e.glossinessMap,t.glossiness=e.glossiness,t.alphaMap=null,t.envMap=void 0===e.envMap?null:e.envMap,t.envMapIntensity=1,t.refractionRatio=.98,t}}class T{constructor(){this.name=s.KHR_MESH_QUANTIZATION}}class R extends THREE.Interpolant{constructor(e,t,s,n){super(e,t,s,n)}copySampleValue_(e){const t=this.resultBuffer,s=this.sampleValues,n=this.valueSize,r=e*n*3+n;for(let e=0;e!==n;e++)t[e]=s[r+e];return t}}R.prototype.beforeStart_=R.prototype.copySampleValue_,R.prototype.afterEnd_=R.prototype.copySampleValue_,R.prototype.interpolate_=function(e,t,s,n){const r=this.resultBuffer,o=this.sampleValues,i=this.valueSize,a=2*i,l=3*i,c=n-t,u=(s-t)/c,h=u*u,p=h*u,d=e*l,m=d-l,f=-2*p+3*h,g=p-h,E=1-f,T=g-h+u;for(let e=0;e!==i;e++){const t=o[m+e+i],s=o[m+e+a]*c,n=o[d+e+i],l=o[d+e]*c;r[e]=E*t+T*s+f*n+g*l}return r};const x=0,M=1,v=2,S=3,y=4,A=5,H=6,_={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},w={9728:THREE.NearestFilter,9729:THREE.LinearFilter,9984:THREE.NearestMipmapNearestFilter,9985:THREE.LinearMipmapNearestFilter,9986:THREE.NearestMipmapLinearFilter,9987:THREE.LinearMipmapLinearFilter},L={33071:THREE.ClampToEdgeWrapping,33648:THREE.MirroredRepeatWrapping,10497:THREE.RepeatWrapping},b={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT2:4,MAT3:9,MAT4:16},I={POSITION:"position",NORMAL:"normal",TANGENT:"tangent",TEXCOORD_0:"uv",TEXCOORD_1:"uv2",COLOR_0:"color",WEIGHTS_0:"skinWeight",JOINTS_0:"skinIndex"},P={scale:"scale",translation:"position",rotation:"quaternion",weights:"morphTargetInfluences"},N={CUBICSPLINE:void 0,LINEAR:THREE.InterpolateLinear,STEP:THREE.InterpolateDiscrete},C="OPAQUE",O="MASK",F="BLEND";function U(e,t){return"string"!=typeof e||""===e?"":(/^https?:\/\//i.test(t)&&/^\//.test(e)&&(t=t.replace(/(^https?:\/\/[^\/]+).*/i,"$1")),/^(https?:)?\/\//i.test(e)||/^data:.*,.*$/i.test(e)||/^blob:.*$/i.test(e)?e:t+e)}function k(e){return void 0===e.DefaultMaterial&&(e.DefaultMaterial=new THREE.MeshStandardMaterial({color:16777215,emissive:0,metalness:1,roughness:1,transparent:!1,depthTest:!0,side:THREE.FrontSide})),e.DefaultMaterial}function D(e,t,s){for(const n in s.extensions)void 0===e[n]&&(t.userData.gltfExtensions=t.userData.gltfExtensions||{},t.userData.gltfExtensions[n]=s.extensions[n])}function G(e,t){void 0!==t.extras&&("object"==typeof t.extras?Object.assign(e.userData,t.extras):console.warn("THREE.GLTFLoader: Ignoring primitive type .extras, "+t.extras))}function B(e,t){if(e.updateMorphTargets(),void 0!==t.weights)for(let s=0,n=t.weights.length;s<n;s++)e.morphTargetInfluences[s]=t.weights[s];if(t.extras&&Array.isArray(t.extras.targetNames)){const s=t.extras.targetNames;if(e.morphTargetInfluences.length===s.length){e.morphTargetDictionary={};for(let t=0,n=s.length;t<n;t++)e.morphTargetDictionary[s[t]]=t}else console.warn("THREE.GLTFLoader: Invalid extras.targetNames length. Ignoring names.")}}function j(e){const t=e.extensions&&e.extensions[s.KHR_DRACO_MESH_COMPRESSION];let n;return n=t?"draco:"+t.bufferView+":"+t.indices+":"+K(t.attributes):e.indices+":"+K(e.attributes)+":"+e.mode,n}function K(e){let t="";const s=Object.keys(e).sort();for(let n=0,r=s.length;n<r;n++)t+=s[n]+":"+e[s[n]]+";";return t}function V(e){switch(e){case Int8Array:return 1/127;case Uint8Array:return 1/255;case Int16Array:return 1/32767;case Uint16Array:return 1/65535;default:throw new Error("THREE.GLTFLoader: Unsupported normalized accessor component type.")}}class X{constructor(e={},s={}){this.json=e,this.extensions={},this.plugins={},this.options=s,this.cache=new t,this.associations=new Map,this.primitiveCache={},this.meshCache={refs:{},uses:{}},this.cameraCache={refs:{},uses:{}},this.lightCache={refs:{},uses:{}},this.nodeNamesUsed={},"undefined"!=typeof createImageBitmap&&!1===/Firefox/.test(navigator.userAgent)?this.textureLoader=new THREE.ImageBitmapLoader(this.options.manager):this.textureLoader=new THREE.TextureLoader(this.options.manager),this.textureLoader.setCrossOrigin(this.options.crossOrigin),this.textureLoader.setRequestHeader(this.options.requestHeader),this.fileLoader=new THREE.FileLoader(this.options.manager),this.fileLoader.setResponseType("arraybuffer"),"use-credentials"===this.options.crossOrigin&&this.fileLoader.setWithCredentials(!0)}setExtensions(e){this.extensions=e}setPlugins(e){this.plugins=e}parse(e,t){const s=this,n=this.json,r=this.extensions;this.cache.removeAll(),this._invokeAll(function(e){return e._markDefs&&e._markDefs()}),Promise.all(this._invokeAll(function(e){return e.beforeRoot&&e.beforeRoot()})).then(function(){return Promise.all([s.getDependencies("scene"),s.getDependencies("animation"),s.getDependencies("camera")])}).then(function(t){const o={scene:t[0][n.scene||0],scenes:t[0],animations:t[1],cameras:t[2],asset:n.asset,parser:s,userData:{}};D(r,o,n),G(o,n),Promise.all(s._invokeAll(function(e){return e.afterRoot&&e.afterRoot(o)})).then(function(){e(o)})}).catch(t)}_markDefs(){const e=this.json.nodes||[],t=this.json.skins||[],s=this.json.meshes||[];for(let s=0,n=t.length;s<n;s++){const n=t[s].joints;for(let t=0,s=n.length;t<s;t++)e[n[t]].isBone=!0}for(let t=0,n=e.length;t<n;t++){const n=e[t];void 0!==n.mesh&&(this._addNodeRef(this.meshCache,n.mesh),void 0!==n.skin&&(s[n.mesh].isSkinnedMesh=!0)),void 0!==n.camera&&this._addNodeRef(this.cameraCache,n.camera)}}_addNodeRef(e,t){void 0!==t&&(void 0===e.refs[t]&&(e.refs[t]=e.uses[t]=0),e.refs[t]++)}_getNodeRef(e,t,s){if(e.refs[t]<=1)return s;const n=s.clone();return n.name+="_instance_"+e.uses[t]++,n}_invokeOne(e){const t=Object.values(this.plugins);t.push(this);for(let s=0;s<t.length;s++){const n=e(t[s]);if(n)return n}return null}_invokeAll(e){const t=Object.values(this.plugins);t.unshift(this);const s=[];for(let n=0;n<t.length;n++){const r=e(t[n]);r&&s.push(r)}return s}getDependency(e,t){const s=e+":"+t;let n=this.cache.get(s);if(!n){switch(e){case"scene":n=this.loadScene(t);break;case"node":n=this.loadNode(t);break;case"mesh":n=this._invokeOne(function(e){return e.loadMesh&&e.loadMesh(t)});break;case"accessor":n=this.loadAccessor(t);break;case"bufferView":n=this._invokeOne(function(e){return e.loadBufferView&&e.loadBufferView(t)});break;case"buffer":n=this.loadBuffer(t);break;case"material":n=this._invokeOne(function(e){return e.loadMaterial&&e.loadMaterial(t)});break;case"texture":n=this._invokeOne(function(e){return e.loadTexture&&e.loadTexture(t)});break;case"skin":n=this.loadSkin(t);break;case"animation":n=this.loadAnimation(t);break;case"camera":n=this.loadCamera(t);break;default:throw new Error("Unknown type: "+e)}this.cache.add(s,n)}return n}getDependencies(e){let t=this.cache.get(e);if(!t){const s=this,n=this.json[e+("mesh"===e?"es":"s")]||[];t=Promise.all(n.map(function(t,n){return s.getDependency(e,n)})),this.cache.add(e,t)}return t}loadBuffer(e){const t=this.json.buffers[e],n=this.fileLoader;if(t.type&&"arraybuffer"!==t.type)throw new Error("THREE.GLTFLoader: "+t.type+" buffer type is not supported.");if(void 0===t.uri&&0===e)return Promise.resolve(this.extensions[s.KHR_BINARY_GLTF].body);const r=this.options;return new Promise(function(e,s){n.load(U(t.uri,r.path),e,void 0,function(){s(new Error('THREE.GLTFLoader: Failed to load buffer "'+t.uri+'".'))})})}loadBufferView(e){const t=this.json.bufferViews[e];return this.getDependency("buffer",t.buffer).then(function(e){const s=t.byteLength||0,n=t.byteOffset||0;return e.slice(n,n+s)})}loadAccessor(e){const t=this,s=this.json,n=this.json.accessors[e];if(void 0===n.bufferView&&void 0===n.sparse)return Promise.resolve(null);const r=[];return void 0!==n.bufferView?r.push(this.getDependency("bufferView",n.bufferView)):r.push(null),void 0!==n.sparse&&(r.push(this.getDependency("bufferView",n.sparse.indices.bufferView)),r.push(this.getDependency("bufferView",n.sparse.values.bufferView))),Promise.all(r).then(function(e){const r=e[0],o=b[n.type],i=_[n.componentType],a=i.BYTES_PER_ELEMENT,l=a*o,c=n.byteOffset||0,u=void 0!==n.bufferView?s.bufferViews[n.bufferView].byteStride:void 0,h=!0===n.normalized;let p,d;if(u&&u!==l){const e=Math.floor(c/u),s="InterleavedBuffer:"+n.bufferView+":"+n.componentType+":"+e+":"+n.count;let l=t.cache.get(s);l||(p=new i(r,e*u,n.count*u/a),l=new THREE.InterleavedBuffer(p,u/a),t.cache.add(s,l)),d=new THREE.InterleavedBufferAttribute(l,o,c%u/a,h)}else p=null===r?new i(n.count*o):new i(r,c,n.count*o),d=new THREE.BufferAttribute(p,o,h);if(void 0!==n.sparse){const t=b.SCALAR,s=_[n.sparse.indices.componentType],a=n.sparse.indices.byteOffset||0,l=n.sparse.values.byteOffset||0,c=new s(e[1],a,n.sparse.count*t),u=new i(e[2],l,n.sparse.count*o);null!==r&&(d=new THREE.BufferAttribute(d.array.slice(),d.itemSize,d.normalized));for(let e=0,t=c.length;e<t;e++){const t=c[e];if(d.setX(t,u[e*o]),o>=2&&d.setY(t,u[e*o+1]),o>=3&&d.setZ(t,u[e*o+2]),o>=4&&d.setW(t,u[e*o+3]),o>=5)throw new Error("THREE.GLTFLoader: Unsupported itemSize in sparse THREE.BufferAttribute.")}}return d})}loadTexture(e){const t=this.json,s=this.options,n=t.textures[e],r=t.images[n.source];let o=this.textureLoader;if(r.uri){const e=s.manager.getHandler(r.uri);null!==e&&(o=e)}return this.loadTextureImage(e,r,o)}loadTextureImage(e,t,s){const n=this,r=this.json,o=this.options,i=r.textures[e],a=self.URL||self.webkitURL;let l=t.uri,c=!1,u=!0;if("image/jpeg"===t.mimeType&&(u=!1),void 0!==t.bufferView)l=n.getDependency("bufferView",t.bufferView).then(function(e){if("image/png"===t.mimeType){const t=new DataView(e,25,1).getUint8(0,!1);u=6===t||4===t||3===t}c=!0;const s=new Blob([e],{type:t.mimeType});return l=a.createObjectURL(s),l});else if(void 0===t.uri)throw new Error("THREE.GLTFLoader: Image "+e+" is missing URI and bufferView");return Promise.resolve(l).then(function(e){return new Promise(function(t,n){let r=t;!0===s.isImageBitmapLoader&&(r=function(e){t(new THREE.CanvasTexture(e))}),s.load(U(e,o.path),r,void 0,n)})}).then(function(t){!0===c&&a.revokeObjectURL(l),t.flipY=!1,i.name&&(t.name=i.name),u||(t.format=THREE.RGBFormat);const s=(r.samplers||{})[i.sampler]||{};return t.magFilter=w[s.magFilter]||THREE.LinearFilter,t.minFilter=w[s.minFilter]||THREE.LinearMipmapLinearFilter,t.wrapS=L[s.wrapS]||THREE.RepeatWrapping,t.wrapT=L[s.wrapT]||THREE.RepeatWrapping,n.associations.set(t,{type:"textures",index:e}),t})}assignTexture(e,t,n){const r=this;return this.getDependency("texture",n.index).then(function(o){if(void 0===n.texCoord||0==n.texCoord||"aoMap"===t&&1==n.texCoord||console.warn("THREE.GLTFLoader: Custom UV set "+n.texCoord+" for texture "+t+" not yet supported."),r.extensions[s.KHR_TEXTURE_TRANSFORM]){const e=void 0!==n.extensions?n.extensions[s.KHR_TEXTURE_TRANSFORM]:void 0;if(e){const t=r.associations.get(o);o=r.extensions[s.KHR_TEXTURE_TRANSFORM].extendTexture(o,e),r.associations.set(o,t)}}e[t]=o})}assignFinalMaterial(e){const t=e.geometry;let s=e.material;const n=void 0!==t.attributes.tangent,r=void 0!==t.attributes.color,o=void 0===t.attributes.normal,i=!0===e.isSkinnedMesh,a=Object.keys(t.morphAttributes).length>0,l=a&&void 0!==t.morphAttributes.normal;if(e.isPoints){const e="PointsMaterial:"+s.uuid;let t=this.cache.get(e);t||(t=new THREE.PointsMaterial,THREE.Material.prototype.copy.call(t,s),t.color.copy(s.color),t.map=s.map,t.sizeAttenuation=!1,this.cache.add(e,t)),s=t}else if(e.isLine){const e="LineBasicMaterial:"+s.uuid;let t=this.cache.get(e);t||(t=new THREE.LineBasicMaterial,THREE.Material.prototype.copy.call(t,s),t.color.copy(s.color),this.cache.add(e,t)),s=t}if(n||r||o||i||a){let e="ClonedMaterial:"+s.uuid+":";s.isGLTFSpecularGlossinessMaterial&&(e+="specular-glossiness:"),i&&(e+="skinning:"),n&&(e+="vertex-tangents:"),r&&(e+="vertex-colors:"),o&&(e+="flat-shading:"),a&&(e+="morph-targets:"),l&&(e+="morph-normals:");let t=this.cache.get(e);t||(t=s.clone(),i&&(t.skinning=!0),r&&(t.vertexColors=!0),o&&(t.flatShading=!0),a&&(t.morphTargets=!0),l&&(t.morphNormals=!0),n&&(t.vertexTangents=!0,t.normalScale&&(t.normalScale.y*=-1),t.clearcoatNormalScale&&(t.clearcoatNormalScale.y*=-1)),this.cache.add(e,t),this.associations.set(t,this.associations.get(s))),s=t}s.aoMap&&void 0===t.attributes.uv2&&void 0!==t.attributes.uv&&t.setAttribute("uv2",t.attributes.uv),e.material=s}getMaterialType(){return THREE.MeshStandardMaterial}loadMaterial(e){const t=this,n=this.json,r=this.extensions,o=n.materials[e];let i;const a={},l=o.extensions||{},c=[];if(l[s.KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS]){const e=r[s.KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS];i=e.getMaterialType(),c.push(e.extendParams(a,o,t))}else if(l[s.KHR_MATERIALS_UNLIT]){const e=r[s.KHR_MATERIALS_UNLIT];i=e.getMaterialType(),c.push(e.extendParams(a,o,t))}else{const s=o.pbrMetallicRoughness||{};if(a.color=new THREE.Color(1,1,1),a.opacity=1,Array.isArray(s.baseColorFactor)){const e=s.baseColorFactor;a.color.fromArray(e),a.opacity=e[3]}void 0!==s.baseColorTexture&&c.push(t.assignTexture(a,"map",s.baseColorTexture)),a.metalness=void 0!==s.metallicFactor?s.metallicFactor:1,a.roughness=void 0!==s.roughnessFactor?s.roughnessFactor:1,void 0!==s.metallicRoughnessTexture&&(c.push(t.assignTexture(a,"metalnessMap",s.metallicRoughnessTexture)),c.push(t.assignTexture(a,"roughnessMap",s.metallicRoughnessTexture))),i=this._invokeOne(function(t){return t.getMaterialType&&t.getMaterialType(e)}),c.push(Promise.all(this._invokeAll(function(t){return t.extendMaterialParams&&t.extendMaterialParams(e,a)})))}!0===o.doubleSided&&(a.side=THREE.DoubleSide);const u=o.alphaMode||C;return u===F?(a.transparent=!0,a.depthWrite=!1):(a.transparent=!1,u===O&&(a.alphaTest=void 0!==o.alphaCutoff?o.alphaCutoff:.5)),void 0!==o.normalTexture&&i!==THREE.MeshBasicMaterial&&(c.push(t.assignTexture(a,"normalMap",o.normalTexture)),a.normalScale=new THREE.Vector2(1,-1),void 0!==o.normalTexture.scale&&a.normalScale.set(o.normalTexture.scale,-o.normalTexture.scale)),void 0!==o.occlusionTexture&&i!==THREE.MeshBasicMaterial&&(c.push(t.assignTexture(a,"aoMap",o.occlusionTexture)),void 0!==o.occlusionTexture.strength&&(a.aoMapIntensity=o.occlusionTexture.strength)),void 0!==o.emissiveFactor&&i!==THREE.MeshBasicMaterial&&(a.emissive=(new THREE.Color).fromArray(o.emissiveFactor)),void 0!==o.emissiveTexture&&i!==THREE.MeshBasicMaterial&&c.push(t.assignTexture(a,"emissiveMap",o.emissiveTexture)),Promise.all(c).then(function(){let n;return n=i===g?r[s.KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS].createMaterial(a):new i(a),o.name&&(n.name=o.name),n.map&&(n.map.encoding=THREE.sRGBEncoding),n.emissiveMap&&(n.emissiveMap.encoding=THREE.sRGBEncoding),G(n,o),t.associations.set(n,{type:"materials",index:e}),o.extensions&&D(r,n,o),n})}createUniqueName(e){const t=THREE.PropertyBinding.sanitizeNodeName(e||"");let s=t;for(let e=1;this.nodeNamesUsed[s];++e)s=t+"_"+e;return this.nodeNamesUsed[s]=!0,s}loadGeometries(e){const t=this,n=this.extensions,r=this.primitiveCache;function o(e){return n[s.KHR_DRACO_MESH_COMPRESSION].decodePrimitive(e,t).then(function(s){return z(s,e,t)})}const i=[];for(let n=0,a=e.length;n<a;n++){const a=e[n],l=j(a),c=r[l];if(c)i.push(c.promise);else{let e;e=a.extensions&&a.extensions[s.KHR_DRACO_MESH_COMPRESSION]?o(a):z(new THREE.BufferGeometry,a,t),r[l]={primitive:a,promise:e},i.push(e)}}return Promise.all(i)}loadMesh(e){const t=this,s=this.json,n=this.extensions,r=s.meshes[e],o=r.primitives,i=[];for(let e=0,t=o.length;e<t;e++){const t=void 0===o[e].material?k(this.cache):this.getDependency("material",o[e].material);i.push(t)}return i.push(t.loadGeometries(o)),Promise.all(i).then(function(s){const i=s.slice(0,s.length-1),a=s[s.length-1],l=[];for(let s=0,c=a.length;s<c;s++){const c=a[s],u=o[s];let h;const p=i[s];if(u.mode===y||u.mode===A||u.mode===H||void 0===u.mode)h=!0===r.isSkinnedMesh?new THREE.SkinnedMesh(c,p):new THREE.Mesh(c,p),!0!==h.isSkinnedMesh||h.geometry.attributes.skinWeight.normalized||h.normalizeSkinWeights(),u.mode===A?h.geometry=W(h.geometry,THREE.TriangleStripDrawMode):u.mode===H&&(h.geometry=W(h.geometry,THREE.TriangleFanDrawMode));else if(u.mode===M)h=new THREE.LineSegments(c,p);else if(u.mode===S)h=new THREE.Line(c,p);else if(u.mode===v)h=new THREE.LineLoop(c,p);else{if(u.mode!==x)throw new Error("THREE.GLTFLoader: Primitive mode unsupported: "+u.mode);h=new THREE.Points(c,p)}Object.keys(h.geometry.morphAttributes).length>0&&B(h,r),h.name=t.createUniqueName(r.name||"mesh_"+e),G(h,r),u.extensions&&D(n,h,u),t.assignFinalMaterial(h),l.push(h)}if(1===l.length)return l[0];const c=new THREE.Group;for(let e=0,t=l.length;e<t;e++)c.add(l[e]);return c})}loadCamera(e){let t;const s=this.json.cameras[e],n=s[s.type];if(n)return"perspective"===s.type?t=new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(n.yfov),n.aspectRatio||1,n.znear||1,n.zfar||2e6):"orthographic"===s.type&&(t=new THREE.OrthographicCamera(-n.xmag,n.xmag,n.ymag,-n.ymag,n.znear,n.zfar)),s.name&&(t.name=this.createUniqueName(s.name)),G(t,s),Promise.resolve(t);console.warn("THREE.GLTFLoader: Missing camera parameters.")}loadSkin(e){const t=this.json.skins[e],s={joints:t.joints};return void 0===t.inverseBindMatrices?Promise.resolve(s):this.getDependency("accessor",t.inverseBindMatrices).then(function(e){return s.inverseBindMatrices=e,s})}loadAnimation(e){const t=this.json.animations[e],s=[],n=[],r=[],o=[],i=[];for(let e=0,a=t.channels.length;e<a;e++){const a=t.channels[e],l=t.samplers[a.sampler],c=a.target,u=void 0!==c.node?c.node:c.id,h=void 0!==t.parameters?t.parameters[l.input]:l.input,p=void 0!==t.parameters?t.parameters[l.output]:l.output;s.push(this.getDependency("node",u)),n.push(this.getDependency("accessor",h)),r.push(this.getDependency("accessor",p)),o.push(l),i.push(c)}return Promise.all([Promise.all(s),Promise.all(n),Promise.all(r),Promise.all(o),Promise.all(i)]).then(function(s){const n=s[0],r=s[1],o=s[2],i=s[3],a=s[4],l=[];for(let e=0,t=n.length;e<t;e++){const t=n[e],s=r[e],c=o[e],u=i[e],h=a[e];if(void 0===t)continue;let p;switch(t.updateMatrix(),t.matrixAutoUpdate=!0,P[h.path]){case P.weights:p=THREE.NumberKeyframeTrack;break;case P.rotation:p=THREE.QuaternionKeyframeTrack;break;default:p=THREE.VectorKeyframeTrack}const d=t.name?t.name:t.uuid,m=void 0!==u.interpolation?N[u.interpolation]:THREE.InterpolateLinear,f=[];P[h.path]===P.weights?t.traverse(function(e){!0===e.isMesh&&e.morphTargetInfluences&&f.push(e.name?e.name:e.uuid)}):f.push(d);let g=c.array;if(c.normalized){const e=V(g.constructor),t=new Float32Array(g.length);for(let s=0,n=g.length;s<n;s++)t[s]=g[s]*e;g=t}for(let e=0,t=f.length;e<t;e++){const t=new p(f[e]+"."+P[h.path],s.array,g,m);"CUBICSPLINE"===u.interpolation&&(t.createInterpolant=function(e){return new R(this.times,this.values,this.getValueSize()/3,e)},t.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline=!0),l.push(t)}}const c=t.name?t.name:"animation_"+e;return new THREE.AnimationClip(c,void 0,l)})}createNodeMesh(e){const t=this.json,s=this,n=t.nodes[e];return void 0===n.mesh?null:s.getDependency("mesh",n.mesh).then(function(e){const t=s._getNodeRef(s.meshCache,n.mesh,e);return void 0!==n.weights&&t.traverse(function(e){if(e.isMesh)for(let t=0,s=n.weights.length;t<s;t++)e.morphTargetInfluences[t]=n.weights[t]}),t})}loadNode(e){const t=this.json,s=this.extensions,n=this,r=t.nodes[e],o=r.name?n.createUniqueName(r.name):"";return function(){const t=[],s=n._invokeOne(function(t){return t.createNodeMesh&&t.createNodeMesh(e)});return s&&t.push(s),void 0!==r.camera&&t.push(n.getDependency("camera",r.camera).then(function(e){return n._getNodeRef(n.cameraCache,r.camera,e)})),n._invokeAll(function(t){return t.createNodeAttachment&&t.createNodeAttachment(e)}).forEach(function(e){t.push(e)}),Promise.all(t)}().then(function(t){let i;if(i=!0===r.isBone?new THREE.Bone:t.length>1?new THREE.Group:1===t.length?t[0]:new THREE.Object3D,i!==t[0])for(let e=0,s=t.length;e<s;e++)i.add(t[e]);if(r.name&&(i.userData.name=r.name,i.name=o),G(i,r),r.extensions&&D(s,i,r),void 0!==r.matrix){const e=new THREE.Matrix4;e.fromArray(r.matrix),i.applyMatrix4(e)}else void 0!==r.translation&&i.position.fromArray(r.translation),void 0!==r.rotation&&i.quaternion.fromArray(r.rotation),void 0!==r.scale&&i.scale.fromArray(r.scale);return n.associations.set(i,{type:"nodes",index:e}),i})}loadScene(e){const t=this.json,s=this.extensions,n=this.json.scenes[e],r=this,o=new THREE.Group;n.name&&(o.name=r.createUniqueName(n.name)),G(o,n),n.extensions&&D(s,o,n);const i=n.nodes||[],a=[];for(let e=0,s=i.length;e<s;e++)a.push(q(i[e],o,t,r));return Promise.all(a).then(function(){return o})}}function q(e,t,s,n){const r=s.nodes[e];return n.getDependency("node",e).then(function(e){if(void 0===r.skin)return e;let t;return n.getDependency("skin",r.skin).then(function(e){t=e;const s=[];for(let e=0,r=t.joints.length;e<r;e++)s.push(n.getDependency("node",t.joints[e]));return Promise.all(s)}).then(function(s){return e.traverse(function(e){if(!e.isMesh)return;const n=[],r=[];for(let e=0,o=s.length;e<o;e++){const o=s[e];if(o){n.push(o);const s=new THREE.Matrix4;void 0!==t.inverseBindMatrices&&s.fromArray(t.inverseBindMatrices.array,16*e),r.push(s)}else console.warn('THREE.GLTFLoader: Joint "%s" could not be found.',t.joints[e])}e.bind(new THREE.Skeleton(n,r),e.matrixWorld)}),e})}).then(function(e){t.add(e);const o=[];if(r.children){const t=r.children;for(let r=0,i=t.length;r<i;r++){const i=t[r];o.push(q(i,e,s,n))}}return Promise.all(o)})}function z(e,t,s){const n=t.attributes,r=[];function o(t,n){return s.getDependency("accessor",t).then(function(t){e.setAttribute(n,t)})}for(const t in n){const s=I[t]||t.toLowerCase();s in e.attributes||r.push(o(n[t],s))}if(void 0!==t.indices&&!e.index){const n=s.getDependency("accessor",t.indices).then(function(t){e.setIndex(t)});r.push(n)}return G(e,t),function(e,t,s){const n=t.attributes,r=new THREE.Box3;if(void 0===n.POSITION)return;{const e=s.json.accessors[n.POSITION],t=e.min,o=e.max;if(void 0===t||void 0===o)return void console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");if(r.set(new THREE.Vector3(t[0],t[1],t[2]),new THREE.Vector3(o[0],o[1],o[2])),e.normalized){const t=V(_[e.componentType]);r.min.multiplyScalar(t),r.max.multiplyScalar(t)}}const o=t.targets;if(void 0!==o){const e=new THREE.Vector3,t=new THREE.Vector3;for(let n=0,r=o.length;n<r;n++){const r=o[n];if(void 0!==r.POSITION){const n=s.json.accessors[r.POSITION],o=n.min,i=n.max;if(void 0!==o&&void 0!==i){if(t.setX(Math.max(Math.abs(o[0]),Math.abs(i[0]))),t.setY(Math.max(Math.abs(o[1]),Math.abs(i[1]))),t.setZ(Math.max(Math.abs(o[2]),Math.abs(i[2]))),n.normalized){const e=V(_[n.componentType]);t.multiplyScalar(e)}e.max(t)}else console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.")}}r.expandByVector(e)}e.boundingBox=r;const i=new THREE.Sphere;r.getCenter(i.center),i.radius=r.min.distanceTo(r.max)/2,e.boundingSphere=i}(e,t,s),Promise.all(r).then(function(){return void 0!==t.targets?function(e,t,s){let n=!1,r=!1;for(let e=0,s=t.length;e<s;e++){const s=t[e];if(void 0!==s.POSITION&&(n=!0),void 0!==s.NORMAL&&(r=!0),n&&r)break}if(!n&&!r)return Promise.resolve(e);const o=[],i=[];for(let a=0,l=t.length;a<l;a++){const l=t[a];if(n){const t=void 0!==l.POSITION?s.getDependency("accessor",l.POSITION):e.attributes.position;o.push(t)}if(r){const t=void 0!==l.NORMAL?s.getDependency("accessor",l.NORMAL):e.attributes.normal;i.push(t)}}return Promise.all([Promise.all(o),Promise.all(i)]).then(function(t){const s=t[0],o=t[1];return n&&(e.morphAttributes.position=s),r&&(e.morphAttributes.normal=o),e.morphTargetsRelative=!0,e})}(e,t.targets,s):e})}function W(e,t){let s=e.getIndex();if(null===s){const t=[],n=e.getAttribute("position");if(void 0===n)return console.error("THREE.GLTFLoader.toTrianglesDrawMode(): Undefined position attribute. Processing not possible."),e;for(let e=0;e<n.count;e++)t.push(e);e.setIndex(t),s=e.getIndex()}const n=s.count-2,r=[];if(t===THREE.TriangleFanDrawMode)for(let e=1;e<=n;e++)r.push(s.getX(0)),r.push(s.getX(e)),r.push(s.getX(e+1));else for(let e=0;e<n;e++)e%2==0?(r.push(s.getX(e)),r.push(s.getX(e+1)),r.push(s.getX(e+2))):(r.push(s.getX(e+2)),r.push(s.getX(e+1)),r.push(s.getX(e)));r.length/3!==n&&console.error("THREE.GLTFLoader.toTrianglesDrawMode(): Unable to generate correct amount of triangles.");const o=e.clone();return o.setIndex(r),o}THREE.GLTFLoader=e}();
+
+/* ---------- 3D razbitine ladij (v10.15) ----------
+   Razbitine na dnu (reefs.js: ribiška ladja, tovorna ladja, barža) so bile sestavljene iz škatel. Če je v igro vgrajen 3D model
+   (wreckglb.js → WRECK_GLB_B64, ustvari ga tools/mkwreck.mjs) in nalagalnik GLTFLoader, se izrišejo kot ta model:
+   - model se ob zagonu razpakira (GLB, base64), poravna (vzdolžna os = x, kobilica na y=0) in potemni (poraščen, blaten videz);
+   - vsaka razbitina je kopija modela (geometrija in materiali skupni), v pravi velikosti, nagnjena in zasukana v smeri trupa
+     razbitine; paluba je tik pod gladino, nad vodo gledajo dimnik, jambor in poveljniški most;
+   - brez modela ostane stara postavitev iz škatel (WRECK3D.have = false).
+   Trdni trup (ovira, globinski relief, karta) ostane tak, kot ga določa reefs.js. */
+const WRECK3D={have:typeof WRECK_GLB_B64==='string'&&typeof THREE!=='undefined'&&!!THREE.GLTFLoader,ready:false,src:null,len:1,hgt:1,deck:0.4,pend:[]};
+function wreck3dLoad(){
+  if(!WRECK3D.have)return;
+  try{
+    const bin=atob(WRECK_GLB_B64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    new THREE.GLTFLoader().parse(u.buffer,'',gl=>{
+      const root=new THREE.Group();root.add(gl.scene);root.updateMatrixWorld(true);
+      let bb=new THREE.Box3().setFromObject(root),sz=bb.getSize(new THREE.Vector3());
+      if(sz.z>sz.x*1.05){gl.scene.rotation.y=Math.PI/2;root.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(root);sz=bb.getSize(new THREE.Vector3());}
+      const c=bb.getCenter(new THREE.Vector3());
+      gl.scene.position.set(-c.x,-bb.min.y,-c.z);root.updateMatrixWorld(true);
+      const seen=new Map();
+      root.traverse(o=>{
+        if(!o.isMesh)return;
+        o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;
+        const one=m=>{
+          if(seen.has(m))return seen.get(m);
+          const n=m.clone();if(n.color)n.color.multiplyScalar(0.62);
+          if('roughness' in n)n.roughness=1;if('metalness' in n)n.metalness=0;
+          if(n.emissive)n.emissive.setRGB(0,0,0);n.side=THREE.DoubleSide;seen.set(m,n);return n;
+        };
+        o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);
+      });
+      WRECK3D.src=root;WRECK3D.len=Math.max(0.01,sz.x);WRECK3D.hgt=Math.max(0.01,sz.y);WRECK3D.ready=true;
+      for(const f of WRECK3D.pend.splice(0))f();
+    },e=>{console.warn('wreck3d',e);WRECK3D.have=false;});
+  }catch(e){console.warn('wreck3d',e);WRECK3D.have=false;}
+}
+/* postavi razbitine v skupino sveta (iz G.buildStructures); list = W.S.wrk3d: {x,y,a,L} */
+function wreck3dBuild(grp,list){
+  const make=()=>{
+    if(!WRECK3D.src||G.worldGrp!==grp)return;
+    for(const w of list){
+      const k=w.L/WRECK3D.len,H=WRECK3D.hgt*k,r1=Math.abs(Math.sin(w.x*0.0173+w.y*0.0291))%1,r2=Math.abs(Math.sin(w.x*0.0411-w.y*0.0127))%1,r3=Math.abs(Math.sin(w.x*0.0093+w.y*0.0377))%1;
+      const outer=new THREE.Group(),inner=new THREE.Group();
+      inner.add(WRECK3D.src.clone(true));inner.scale.setScalar(k);
+      inner.rotation.set((0.12+0.14*r1)*(r2<0.5?-1:1),0,(r3-0.5)*0.12);   // prevrnjena na bok (x = vzdolžna os) in rahlo nagnjena v vzdolžni smeri
+      outer.add(inner);outer.position.set(w.x,-0.4-WRECK3D.deck*H,-w.y);outer.rotation.y=w.a;
+      grp.add(outer);
+    }
+  };
+  if(WRECK3D.ready)make();else if(WRECK3D.have)WRECK3D.pend.push(make);
+}
+wreck3dLoad();
+
+/* ---------- navigacijske luči, pritrjene na plovilo (v10.16) ----------
+   Prej so bile luči samo svetleče točke na ugibanih mestih – ponoči so lebdele v zraku nad ladjo. Zdaj:
+   - navPoints(m): položaji luči v koordinatah modela (x desno, y gor, f naprej): levi (rdeč) in desni (zelen) bočni svetilki na
+     krilih mostu (ladje) oz. ob premcu (čolni), glavna jamborna luč, prednja jamborna luč (ladje) in krmna luč na ograji;
+   - navFixApply(res,id,opt): ob gradnji modela za vsako luč s sledenjem žarka poišče, na kaj se opira. Če jo je pod njo trdna površina
+     (paluba, streha mostu), jo pritrdi z jamborčkom do te površine; če ob njej stoji stena ali jambor, jo pritrdi vanj (kratka roka);
+     nato nariše ohišje svetilke (rdeče/zeleno/belo). Rezultat se za vsak tip plovila shrani (NAVFIX), da se žarki računajo le enkrat;
+   - G.updateLights nariše svetleče točke natanko na teh položajih (m.nav). */
+const NAVFIX={};
+function navPoints(m){
+  const L=m.L,B=m.B,H=m.H,P=m.P,out=[];
+  if(!H||!H.dY||!m.cam||!m.cam.helm)return out;
+  const RED=[1,0.08,0.08],GRN=[0.08,1,0.2],WHT=[1,1,0.95],rail=Math.min(1.8,0.9+L*0.002);
+  if(m.ship){
+    const br=m.bridge,hy=m.cam.helm[1],fz=m.cam.helm[2],bw=Math.min(B*0.48,H.hbDAt(fz));
+    const sx=br?br.hw+0.12:bw,sy=br?br.y1-0.35:hy-0.4,sf=br?br.f1-0.5:fz;
+    const mf=br?(br.f0+br.f1)/2-1.5:fz,my=br?br.y0+(m.def&&m.def.mastH?m.def.mastH:9)*0.8:hy+8;
+    const ff=(m.def&&m.def.type==='cont')?L*0.465:L*0.42,fs=-L/2+0.9;
+    out.push({k:'port',x:-sx,y:sy,f:sf,c:RED,s:6,a:0.9},{k:'stbd',x:sx,y:sy,f:sf,c:GRN,s:6,a:0.9},
+      {k:'stern',x:0,y:H.dY(fs)+rail+0.4,f:fs,c:WHT,s:5,a:0.8},{k:'mast',x:0,y:my,f:mf,c:WHT,s:7,a:0.9},
+      {k:'fore',x:0,y:H.dY(ff)+Math.min(9,3+L*0.025),f:ff,c:WHT,s:6,a:0.9});
+  }else{
+    const sail=P&&P.sail&&m.rg,mh=sail?m.rg.mastH:Math.max(m.cam.helm[1]+1.5,2.5),s=Math.max(2.4,Math.min(7,L*0.3)),fs=-L/2+0.35,fb=L*0.3;
+    out.push({k:'port',x:-B*0.45,y:H.dY(fb)+0.6,f:fb,c:RED,s:s,a:0.9},{k:'stbd',x:B*0.45,y:H.dY(fb)+0.6,f:fb,c:GRN,s:s,a:0.9},
+      {k:'stern',x:0,y:H.dY(fs)+0.6,f:fs,c:WHT,s:s*0.8,a:0.8},{k:'mast',x:0,y:mh*0.8,f:sail?m.rg.mastF:(m.cam.helm[2]||0),c:WHT,s:s*0.9,a:0.8});
+  }
+  return out;
+}
+function navFixSpec(res,pts){
+  if(typeof THREE==='undefined'||!res.g)return null;
+  res.g.updateMatrixWorld(true);
+  const meshes=[];res.g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.color&&o.geometry.index)meshes.push(o);});
+  if(!meshes.length)return null;
+  const rc=new THREE.Raycaster(),V=(x,y,f)=>new THREE.Vector3(x,y,-f);
+  const hit=(o,d,far)=>{rc.set(o,d);rc.near=0;rc.far=far;const h=rc.intersectObjects(meshes,false);return h.length?h[0]:null;};
+  const spec=[],L=res.L,u=Math.max(0.09,Math.min(0.5,0.07+L*0.0012));
+  pts.forEach((p,i)=>{
+    const o=V(p.x,p.y,p.f);let kind=null;
+    // 1) ob svetilki je stena ali jambor (≤0.6 m): pritrditev z roko
+    for(const d of[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){
+      const h=hit(o,new THREE.Vector3(d[0],d[1],d[2]),0.6);
+      if(h){spec.push({i,arm:[p.x+d[0]*h.distance,p.y,p.f-d[2]*h.distance]});kind='arm';break;}
+    }
+    if(kind)return;
+    // 2) pod svetilko je površina: jamborček do nje
+    const dn=hit(V(p.x,p.y-u*0.5,p.f),new THREE.Vector3(0,-1,0),Math.max(14,L*0.1));
+    if(dn&&p.y-dn.point.y>u){spec.push({i,post:[p.x,dn.point.y,p.y-u,p.f]});return;}
+    if(dn){spec.push({i});return;}
+    // 3) ob trupu brez opore pod seboj: vodoraven nosilec proti simetrali
+    const dir=p.x>0?-1:(p.x<0?1:0);
+    if(dir){const h=hit(o,new THREE.Vector3(dir,0,0),Math.max(3,Math.abs(p.x)+0.5));if(h){spec.push({i,arm:[p.x+dir*h.distance,p.y,p.f]});return;}}
+    spec.push({i});
+  });
+  return spec;
+}
+function navFixBuild(res,pts,spec){
+  if(!spec||!spec.length||typeof Mesher==='undefined')return;
+  const M=new Mesher(),L=res.L,u=Math.max(0.08,Math.min(0.3,0.06+L*0.0006)),pr=Math.max(0.035,Math.min(0.14,0.03+L*0.0005)),grey=cc(0x8d949a),dk=cc(0x2a2e32);
+  for(const s of spec){
+    const p=pts[s.i];if(!p)continue;
+    if(s.post){const q=s.post;M.cyl([q[0],q[1],q[3]],[q[0],q[2],q[3]],pr,pr*0.8,6,grey,false);}
+    if(s.arm){const q=s.arm;M.cyl([q[0],q[1],q[2]],[p.x,p.y,p.f],pr*0.8,pr*0.8,5,grey,false);}
+    const lens=p.k==='port'?cc(0xd8261f):p.k==='stbd'?cc(0x20b24a):cc(0xf5f2e6);
+    M.bx(p.x-u*0.7,p.x+u*0.7,p.y-u*0.95,p.y-u*0.7,p.f-u*0.7,p.f+u*0.7,dk);
+    M.bx(p.x-u,p.x+u,p.y-u*0.7,p.y+u*0.7,p.f-u,p.f+u,lens);
+    M.bx(p.x-u*0.8,p.x+u*0.8,p.y+u*0.7,p.y+u*0.95,p.f-u*0.8,p.f+u*0.8,dk);
+  }
+  if(!M.I.length)return;
+  const mesh=new THREE.Mesh(M.build(),new THREE.MeshLambertMaterial({vertexColors:true}));
+  mesh.castShadow=true;res.g.add(mesh);res.navMesh=mesh;
+}
+function navFixApply(res,id,opt){
+  res.nav=navPoints(res);
+  if(opt.lod||!res.nav.length)return;
+  let spec=NAVFIX[id];
+  if(!spec){spec=NAVFIX[id]=navFixSpec(res,res.nav)||[];}
+  navFixBuild(res,res.nav,spec);
+}
+const _buildVessel0=buildVessel;
+buildVessel=function(id,opt){
+  const res=_buildVessel0(id,opt);
+  try{navFixApply(res,id,opt||{});}catch(e){console.warn('navfix',id,e);}
+  return res;
+};
 
 /* ===== Posadka (v10.8): členkasti modeli (SkinnedMesh + okostje), hoja z IK nog, IK rok, prilagajanje zibanju ladje =====
    - vsaka oseba = 1 SkinnedMesh (14 kosti, togo vezano, barve oglišč) -> 1 klic izrisa na osebo
@@ -8929,7 +9264,7 @@ function updateInputs(dt){
   if(shakeT>0)shakeT-=dt;
 }
 function dpControl(B,P,d,dt){
-  const sh=Math.sin(B.h),ch=Math.cos(B.h),ex=B.x-d.x,ey=B.y-d.y,es=ex*ch-ey*sh,vs=(B.gx||0)*ch-(B.gy||0)*sh;
+  const fh=d.fh!=null?d.fh:B.h,sh=Math.sin(fh),ch=Math.cos(fh),ex=B.x-d.x,ey=B.y-d.y,es=ex*ch-ey*sh,vs=(B.gx||0)*ch-(B.gy||0)*sh;   // d.fh: smer okvirja za bočni odmik (npr. pomol), sicer smer ladje
   const nb=P.bow>0?1:0,ns=P.stern>0?1:0,Lm=Math.max(1,P.len*0.42),cap=(P.bow||0)+(P.stern||0);
   const amax=Math.max(1e-4,cap/P.mass*(nb&&ns?0.85:0.5));
   // želena bočna hitrost: drsi proti cilju z omejenim pojemkom
