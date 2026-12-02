@@ -492,7 +492,7 @@ body.sailhide #b-sail,body.sailhide #b-auto,body.sailhide #sl-sheet{display:none
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v10.12';window.APP_BUILD="29936891";
+window.APP_VER='v10.13';window.APP_BUILD="29936932";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -5767,15 +5767,15 @@ const SND_PROF={
   jolla:null,
   // f=[prosti tek, polna moč] Hz vžigov, d=ozkost sunka (manjše = bolj "dug-dug"), lp=[prosti tek, polna moč] Hz, tw=razlika med dvema motorjema (1.00x), sub=podharmonik,
   // rum=šum izpuha, cav=hrup vijaka (rises with speed), wh=[a,b,gain] zavijanje (turbo/menjalnik/lopatice), g=glasnost
-  jadrnica:{f:[14,36],d:0.20,lp:[160,480],tw:0,sub:0.55,rum:0.20,cav:0.05,wh:null,g:0.80,h:'air'},
-  regatna:{f:[15,42],d:0.18,lp:[190,620],tw:0,sub:0.5,rum:0.22,cav:0.07,wh:null,g:0.85,h:'air'},
-  katamaran:{f:[19,52],d:0.28,lp:[220,780],tw:1.035,sub:0.35,rum:0.18,cav:0.08,wh:[900,1900,0.02],g:0.9,h:'dual'},
-  gliser:{f:[26,105],d:0.52,lp:[380,3400],tw:0,sub:0.15,rum:0.30,cav:0.20,wh:[1100,3600,0.03],g:1.05,h:'air'},
-  gumenjak:{f:[30,92],d:0.45,lp:[340,2600],tw:1.012,sub:0.1,rum:0.26,cav:0.18,wh:[1500,4200,0.025],g:1.0,h:'air'},
-  jahta:{f:[24,62],d:0.34,lp:[240,1250],tw:1.02,sub:0.3,rum:0.2,cav:0.10,wh:[2200,5200,0.03],g:0.95,h:'dual'},
-  kuter:{f:[5.2,11.5],d:0.10,lp:[130,420],tw:0,sub:0.7,rum:0.34,cav:0.12,wh:null,g:1.05,h:'dual'},
-  trajekt:{f:[15,40],d:0.30,lp:[210,760],tw:1.018,sub:0.45,rum:0.34,cav:0.12,wh:[95,215,0.05],g:1.05,h:'ship'},
-  tug:{f:[18,46],d:0.24,lp:[260,1050],tw:1.02,sub:0.5,rum:0.40,cav:0.34,wh:[130,320,0.05],g:1.1,h:'tug'}
+  jadrnica:{f:[28,72],d:0.22,lp:[380,1150],tw:0,sub:0.35,rum:0.18,cav:0.05,wh:null,g:0.80,h:'air'},
+  regatna:{f:[28,76],d:0.20,lp:[340,1100],tw:0,sub:0.3,rum:0.2,cav:0.07,wh:null,g:0.85,h:'air'},
+  katamaran:{f:[30,84],d:0.28,lp:[380,1400],tw:1.035,sub:0.25,rum:0.18,cav:0.08,wh:[900,1900,0.02],g:0.9,h:'dual'},
+  gliser:{f:[42,175],d:0.52,lp:[600,4800],tw:0,sub:0.1,rum:0.30,cav:0.20,wh:[1300,4200,0.03],g:1.05,h:'air'},
+  gumenjak:{f:[44,150],d:0.45,lp:[560,3800],tw:1.012,sub:0.08,rum:0.26,cav:0.18,wh:[1700,4800,0.025],g:1.0,h:'air'},
+  jahta:{f:[30,105],d:0.34,lp:[400,1900],tw:1.02,sub:0.2,rum:0.2,cav:0.10,wh:[2200,5200,0.03],g:0.95,h:'dual'},
+  kuter:{f:[11,26],d:0.14,lp:[250,800],tw:0,sub:0.5,rum:0.34,cav:0.12,wh:null,g:1.05,h:'dual'},
+  trajekt:{f:[12,32],d:0.30,lp:[190,640],tw:1.018,sub:0.45,rum:0.34,cav:0.12,wh:[95,215,0.05],g:1.05,h:'ship'},
+  tug:{f:[20,60],d:0.24,lp:[300,1250],tw:1.02,sub:0.5,rum:0.40,cav:0.34,wh:[130,320,0.05],g:1.1,h:'tug'}
 };
 // ladje: počasen dvotaktni dizel (cont = visok krik turbine, tank/bulk = zelo nizko, ropax/cruise = dva stroja + generatorji)
 function sndShipProf(id,P){
@@ -5794,6 +5794,19 @@ function sndProfile(P){
   if(id.indexOf('s_')===0)return sndShipProf(id,P);
   return SND_PROF.jahta;
 }
+/* velikost plovila 0 (6 m) … 1 (400 m), logaritmično */
+function sndSize(P){return clamp(Math.log(Math.max(6,(P&&P.len)||20)/6)/Math.log(400/6),0,1);}
+/* slišnost motorja: pri majhnih plovilih je motor tik ob ušesih, pri velikih ladjah se komaj sliši (prevlada šumenje vode in vijak) */
+function sndEG(P){const L=(P&&P.len)||20;
+  if(P&&P.ship||L>=80)return clamp(0.45*Math.pow(90/L,1.1),0.04,0.45);
+  if(L<=15)return 1;
+  return clamp(1-0.55*(L-15)/27,0.45,1);}
+/* vijak: frekvenca vrtenja gredi [prosti tek, polna moč] Hz, število lopatic, pas šuma, nivo */
+function sndProp(P){const L=(P&&P.len)||20;
+  if(L<=15)return{s:[8,38],nb:3,pf:[500,1800],lv:1.3};
+  if(L<=60)return{s:[3.5,14],nb:4,pf:[260,900],lv:1.0};
+  const big=clamp((L-90)/310,0,1);
+  return{s:[0.55+0.2*(1-big),1.5+0.7*(1-big)],nb:L>250?6:5,pf:[110+60*(1-big),380+200*(1-big)],lv:1.0};}
 const SND_HORN={
   air:{f:[430],k:'saw',lp:2600,att:0.025,rel:0.12,g:0.5,buzz:90,bz:0.10},
   dual:{f:[392,494],k:'sq',lp:2300,att:0.03,rel:0.16,g:0.45,buzz:0,bz:0},
@@ -5811,8 +5824,22 @@ const ENG={
   teardown(){const n=this.n;if(!n)return;try{n.stop.forEach(s=>{try{s.stop();}catch(e){}});n.all.forEach(x=>{try{x.disconnect();}catch(e){}});}catch(e){}this.n=null;},
   set(P){
     if(!this.C)return;const id=P&&P.id||'';if(id===this.pid&&(this.n||this.prof===null))return;this.pid=id;this.teardown();this.prof=sndProfile(P);this.hprof=this.prof?this.prof.h:'air';
-    const p=this.prof;if(!p)return;
+    const p=this.prof;
     const C=this.C,all=[],stop=[],n={all,stop};
+    const noise=(rate)=>{const s=C.createBufferSource();s.buffer=this.buf;s.loop=true;s.playbackRate.value=rate||1;s.start();all.push(s);stop.push(s);return s;};
+    // ---- šumenje vode ob trupu (za vsako plovilo): hrup, nizko bučanje in pršenje ----
+    {const s=noise(1),f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=0.7;const g=C.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(this.bus);all.push(f,g);n.wf=f;n.wg=g;}
+    {const s=noise(0.8),f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=220;f.Q.value=0.6;const g=C.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(this.bus);all.push(f,g);n.hf=f;n.hg=g;}
+    {const s=noise(1.15),f=C.createBiquadFilter();f.type='highpass';f.frequency.value=2800;f.Q.value=0.5;const g=C.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(this.bus);all.push(f,g);n.sf=f;n.sg=g;}
+    // ---- vijak: šum kavitacije, moduliran s frekvenco lopatic (pri ladjah počasno "vum-vum", pri čolnih brenčanje) ----
+    if(P&&P.tmax>0){const pp=sndProp(P);n.pp=pp;
+      const s=noise(0.93),f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=pp.pf[0];f.Q.value=0.9;
+      const am=C.createGain();am.gain.value=0.45;const pg=C.createGain();pg.gain.value=0;s.connect(f);f.connect(am);am.connect(pg);pg.connect(this.bus);all.push(f,am,pg);
+      const lfo=C.createOscillator();lfo.type='sine';lfo.frequency.value=pp.s[0]*pp.nb;const lg=C.createGain();lg.gain.value=0.45;lfo.connect(lg);lg.connect(am.gain);lfo.start();all.push(lfo,lg);stop.push(lfo);n.pf=f;n.pg=pg;n.pl=lfo;
+      if(p&&p.tw){const l2=C.createOscillator();l2.type='sine';l2.frequency.value=pp.s[0]*pp.nb*p.tw;const g2=C.createGain();g2.gain.value=0.3;l2.connect(g2);g2.connect(am.gain);l2.start();all.push(l2,g2);stop.push(l2);n.pl2=l2;}
+      // nizek ton lopatic (grmenje) – pri ladjah daje občutek težkega vijaka
+      const o=C.createOscillator();o.type='triangle';o.frequency.value=Math.max(18,pp.s[0]*pp.nb*2);const og=C.createGain();og.gain.value=0;o.connect(og);og.connect(this.bus);o.start();all.push(o,og);stop.push(o);n.po=o;n.pog=og;}
+    if(!p){this.n=n;return;}
     const out=C.createGain();out.gain.value=0;out.connect(this.bus);all.push(out);n.out=out;
     const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=p.lp[0];lp.Q.value=0.8;lp.connect(out);all.push(lp);n.lp=lp;
     const mk=(w,gain)=>{const o=C.createOscillator();o.setPeriodicWave(this.wave(p.d));o.frequency.value=p.f[0];const g=C.createGain();g.gain.value=gain;o.connect(g);g.connect(lp);o.start();all.push(o,g);stop.push(o);return o;};
@@ -5823,21 +5850,38 @@ const ENG={
     {const s=C.createBufferSource();s.buffer=this.buf;s.loop=true;const f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=p.lp[0]*1.3;const g=C.createGain();g.gain.value=p.rum;s.connect(f);f.connect(g);g.connect(lp);s.start();all.push(s,f,g);stop.push(s);n.rf=f;n.rg=g;}
     // hrup vijaka (kavitacija): ozek pas šuma, glasnejši s hitrostjo/potiskom
     {const s=C.createBufferSource();s.buffer=this.buf;s.loop=true;s.playbackRate.value=0.9;const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=400;f.Q.value=0.6;const g=C.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(out);s.start();all.push(s,f,g);stop.push(s);n.cf=f;n.cg=g;}
-    if(p.wh){const o=C.createOscillator();o.type='sine';o.frequency.value=p.wh[0];const g=C.createGain();g.gain.value=0;o.connect(g);g.connect(out);o.start();all.push(o,g);stop.push(o);n.wo=o;n.wg=g;}
+    if(p.wh){const o=C.createOscillator();o.type='sine';o.frequency.value=p.wh[0];const g=C.createGain();g.gain.value=0;o.connect(g);g.connect(out);o.start();all.push(o,g);stop.push(o);n.wo=o;n.wg2=g;}
     this.n=n;
   },
   update(B,on,sp,interior){
-    const n=this.n,p=this.prof,C=this.C;if(!n||!p)return;const t=C.currentTime,P=B.p;
-    const eng=Math.abs(B.eng),th=Math.max(eng,Math.abs(B.thrIn||0)*0.0);
+    const n=this.n,p=this.prof,C=this.C;if(!n)return;const t=C.currentTime,P=B.p;
+    const so=this.solo,oE=so&&so!=='eng'?0:on,oW=so&&so!=='water'?0:on,oP=so&&so!=='prop'?0:on;   // solo: le za preizkus ravnovesja
+    const eng=Math.abs(B.eng),sz=sndSize(P),vt=Math.max(3,P.vtop||8);
     const rpm=clamp(0.08+eng*0.92,0,1),run=P.tmax>0&&!B.capsized&&!(B.sunk)?1:0;
+    const spn=clamp(sp/(0.7*vt),0,1.15),wk=Math.pow(spn,1.2),pl=P.plane>0.5?sstep((P.vh||3)*1.1,(P.vh||3)*2.2,sp):0,ix=interior?0.7:1;
+    // šumenje vode: večja plovila – globlje in glasneje (prevladuje nad motorjem), planirna – pršenje
+    n.wf.frequency.setTargetAtTime((620+sp*70)*(1.25-0.7*sz),t,0.25);
+    n.wg.gain.setTargetAtTime(oW*wk*(0.20+0.22*sz)*ix,t,0.25);
+    n.hf.frequency.setTargetAtTime(110+sp*14+60*(1-sz),t,0.3);
+    n.hg.gain.setTargetAtTime(oW*wk*(0.04+0.45*sz)*ix,t,0.3);
+    n.sf.frequency.setTargetAtTime(2400+sp*40,t,0.3);
+    n.sg.gain.setTargetAtTime(oW*(pl*0.14+wk*0.05*(1-sz))*ix,t,0.25);
+    // vijak
+    if(n.pg){const pp=n.pp,fs=pp.s[0]+(pp.s[1]-pp.s[0])*Math.pow(rpm,0.85),fb=fs*pp.nb;
+      n.pl.frequency.setTargetAtTime(fb,t,0.4);if(n.pl2)n.pl2.frequency.setTargetAtTime(fb*p.tw,t,0.4);
+      n.pf.frequency.setTargetAtTime(pp.pf[0]+(pp.pf[1]-pp.pf[0])*rpm,t,0.35);
+      const lvl=run*oP*pp.lv*(0.10+0.90*Math.pow(eng,1.2))*(0.55+0.45*Math.min(1,spn))*ix;
+      n.pg.gain.setTargetAtTime(lvl*(0.45+0.06*sz),t,0.3);
+      n.po.frequency.setTargetAtTime(Math.max(18,fb*2),t,0.4);n.pog.gain.setTargetAtTime(lvl*0.22*sz,t,0.3);}
+    if(!p)return;
     const f=p.f[0]+(p.f[1]-p.f[0])*Math.pow(rpm,0.9)+(sp/Math.max(1,P.vtop||10))*(p.f[1]-p.f[0])*0.06;
     n.o1.frequency.setTargetAtTime(f,t,0.25);if(n.o2)n.o2.frequency.setTargetAtTime(f*p.tw,t,0.25);n.sub.frequency.setTargetAtTime(f*0.5,t,0.25);
     const cut=p.lp[0]+(p.lp[1]-p.lp[0])*rpm;n.lp.frequency.setTargetAtTime(cut*(interior?0.55:1),t,0.3);n.rf.frequency.setTargetAtTime(cut*1.2,t,0.3);
-    const vol=(B.moored?0.55:1)*(0.30+0.70*rpm)*p.g*0.30;
-    n.out.gain.setTargetAtTime(run*vol*on,t,0.2);
-    const spn=clamp(sp/Math.max(2,(P.vtop||10)),0,1.2);
-    n.cf.frequency.setTargetAtTime(280+spn*900+eng*500,t,0.3);n.cg.gain.setTargetAtTime(run*on*p.cav*(0.08+eng*0.7)*0.5,t,0.25);
-    if(n.wo){n.wo.frequency.setTargetAtTime(p.wh[0]+(p.wh[1]-p.wh[0])*rpm,t,0.35);n.wg.gain.setTargetAtTime(run*on*p.wh[2]*(0.15+0.85*rpm)*(interior?0.7:1),t,0.3);}
+    const eg=p.eg!=null?p.eg:sndEG(P);
+    const vol=(B.moored?0.55:1)*(0.30+0.70*rpm)*p.g*0.30*eg;
+    n.out.gain.setTargetAtTime(run*vol*oE,t,0.2);
+    n.cf.frequency.setTargetAtTime(280+spn*900+eng*500,t,0.3);n.cg.gain.setTargetAtTime(run*oE*p.cav*(0.08+eng*0.7)*0.5,t,0.25);
+    if(n.wo){n.wo.frequency.setTargetAtTime(p.wh[0]+(p.wh[1]-p.wh[0])*rpm,t,0.35);n.wg2.gain.setTargetAtTime(run*oE*p.wh[2]*(0.15+0.85*rpm)*ix,t,0.3);}
     this.mix.frequency.setTargetAtTime(interior?2600:16000,t,0.25);
   },
   // ---- hupa ----
@@ -5902,7 +5946,7 @@ ENG.updateAI=function(dt,B,on,interior){
     const sp=Math.hypot(b.vx,b.vy),rpm=b.moored?0.1:clamp(0.15+0.85*sp/Math.max(2,(P.vtop||10)),0,1);
     const f=p.f[0]+(p.f[1]-p.f[0])*Math.pow(rpm,0.9),cut=p.lp[0]+(p.lp[1]-p.lp[0])*rpm;
     v.o.frequency.setTargetAtTime(f,t,0.3);v.so.frequency.setTargetAtTime(f*0.5,t,0.3);v.lp.frequency.setTargetAtTime(cut*(0.45+0.55*att)*(interior?0.6:1),t,0.35);v.nf.frequency.setTargetAtTime(cut*1.1,t,0.35);
-    v.out.gain.setTargetAtTime(on*(0.30+0.70*rpm)*p.g*0.22*att,t,0.3);
+    v.out.gain.setTargetAtTime(on*(0.30+0.70*rpm)*p.g*0.22*att*Math.max(0.35,sndEG(P)),t,0.3);
     if(v.pan)v.pan.pan.setTargetAtTime(clamp(Math.sin(Math.atan2(dx,dy)-B.h)*0.85,-1,1),t,0.2);
   }
 };
@@ -8074,7 +8118,7 @@ const AU={ctx:null,ok:false,
     const B=GS.B,t=this.ctx.currentTime,sp=Math.hypot(B.vx,B.vy),on=GS.set.sound&&GS.screen==='play'&&!GS.paused?1:0;
     const aws=B.aws||0,sg=(g,v)=>g.gain.setTargetAtTime(v*on,t,0.15);
     sg(this.wind.g,clamp(aws/22,0,1)*0.55);this.wind.f.frequency.setTargetAtTime(300+aws*38,t,0.2);
-    sg(this.sea.g,clamp(GS.Hs/2.5,0.05,1)*0.5);sg(this.rain.g,GS.wx.rain*0.4);sg(this.wake.g,clamp(sp/10,0,1)*0.35);this.wake.f.frequency.setTargetAtTime(600+sp*90,t,0.2);
+    sg(this.sea.g,clamp(GS.Hs/2.5,0.05,1)*0.5);sg(this.rain.g,GS.wx.rain*0.4);sg(this.wake.g,0);   // šumenje vode ob trupu je zdaj po plovilih v ENG.update (audio2.js)
     ENG.set(B.p);ENG.update(B,on,sp,UI&&UI.interior);try{ENG.updateAI(dt,B,on,UI&&UI.interior);ENG.aiHorns(dt,B,on);}catch(e){if(!ENG.aiErr){ENG.aiErr=1;console.warn('aiAudio',e);}}
     {const th=Math.max(Math.abs(B.tb||0),Math.abs(B.ts||0))*(1-sstep(0.9,3.6,Math.abs(B.vx)));this.tg.gain.setTargetAtTime(th*0.1*on,t,0.12);this.o3.frequency.setTargetAtTime(140+th*120,t,0.15);}
   },
