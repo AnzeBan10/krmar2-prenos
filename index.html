@@ -492,7 +492,7 @@ body.sailhide #b-sail,body.sailhide #b-auto,body.sailhide #sl-sheet{display:none
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v10.17';window.APP_BUILD="29937203";
+window.APP_VER='v10.18';window.APP_BUILD="29937280";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -2349,7 +2349,9 @@ function house2(M,MW,H,o){
   const dh=o.dh||2.9,fr=cc(0xcfd0c8),dk=cc(0x555a5e);let f0=o.f0,f1=o.f1,w=o.w,y=o.y0;const col=cc(o.col||0xe6e4dc);
   /* v10.16b: nadgradnja je enako široka kot most in trup (ne več ožji blok z mostom, ki štrli ven): vsaka paluba sledi širini trupa pri palubi (zožitev krme),
      ostane le ozek rob (hodnik) ob ogradi. Stranski (sekundarni) bloki so lahko ozki: o.full===false */
-  const full=o.full!==false,hwA=f=>H.hbDAt(f)*0.965,SEG=6,dkRec=[];
+  /* v10.17b: ne do roba trupa in ne preozko – delež širine trupa pri palubi je odvisen od velikosti ladje (mala ladja ~0,83, velika ~0,70), ob boku ostane hodnik */
+  const Bm=2*Math.max(H.hbDAt(0),H.hbDAt((f0+f1)/2)),fac=Math.max(0.70,Math.min(0.84,0.88-0.004*Bm));
+  const full=o.full!==false,hwA=f=>H.hbDAt(f)*fac,SEG=6,dkRec=[];
   for(let j=0;j<o.n;j++){
     if(full){
       const ns=Math.max(1,Math.round((f1-f0)/SEG)),sl=(f1-f0)/ns;
@@ -2373,7 +2375,7 @@ function house2(M,MW,H,o){
   }
   const wf0=f1-5.6,wf1=f1+0.3,yb=y,bh=3.0,wTop=w;
   // krilo mostu: pri polni širini enako široko kot nadgradnja (+ majhen previs), sicer kot prej
-  const bw=full?Math.min(w+0.5,hwA(wf1+0.9)+0.5):(o.wing==null?w+4:o.wing);
+  const bw=full?Math.min(w+0.7,H.hbDAt(wf1+0.9)*0.95):(o.wing==null?w+4:o.wing);   // most je le malo širši od bloka
   M.bx(-bw,bw,yb,yb+bh,wf0,wf1+0.9,col);
   MW.bx(-bw+0.4,bw-0.4,yb+1.0,yb+2.5,wf1+0.9,wf1+0.97,cc(0xffffff));
   for(const sg of[-1,1])MW.bx(sg>0?bw:-bw-0.07,sg>0?bw+0.07:-bw,yb+1.0,yb+2.5,wf0+0.6,wf1+0.5,cc(0xffffff));
@@ -2384,7 +2386,7 @@ function house2(M,MW,H,o){
   M.bx(-1.0,1.0,yb+bh+0.15,yb+bh+0.9,mf-1.0,mf+1.0,cc(0x8a9096));
   if(full)HOUSE_DECKS.push(...dkRec);
   /* w: širina za okrasje (krilne ploščadi so pri w+3,6 oz. w+2,4 → ob robu mostu); wt: širina zgornje palube bloka (rešilni splavi ob steni) */
-  const wRet=full?Math.max(1.5,bw-(H.L>150?3.2:2.0)):w;
+  const wRet=full?Math.max(1.5,Math.min(bw-0.4,H.hbDAt(wf1+0.9)*0.97-(H.L>150?3.6:2.4))):w;   // krilne ploščadi (w+3,6 / w+2,4) segajo proti boku, a ne čez trup
   return {top:yb+bh+0.15,yb,w:wRet,wt:wTop,f0,f1,bw,br:{y0:yb,y1:yb+bh,f0:wf0,f1:wf1+0.9,hw:bw}};
 }
 function contBays(CM,H,zones,dk,maxT,pitch,rowsMax,lod,col0){
