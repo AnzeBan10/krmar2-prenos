@@ -492,7 +492,7 @@ body.sailhide #b-sail,body.sailhide #b-auto,body.sailhide #sl-sheet{display:none
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v10.18';window.APP_BUILD="29937280";
+window.APP_VER='v10.20';window.APP_BUILD="29937381";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -746,7 +746,14 @@ function stepBoat(B,inp,env,dt){
   }
   // integracija
   const mf=1+(B.flood||0)/P.mass,m=P.mass*mf;
-  B.vx+=(Fx/m+B.w*B.vy)*dt;
+  // igra: velike ladje se ob pogonu / vleki pospešujejo hitreje (manjša navidezna vztrajnost vzdolž) – hitrost pri ravnovesju sil se ne spremeni
+  let ga=1;
+  if(P.gA>1||P.gX>1){
+    const al=(thrust*B.vx>=0||Math.abs(B.vx)<0.6)?clamp(Math.abs(B.eng)*4,0,1):0;
+    const ex=(B.ext&&!B.lines)?clamp(Math.abs(B.ext.fx)/(0.0004*P.mass),0,1):0;   // vleka / remorkerji
+    ga=Math.max(1+((P.gA||1)-1)*al,1+((P.gX||1)-1)*ex);
+  }
+  B.vx+=(Fx*ga/m+B.w*B.vy)*dt;
   B.vy+=(Fy/m-B.w*B.vx)*dt;
   B.w+=Mz/(P.I*mf)*dt;
   const gd=Math.exp(-dt*(0.0+10*gnd));B.vx*=gd;B.vy*=gd;B.w*=Math.exp(-dt*6*gnd);
@@ -1973,7 +1980,7 @@ function shipPhys(D,k){
     keelA:D.len*draft*0.8,r1:r1*wet,r2:r2*wet,r3:0,vh:99,plane:0,cdax:0.6*D.Afr*Math.min(1.5,afac),cday:0.95*D.Alat*afac,
     turnR:cal.tr,vref:D.vsvc*KT,rmax:35*D2R,rrate:D.rr*(SHIP_RESP.rud+0.3*szF)*D2R,tmax,tmaxR:tmax*cal.ast,vtop:vd,rollT:D.rollT,cap:9,diff:5,
     wash:D.len>200?4:D.len>120?3.5:3,walk:D.twin?0:0.5,bow:D.thr*140,stern:(D.thrS||0)*140,engLag:(5+0.03*D.len)*SHIP_RESP.eng,
-    tau:D.Tp*D.len/(D.vsvc*KT)*(SHIP_RESP.tau-0.15*szF),cpx:D.cpx,ship:true,vkt:D.vsvc,load:k,wm:D.len>60,cb:D.Cb};
+    tau:D.Tp*D.len/(D.vsvc*KT)*(SHIP_RESP.tau-0.15*szF),cpx:D.cpx,ship:true,vkt:D.vsvc,load:k,wm:D.len>60,cb:D.Cb,gA:clamp((cal.tAcc||0)/400,1,5),gX:clamp(Math.max((cal.tAcc||0)/400,disp*1.07/12e6),1,4)};   // gA: pospeševanje velikih ladij skrajšano na ~7 min (0 → potovalna)
   P.vtop=shipSteady(Object.assign({},P,{vtop:vd}));
   deriveVessel(P);
   return P;
@@ -1988,9 +1995,9 @@ function shipTable(D,P){
    +'<tr><td>Glavni motor</td><td>'+f(D.mw+' MW','E')+(D.twin?' · 2 vijaka':'')+'</td></tr>'
    +'<tr><td>Potisniki</td><td>'+f((D.thr?'premec '+D.thr+' kW':'brez')+(D.thrS?' · krma '+D.thrS+' kW':''),D.id==='s_heavy'?'V':'E')+'</td></tr>'
    +'<tr><td>Taktični premer / advance</td><td>'+f((c.TD||D.TD).toFixed(1)+' L / '+(c.AD||0).toFixed(1)+' L',D.fl.man)+' · simulacija '+(c.TDm?(c.TDm*D.len/1852).toFixed(2)+' NM':'')+'</td></tr>'
-   +'<tr><td>Pospešek 0 → potovalna</td><td>'+f(c.tAcc?Math.round(c.tAcc/60)+' min':'–','sim')+'</td></tr>'
+   +'<tr><td>Pospešek 0 → potovalna</td><td>'+f(c.tAcc?Math.round(c.tAcc/(P.gA||1)/60)+' min':'–','sim')+'</td></tr>'
    +'<tr><td>Zaviranje (crash stop)</td><td>'+f(c.dStop?(c.dStop/1852).toFixed(2)+' NM / '+Math.round(c.tStop/60)+' min / '+(c.dStop/D.len).toFixed(1)+' L':'–','sim')+'</td></tr>'
-   +'</table><div class="note">Odzivnost (krmilo, motor, vztrajnost zasuka) je v igri pospešena, krog obrata ~15 % ožji od realnega. P = preverjen podatek (objavljen vir ali standard) · T = tipično območje razreda · E = simulacijska ocena · sim = izmerjeno v tej simulaciji. Vir/opomba: '+D.src+'.</div>';
+   +'</table><div class="note">Odzivnost (krmilo, motor, vztrajnost zasuka, pospeševanje velikih ladij na največ ~7 min do potovalne hitrosti) je v igri pospešena, krog obrata ~15 % ožji od realnega. P = preverjen podatek (objavljen vir ali standard) · T = tipično območje razreda · E = simulacijska ocena · sim = izmerjeno v tej simulaciji. Vir/opomba: '+D.src+'.</div>';
 }
 for(const D of SHIP_DEFS){
   const P=shipPhys(D,1);P.note=shipTable(D,P);
@@ -4080,7 +4087,7 @@ function towAttach(){
   if(!c){toast('Ni plovila v dosegu vrvi (150 m)',1.8);return;}
   const a=c.a,B=GS.B,S=a.B;
   TOW.on=true;TOW.a=a;TOW.loc1=c.pa.slice();TOW.loc2=c.ta.slice();
-  TOW.L0=clamp(c.d*0.9,8,110);TOW.T=0;TOW.t=0;TOW.calm=false;S.lines=null;
+  TOW.L0=clamp(c.d,8,110);TOW.T=0;TOW.t=0;TOW.calm=false;S.lines=null;
   // domači privez (kamor se ladja vrne, ko jo pripeljemo nazaj)
   a.thome=(a.mode==='static'||a.mode==='moored'||a.mode==='wait'||a.mode==='anchor')?{x:a.bx!=null&&a.mode==='wait'?a.bx:S.x,y:a.by!=null&&a.mode==='wait'?a.by:S.y,h:a.bh!=null&&a.mode==='wait'?a.bh:S.h}:null;
   if(a.mode==='wait'){a.twait=a.wait;}
@@ -5904,12 +5911,12 @@ G.camUpdate=function(dt,E){
     // PRVI POGLED: oči na kormilu/premcu, polna rotacija plovila (nagib, valovanje), prosto razgledovanje
     const a=c.mode==='helm'?cm.helm:cm.bow;
     const T=G._fp||(G._fp=new THREE.Object3D());
-    T.position.set(B.x,(m.yOff||0)+B.heave+(p.lift||0),-B.y);T.rotation.set(B.pitch,-B.h,B.rollW-B.heel);T.updateMatrixWorld(true);
+    T.rotation.order='YXZ';T.position.set(B.x,(m.yOff||0)-(B.sinkY||0)+B.heave+(p.lift||0),-B.y);T.rotation.set(B.pitch+(B.flP||0),-B.h,B.rollW-B.heel+(B.flR||0));T.updateMatrixWorld(true);
     pos=new THREE.Vector3(a[0],a[1],-a[2]).applyMatrix4(T.matrixWorld);
-    const ly=c.yaw,lp=clamp(c.pitch-0.22-(c.mode==='helm'&&typeof BR!=='undefined'&&BR.g&&BR.e===p?0.11:0),-1.4,1.3),Y=B.h+ly,pe=lp+B.pitch*0.4*Math.cos(ly)-roll*0.25*Math.sin(ly);
+    const ly=c.yaw,lp=clamp(c.pitch-0.22-(c.mode==='helm'&&typeof BR!=='undefined'&&BR.g&&BR.e===p?0.11:0),-1.4,1.3),Y=B.h+ly,rollF=roll+(B.flR||0),pe=lp+(B.pitch+(B.flP||0))*0.4*Math.cos(ly)-rollF*0.25*Math.sin(ly);
     const cp=Math.cos(pe);
     look=pos.clone().add(new THREE.Vector3(Math.sin(Y)*cp,Math.sin(pe),-Math.cos(Y)*cp));
-    G.cam.up.set(0,1,0);G.cam.position.copy(pos);G.cam.lookAt(look);G.cam.rotateZ(roll*0.55*Math.cos(ly));
+    G.cam.up.set(0,1,0);G.cam.position.copy(pos);G.cam.lookAt(look);G.cam.rotateZ(rollF*0.55*Math.cos(ly));
     G.cam.near=0.08;G.cam.updateProjectionMatrix();
   }else if(c.mode==='orbit'){
     const a=c.orb||0,d=cm.r*0.95,hgt=cm.hgt*1.0;
@@ -8711,6 +8718,7 @@ function physStep(dt0){
   const sheet=(GS.set.autoSheet&&B.p.sail)?GS.sheetAuto:inp.sheet;
   if(B.capsized>0){GS.capT+=dt;B.heel+=((B.heel>=0?1:-1)*1.5-B.heel)*Math.min(1,dt*1.2);if(GS.capT>3.5)recover();}
   if(typeof tugPre==='function')tugPre(B,dt);
+  if(GS.m&&GS.m.type==='tugd'&&B.ext)B.ext=null;   // naloge remorkerja: tugPre ne čisti sil na igralcu, zato vrv sicer pusti zastarelo silo (remorker se vrti in pospešuje)
   if(typeof towPre==='function')towPre(B,dt);
   const nt=GS.m&&GS.m.noThr;
   const di=dmgInputs({rudder:inp.rudder,throttle:inp.throttle,thruster:nt?0:inp.thruster,bowT:nt?0:inp.bowT,sternT:nt?0:inp.sternT});
