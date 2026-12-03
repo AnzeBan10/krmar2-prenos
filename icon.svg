@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <defs>
 <radialGradient id="bg" cx="50%" cy="42%" r="78%"><stop offset="0" stop-color="#0f4157"/><stop offset=".55" stop-color="#082432"/><stop offset="1" stop-color="#030c12"/></radialGradient>
+<linearGradient id="anc" gradientUnits="userSpaceOnUse" x1="0" y1="220" x2="0" y2="830"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfe9ee"/><stop offset="1" stop-color="#7fc7d6"/></linearGradient>
 <linearGradient id="hull" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9c9d1"/><stop offset=".5" stop-color="#f6fafc"/><stop offset="1" stop-color="#a9bcc6"/></linearGradient>
 <linearGradient id="wk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bf0e2" stop-opacity=".95"/><stop offset="1" stop-color="#6bf0e2" stop-opacity="0"/></linearGradient>
 <linearGradient id="wk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff5ea" stop-opacity=".7"/><stop offset="1" stop-color="#8ff5ea" stop-opacity="0"/></linearGradient>
@@ -81,23 +82,20 @@
 <line x1="443.9" y1="126.0" x2="439.1" y2="98.4" stroke="rgba(140,235,225,.55)" stroke-width="3" stroke-linecap="round"/>
 <line x1="477.8" y1="121.5" x2="475.4" y2="93.6" stroke="rgba(140,235,225,.55)" stroke-width="3" stroke-linecap="round"/>
   <path d="M512 62 L538 118 L486 118 Z" fill="#ffb454"/>
-  <g>
-    <path d="M440 770 C 400 850 350 915 300 965" fill="none" stroke="url(#wk)" stroke-width="16" stroke-linecap="round"/>
-    <path d="M584 770 C 624 850 674 915 724 965" fill="none" stroke="url(#wk)" stroke-width="16" stroke-linecap="round"/>
-    <path d="M472 775 C 452 850 430 905 410 950" fill="none" stroke="url(#wk)" stroke-width="9" stroke-linecap="round" opacity=".7"/>
-    <path d="M552 775 C 572 850 594 905 614 950" fill="none" stroke="url(#wk)" stroke-width="9" stroke-linecap="round" opacity=".7"/>
-    <path d="M512 770 L512 975" stroke="url(#wk2)" stroke-width="74" stroke-linecap="round" opacity=".55"/>
+  <g filter="none">
+    <path d="M300 800 C 380 850 450 870 512 870 C 574 870 644 850 724 800" fill="none" stroke="url(#wk)" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+    <path d="M360 850 C 420 890 470 900 512 900 C 554 900 604 890 664 850" fill="none" stroke="url(#wk)" stroke-width="8" stroke-linecap="round" opacity=".35"/>
   </g>
-  <path d="M512 222 C 566 312 606 420 604 560 L 597 740 Q 512 772 427 740 L 420 560 C 418 420 458 312 512 222 Z"
-        fill="url(#hull)" stroke="rgba(0,0,0,.35)" stroke-width="3"/>
-  <path d="M512 262 C 556 340 588 430 586 560 L 580 722 Q 512 748 444 722 L 438 560 C 436 430 468 340 512 262 Z"
-        fill="none" stroke="rgba(20,70,90,.35)" stroke-width="3"/>
-  <rect x="456" y="610" width="112" height="86" rx="14" fill="#0e2f3d"/>
-  <rect x="466" y="620" width="92" height="22" rx="8" fill="#4fe3d4" opacity=".9"/>
-  <rect x="470" y="660" width="84" height="12" rx="6" fill="#1b5063"/>
-  <rect x="476" y="330" width="72" height="62" rx="8" fill="#d8434b" opacity=".92"/>
-  <rect x="476" y="402" width="72" height="62" rx="8" fill="#e9a23a" opacity=".92"/>
-  <rect x="476" y="474" width="72" height="62" rx="8" fill="#2b7fa8" opacity=".92"/>
-  <path d="M440 372 Q 372 392 346 452" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="10" stroke-linecap="round"/>
-  <path d="M584 372 Q 652 392 678 452" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="10" stroke-linecap="round"/>
+  <g fill="none" stroke="url(#anc)" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="512" cy="262" r="46" stroke-width="28"/>
+    <path d="M512 308 L512 770" stroke-width="34"/>
+    <path d="M418 372 L606 372" stroke-width="30"/>
+    <path d="M250 560 C 256 700 372 790 512 790 C 652 790 768 700 774 560" stroke-width="34"/>
+  </g>
+  <g fill="url(#anc)" stroke="rgba(0,0,0,.25)" stroke-width="3" stroke-linejoin="round">
+    <path d="M196 604 L248 508 L318 604 Z"/>
+    <path d="M828 604 L776 508 L706 604 Z"/>
+  </g>
+  <path d="M512 770 L512 826" stroke="url(#anc)" stroke-width="34" stroke-linecap="round" fill="none"/>
+  <path d="M470 330 Q 512 346 554 330" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="6" stroke-linecap="round"/>
 </g></svg>

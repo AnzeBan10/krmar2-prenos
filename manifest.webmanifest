@@ -1,6 +1,6 @@
 {
- "name": "ADRIA – pomorski simulator",
- "short_name": "ADRIA",
+ "name": "Krmar – pomorski simulator",
+ "short_name": "Krmar",
  "description": "Simulator vožnje jadrnic, motornih čolnov in tovornih ladij z realistično fiziko, valovi, vetrom in tokovi.",
  "lang": "sl",
  "start_url": "./index.html",

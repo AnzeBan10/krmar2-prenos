@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>ADRIA – pomorski simulator</title>
+<title>Krmar – pomorski simulator</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{--ink:#070b10;--ink2:#0d141b;--signal:#ffb000;--brass:#6fe3ff;--foam:#e9f2f7;--glass:rgba(8,12,17,.84);--line:rgba(111,227,255,.3);--ok:#35e08a;--bad:#ff5a4a;--ps:clamp(92px,22vmin,158px);--fh:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;--fs:'Instrument Serif',Georgia,serif}
@@ -388,7 +388,7 @@ input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8px}
 body.sailhide #b-sail,body.sailhide #b-auto,body.sailhide #sl-sheet{display:none!important}
 #b-sx{min-width:38px;padding:0 10px;letter-spacing:0;font-size:18px}
 
-/* ===================== ADRIA – nova vizualna tema (v11) ===================== */
+/* ===================== Krmar – nova vizualna tema (v11) ===================== */
 :root{--ink:#04090e;--ink2:#09131b;--signal:#34e3d0;--brass:#8fc4d4;--foam:#eaf4f7;--glass:rgba(7,17,25,.62);--line:rgba(150,215,230,.17);--ok:#4be39a;--bad:#ff5d4d;--amber:#ffb454;
   --fh:'Saira Semi Condensed','Barlow Condensed','Arial Narrow',system-ui,sans-serif;--fs:'Saira Semi Condensed','Barlow Condensed',sans-serif;--fm:'B612 Mono',ui-monospace,Menlo,Consolas,monospace}
 .glass{background:linear-gradient(180deg,rgba(20,38,51,.62),rgba(6,14,21,.70));-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07)}
@@ -552,11 +552,11 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#f4fbf
 <div id="menu"></div>
 <div id="result" class="hide"></div>
 <div id="carpanel" class="hide"></div>
-<div id="load"><div class="logo"><svg class="lm" viewBox="0 0 64 64"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9c9d1"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#a9bcc6"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bf0e2"/><stop offset="1" stop-color="#6bf0e2" stop-opacity="0"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#07222d" stroke="#34e3d0" stroke-opacity=".55" stroke-width="1.6"/><path d="M32 3.5l3 5h-6z" fill="#ffb454"/><path d="M26 46Q22 54 17 60M38 46Q42 54 47 60M32 46V62" stroke="url(#lg2)" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M32 12C36 19 39 27 38.8 36L38.3 47Q32 49.2 25.7 47L25.2 36C25 27 28 19 32 12Z" fill="url(#lg1)"/><rect x="28.4" y="39" width="7.2" height="5.4" rx="1.2" fill="#0e2f3d"/></svg><span class="lt">ADRIA<small>POMORSKI SIMULATOR</small></span></div><div class="sub">Nalaganje…</div><div class="ldbar"></div></div>
+<div id="load"><div class="logo"><svg class="lm" viewBox="0 0 64 64"><defs><linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="52"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#cfe9ee"/><stop offset="1" stop-color="#8fd0dc"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bf0e2"/><stop offset="1" stop-color="#6bf0e2" stop-opacity="0"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#07222d" stroke="#34e3d0" stroke-opacity=".55" stroke-width="1.6"/><path d="M32 3.5l3 5h-6z" fill="#ffb454"/><g fill="none" stroke="url(#lg1)" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="15.5" r="3.2" stroke-width="2"/><path d="M32 18.7V47" stroke-width="2.4"/><path d="M26.3 23H37.7" stroke-width="2.1"/><path d="M15.5 36C16 44.5 23 49.5 32 49.5S48 44.5 48.5 36" stroke-width="2.4"/></g><path d="M12.5 38.5l3.2-6.5 4 6.5zM51.5 38.5l-3.2-6.5-4 6.5z" fill="url(#lg1)"/></svg><span class="lt">KRMAR<small>POMORSKI SIMULATOR</small></span></div><div class="sub">Nalaganje…</div><div class="ldbar"></div></div>
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v11.0';window.APP_BUILD="29938449";
+window.APP_VER='v11.1';window.APP_BUILD="29938492";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -633,7 +633,7 @@ const VESSELS={
   jahta:{id:'jahta',name:'Motorna jahta',cls:'Motorna jahta',blurb:'Udobna in stabilna. Veter jo rad odnaša.',len:12.6,beam:4.2,draft:1.1,mass:11500,sail:false,
     sailA:0,keelA:3.0,
     r1:200,r2:170,r3:500,vh:4.3,plane:0.45,cdax:7,cday:34,
-    turnR:1.25,vref:5,rmax:32*D2R,rrate:30*D2R,tmax:28150,tmaxR:12000,kT:0.55,vtop:9,rollT:3.6,cap:9,diff:2,wash:3.2,bow:1300,stern:1000,walk:0.4,bank:0.3},
+    turnR:1.25,vref:5,rmax:32*D2R,rrate:30*D2R,tmax:28150,tmaxR:12000,kT:0.55,vtop:9,rollT:3.6,cap:9,diff:2,wash:3.2,walk:0.4,bank:0.3},
   kuter:{id:'kuter',name:'Ribiški kuter',cls:'Delovna ladja',blurb:'Težak in počasen. Dolga zavorna pot.',len:11.5,beam:3.9,draft:1.5,mass:11500,sail:false,
     sailA:0,keelA:4.5,
     r1:300,r2:400,r3:2200,vh:3.4,plane:0,cdax:6,cday:30,
@@ -1390,10 +1390,12 @@ function insThr(pl,thr){
 }
 function mkHull(M,o){
   const H=Object.assign({N:30,L:10,B:3,dK:0.5,fd:0.9,bowRise:0.35,sternRise:0.05,sm:0.45,tr:0.8,bp:2.0,sp:1.6,rMid:0.9,rBow:0.6,rStern:0.85,cw:0.92,cd:0.3,flatKeel:0.05,
-    railH:0.12,bootH:0.08,camber:0.05,kStern:0.55,kBow:0.45,bul:0.035},o);
+    railH:0.12,bootH:0.08,camber:0.05,kStern:0.55,kBow:0.45,bul:0.035,sRound:0,sTw:0.7},o);
   const cols=Object.assign({anti:0x7a2a22,boot:WHITE,top:WHITE,rail:NAVY,deck:DGREY,rim:TEAK,floor:TEAK,wall:WHITE,transom:null},o.cols||{});
   H.cols=cols;
-  H.beamF=s=>{if(s<H.sm){const u=(H.sm-s)/H.sm;return H.tr+(1-H.tr)*(1-Math.pow(u,H.sp));}const u=(s-H.sm)/(1-H.sm);return Math.pow(Math.max(0,1-Math.pow(u,H.bp)),0.75);};
+  const beamF0=s=>{if(s<H.sm){const u=(H.sm-s)/H.sm;return H.tr+(1-H.tr)*(1-Math.pow(u,H.sp));}const u=(s-H.sm)/(1-H.sm);return Math.pow(Math.max(0,1-Math.pow(u,H.bp)),0.75);};
+  // zaobljen krmni kot v tlorisu (ladje): zrcalo ni več ravna škatla, boki se proti krmi pomaknejo skupaj (eliptični zaključek)
+  H.beamF=H.sRound>0?(s=>{let b=beamF0(s);if(s<H.sRound){const u=1-s/H.sRound;b*=H.sTw+(1-H.sTw)*Math.sqrt(Math.max(0,1-u*u));}return b;}):beamF0;
   H.wlR=s=>{const bow=sstep(H.sm,1,s),st=sstep(H.sm,0,s);return H.rMid+(H.rBow-H.rMid)*bow+(H.rStern-H.rMid)*st;};
   H.keelF=s=>{if(s>1-H.kBow){const u=clamp((1-s)/H.kBow,0,1);return Math.pow(u,0.7);}if(s<0.3)return H.kStern+(1-H.kStern)*s/0.3;return 1;};
   H.fdS=s=>H.fd+H.bowRise*s*s*s+H.sternRise*(1-s)*(1-s)*(1-s);
@@ -1937,43 +1939,43 @@ function buildMoored(kind){
    pot do ustavitve (crash stop) ≤ 15 L; za ULCV in avtomobilski prevoznik po meritvah Flanders Hydraulics. */
 const SHIP_DEFS=[
  {id:'s_ulcv',name:'Ultra Large Container',cls:'Kontejnerska · 24 000 TEU',type:'cont',
-  blurb:'Največja kontejnerska ladja. Več kot 5 km zavorne poti.',len:400,beam:61.5,T:16.0,dB:10.5,Cb:0.66,vmax:24,vsvc:22,mw:62,thr:4800,Alat:12500,Afr:2300,Tp:1.7,TD:3.8,crash:14.5,rr:2.3,rollT:24,cpx:0.04,
+  blurb:'Največja kontejnerska ladja. Več kot 5 km zavorne poti.',len:400,beam:61.5,T:16.0,dB:10.5,Cb:0.66,vmax:24,vsvc:22,mw:62,thr:4800,thrS:3600,Alat:12500,Afr:2300,Tp:1.7,TD:3.8,crash:14.5,rr:2.3,rollT:24,cpx:0.04,
   fl:{dim:'V',pow:'E',man:'V'},src:'Razred 24 000 TEU: 400×61,5 m, ~24 kn (Evergreen A / MSC); FHR: advance 3,0 L, taktični premer 3,5–4,1 L, crash stop 14,5 L',tiers:{rows:24,bays:35,max:10},cargo:'cont',dwt:'~220 000 dwt'},
  {id:'s_pmx',name:'Panamax Container',cls:'Kontejnerska · 4 500 TEU',type:'cont',
-  blurb:'Meja starega Panamskega prekopa: 294 × 32 m.',len:294,beam:32.3,T:12.0,dB:8.0,Cb:0.62,vmax:24.5,vsvc:22,mw:54,thr:1800,Alat:6200,Afr:1000,Tp:1.5,TD:3.3,crash:9.5,rr:2.3,rollT:17,cpx:0.02,
+  blurb:'Meja starega Panamskega prekopa: 294 × 32 m.',len:294,beam:32.3,T:12.0,dB:8.0,Cb:0.62,vmax:24.5,vsvc:22,mw:54,thr:1800,thrS:1350,Alat:6200,Afr:1000,Tp:1.5,TD:3.3,crash:9.5,rr:2.3,rollT:17,cpx:0.02,
   fl:{dim:'V',pow:'E',man:'E'},src:'Meje starih zapornic: 294,13 × 32,31 × 12,04 m; moč in manevrske lastnosti ocena',tiers:{rows:13,bays:26,max:8},cargo:'cont',dwt:'~50 000 dwt'},
  {id:'s_ppmx',name:'Post-Panamax Container',cls:'Kontejnerska · 8 000 TEU',type:'cont',
-  blurb:'Širša od starega prekopa (42,8 m), hitra in dolga.',len:335,beam:42.8,T:14.5,dB:9.5,Cb:0.64,vmax:25,vsvc:23,mw:68,thr:2400,Alat:8200,Afr:1500,Tp:1.6,TD:3.5,crash:11,rr:2.3,rollT:20,cpx:0.03,
+  blurb:'Širša od starega prekopa (42,8 m), hitra in dolga.',len:335,beam:42.8,T:14.5,dB:9.5,Cb:0.64,vmax:25,vsvc:23,mw:68,thr:2400,thrS:1800,Alat:8200,Afr:1500,Tp:1.6,TD:3.5,crash:11,rr:2.3,rollT:20,cpx:0.03,
   fl:{dim:'V',pow:'E',man:'E'},src:'Tipične mere 8 000 TEU (334×42,8 m); manevrske lastnosti ocena',tiers:{rows:17,bays:30,max:9},cargo:'cont',dwt:'~100 000 dwt'},
  {id:'s_feeder',name:'Feeder Container',cls:'Kontejnerska · 1 000 TEU',type:'cont',
-  blurb:'Majhna, okretna in z lastnimi dvigali. Za regionalna pristanišča.',len:150,beam:23.6,T:8.5,dB:5.5,Cb:0.66,vmax:19,vsvc:17,mw:11,thr:700,Alat:2700,Afr:520,Tp:1.2,TD:3.0,crash:7.5,rr:3.0,rollT:11,cpx:0.0,
+  blurb:'Majhna, okretna in z lastnimi dvigali. Za regionalna pristanišča.',len:150,beam:23.6,T:8.5,dB:5.5,Cb:0.66,vmax:19,vsvc:17,mw:11,thr:700,thrS:500,Alat:2700,Afr:520,Tp:1.2,TD:3.0,crash:7.5,rr:3.0,rollT:11,cpx:0.0,
   fl:{dim:'E',pow:'E',man:'E'},src:'Tipične mere ladje 1 000 TEU; vse ocena simulacije',tiers:{rows:9,bays:14,max:5},cargo:'cont',cranes:2,dwt:'~14 000 dwt'},
  {id:'s_hmax',name:'Handymax Bulk',cls:'Razsuti tovor · 40 000 dwt',type:'bulk',
-  blurb:'Delovni konj razsutega tovora, s štirimi dvigali.',len:180,beam:30,T:10.5,dB:6.5,Cb:0.80,vmax:14,vsvc:13.5,mw:7.0,thr:0,Alat:2900,Afr:720,Tp:1.9,TD:3.2,crash:9.5,rr:3.0,rollT:12,cpx:-0.12,
+  blurb:'Delovni konj razsutega tovora, s štirimi dvigali.',len:180,beam:30,T:10.5,dB:6.5,Cb:0.80,vmax:14,vsvc:13.5,mw:7.0,thr:900,thrS:600,Alat:2900,Afr:720,Tp:1.9,TD:3.2,crash:9.5,rr:3.0,rollT:12,cpx:-0.12,
   fl:{dim:'V',pow:'E',man:'E'},src:'Razred 150–200 m, širina ~30–32 m, ugrez 10–12 m, 35–50 000 dwt',holds:5,cranes:4,dwt:'~40 000 dwt'},
  {id:'s_pbulk',name:'Panamax Bulk',cls:'Razsuti tovor · 75 000 dwt',type:'bulk',
-  blurb:'Širina 32,26 m do meje prekopa, polna in težka.',len:225,beam:32.26,T:14.0,dB:8.0,Cb:0.83,vmax:14.5,vsvc:13.5,mw:9.5,thr:0,Alat:3400,Afr:1050,Tp:2.0,TD:3.1,crash:11,rr:2.5,rollT:13,cpx:-0.12,
+  blurb:'Širina 32,26 m do meje prekopa, polna in težka.',len:225,beam:32.26,T:14.0,dB:8.0,Cb:0.83,vmax:14.5,vsvc:13.5,mw:9.5,thr:1200,thrS:800,Alat:3400,Afr:1050,Tp:2.0,TD:3.1,crash:11,rr:2.5,rollT:13,cpx:-0.12,
   fl:{dim:'V',pow:'E',man:'E'},src:'Panamax: širina do 32,31 m, ugrez do 12,04 m (prekop), tipično 65–82 000 dwt',holds:7,cranes:0,dwt:'~75 000 dwt'},
  {id:'s_cape',name:'Capesize Bulk',cls:'Razsuti tovor · 180 000 dwt',type:'bulk',
-  blurb:'Prevelika za prekope. Zelo težka in počasna za ustavljanje.',len:290,beam:45,T:18.2,dB:9.5,Cb:0.85,vmax:14.5,vsvc:13.8,mw:16,thr:0,Alat:4800,Afr:1500,Tp:2.3,TD:3.0,crash:13,rr:2.3,rollT:15,cpx:-0.12,
+  blurb:'Prevelika za prekope. Zelo težka in počasna za ustavljanje.',len:290,beam:45,T:18.2,dB:9.5,Cb:0.85,vmax:14.5,vsvc:13.8,mw:16,thr:1800,thrS:1200,Alat:4800,Afr:1500,Tp:2.3,TD:3.0,crash:13,rr:2.3,rollT:15,cpx:-0.12,
   fl:{dim:'V',pow:'E',man:'E'},src:'Capesize 100–200 000 dwt (~290 m); manevri ocena',holds:9,cranes:0,dwt:'~180 000 dwt'},
  {id:'s_newc',name:'Newcastlemax Bulk',cls:'Razsuti tovor · 205 000 dwt',type:'bulk',
-  blurb:'Največja ladja, ki še vstopi v Newcastle: širina 50 m.',len:300,beam:50,T:18.5,dB:9.5,Cb:0.85,vmax:14.5,vsvc:13.8,mw:17.5,thr:0,Alat:5000,Afr:1700,Tp:2.4,TD:3.0,crash:13.5,rr:2.3,rollT:16,cpx:-0.12,
+  blurb:'Največja ladja, ki še vstopi v Newcastle: širina 50 m.',len:300,beam:50,T:18.5,dB:9.5,Cb:0.85,vmax:14.5,vsvc:13.8,mw:17.5,thr:1900,thrS:1300,Alat:5000,Afr:1700,Tp:2.4,TD:3.0,crash:13.5,rr:2.3,rollT:16,cpx:-0.12,
   fl:{dim:'V',pow:'E',man:'E'},src:'Newcastlemax: širina ~50 m, dolžina do ~300 m, 185–210 000 dwt',holds:9,cranes:0,dwt:'~205 000 dwt'},
  {id:'s_vlcc',name:'VLCC Tanker',cls:'Tanker · 300 000 dwt',type:'tank',
-  blurb:'Najtežja plovila na morju. Zavira več kot 5 km.',len:333,beam:60,T:21.0,dB:10.5,Cb:0.83,vmax:15.5,vsvc:15,mw:29,thr:2000,Alat:5000,Afr:1500,Tp:3.2,TD:3.0,crash:17,rr:2.3,rollT:18,cpx:-0.14,
+  blurb:'Najtežja plovila na morju. Zavira več kot 5 km.',len:333,beam:60,T:21.0,dB:10.5,Cb:0.83,vmax:15.5,vsvc:15,mw:29,thr:2000,thrS:1500,Alat:5000,Afr:1500,Tp:3.2,TD:3.0,crash:17,rr:2.3,rollT:18,cpx:-0.14,
   fl:{dim:'V',pow:'E',man:'E'},src:'VLCC 343,7 m, ugrez 21,8 m, izpodrin 344 500 t (poročilo EIA); drugi viri 332×58 m; manevri ocena',tanks:true,dwt:'~300 000 dwt'},
  {id:'s_suez',name:'Suezmax Tanker',cls:'Tanker · 160 000 dwt',type:'tank',
-  blurb:'Največji tanker skozi Sueški prekop (poln).',len:275,beam:48,T:17.0,dB:8.5,Cb:0.83,vmax:14.8,vsvc:14.5,mw:17,thr:1500,Alat:3700,Afr:1250,Tp:2.7,TD:3.0,crash:14.5,rr:2.3,rollT:16,cpx:-0.14,
+  blurb:'Največji tanker skozi Sueški prekop (poln).',len:275,beam:48,T:17.0,dB:8.5,Cb:0.83,vmax:14.8,vsvc:14.5,mw:17,thr:1500,thrS:1100,Alat:3700,Afr:1250,Tp:2.7,TD:3.0,crash:14.5,rr:2.3,rollT:16,cpx:-0.14,
   fl:{dim:'V',pow:'E',man:'E'},src:'Suezmax ~160 000 dwt, širina 48–50 m; manevri ocena',tanks:true,dwt:'~160 000 dwt'},
  {id:'s_afra',name:'Aframax Tanker',cls:'Tanker · 110 000 dwt',type:'tank',
-  blurb:'Srednji tanker. Težka, a bolj odzivna od VLCC.',len:245,beam:42.8,T:14.7,dB:7.5,Cb:0.82,vmax:14.5,vsvc:14,mw:13,thr:1200,Alat:2900,Afr:960,Tp:2.3,TD:3.0,crash:13,rr:2.5,rollT:14,cpx:-0.14,
+  blurb:'Srednji tanker. Težka, a bolj odzivna od VLCC.',len:245,beam:42.8,T:14.7,dB:7.5,Cb:0.82,vmax:14.5,vsvc:14,mw:13,thr:1200,thrS:900,Alat:2900,Afr:960,Tp:2.3,TD:3.0,crash:13,rr:2.5,rollT:14,cpx:-0.14,
   fl:{dim:'V',pow:'E',man:'E'},src:'Primera 219,8×42,8×14,7 m (12,2 kn) in 243,8×44×15,4 m (14,15 kn); 80–120 000 dwt',tanks:true,dwt:'~110 000 dwt'},
  {id:'s_lng',name:'LNG Carrier',cls:'Plinovoz · 145 000 m³',type:'lng',
-  blurb:'Sferični rezervoarji (Moss). Velik veter in hitra ladja.',len:288,beam:49,T:11.4,dB:8.0,Cb:0.70,vmax:19.5,vsvc:19.5,mw:29,thr:2000,Alat:6900,Afr:1500,Tp:1.8,TD:3.4,crash:11.5,rr:2.3,rollT:17,cpx:0.0,
+  blurb:'Sferični rezervoarji (Moss). Velik veter in hitra ladja.',len:288,beam:49,T:11.4,dB:8.0,Cb:0.70,vmax:19.5,vsvc:19.5,mw:29,thr:2000,thrS:1500,Alat:6900,Afr:1500,Tp:1.8,TD:3.4,crash:11.5,rr:2.3,rollT:17,cpx:0.0,
   fl:{dim:'V',pow:'E',man:'E'},src:'Moss 145 000 m³ (~275–290 m); Q-Max 345×53,8×12 m, Q-Flex ~315×50 m (primerjava); manevri ocena',dwt:'145 000 m³'},
  {id:'s_lpg',name:'LPG Carrier',cls:'Plinovoz · 83 000 m³ VLGC',type:'lpg',
-  blurb:'Tlačni rezervoarji pod kupolami. Hitrejša od tankerjev.',len:230,beam:36.6,T:11.6,dB:7.5,Cb:0.74,vmax:18.1,vsvc:17,mw:20,thr:1500,Alat:3300,Afr:780,Tp:1.7,TD:3.1,crash:10,rr:2.5,rollT:13,cpx:-0.10,
+  blurb:'Tlačni rezervoarji pod kupolami. Hitrejša od tankerjev.',len:230,beam:36.6,T:11.6,dB:7.5,Cb:0.74,vmax:18.1,vsvc:17,mw:20,thr:1500,thrS:1100,Alat:3300,Afr:780,Tp:1.7,TD:3.1,crash:10,rr:2.5,rollT:13,cpx:-0.10,
   fl:{dim:'V',pow:'E',man:'E'},src:'VLGC 83 000 m³: 230 × 36,6 × 11,6 m, 18,1 kn',dwt:'83 000 m³'},
  {id:'s_gen',name:'General Cargo',cls:'Splošni tovor · 10 000 dwt',type:'gen',
   blurb:'Stari klasik: tri skladišča in dva dvigala.',len:120,beam:19,T:7.4,dB:4.5,Cb:0.72,vmax:13.5,vsvc:12.5,mw:4.5,thr:400,Alat:1000,Afr:320,Tp:1.2,TD:2.8,crash:7,rr:3.5,rollT:10,cpx:-0.10,
@@ -1982,16 +1984,16 @@ const SHIP_DEFS=[
   blurb:'Dve dvigali po 800 t, premcem in krmni potisnik.',len:160.5,beam:27.5,T:7.3,dB:5.0,Cb:0.70,vmax:20,vsvc:17,mw:11,thr:1200,thrS:800,Alat:2500,Afr:760,Tp:1.3,TD:2.8,crash:7.5,rr:3.5,rollT:11,cpx:0.14,
   fl:{dim:'V',pow:'E',man:'E'},src:'SAL tip 183: 160,5 × 27,5 m, 12 500 dwt, ~20 kn, premcni potisnik 1632 KM in krmni 1088 KM; Ulstein HX103: 146×32 m, 12 kn',dwt:'12 500 dwt'},
  {id:'s_roro',name:'Ro-Ro Cargo',cls:'Ro-Ro · tovornjaki in prikolice',type:'roro',
-  blurb:'Visok bok, velik veter. Dva propelerja, krmna rampa.',len:193,beam:26,T:7.0,dB:5.5,Cb:0.62,vmax:22,vsvc:20,mw:22,thr:2400,Alat:3900,Afr:780,Tp:1.4,TD:3.2,crash:7.5,rr:3.0,rollT:12,cpx:-0.02,twin:true,
+  blurb:'Visok bok, velik veter. Dva propelerja, krmna rampa.',len:193,beam:26,T:7.0,dB:5.5,Cb:0.62,vmax:22,vsvc:20,mw:22,thr:2400,thrS:1800,Alat:3900,Afr:780,Tp:1.4,TD:3.2,crash:7.5,rr:3.0,rollT:12,cpx:-0.02,twin:true,
   fl:{dim:'V',pow:'E',man:'E'},src:'Tipična tabela: Ro-Ro 193 × 26 × 7 m, 22 kn; manevri ocena',dwt:'~9 000 dwt'},
  {id:'s_pctc',name:'Vehicle Carrier',cls:'Prevoznik avtomobilov (PCTC)',type:'pctc',
-  blurb:'Ogromno jadro. Veter ga nosi vstran. Taktični premer 4,15 L.',len:200,beam:32.26,T:9.5,dB:7.0,Cb:0.58,vmax:20,vsvc:19,mw:14.5,thr:3000,Alat:6000,Afr:1100,Tp:1.4,TD:4.15,crash:12.4,rr:2.3,rollT:14,cpx:0.08,
+  blurb:'Ogromno jadro. Veter ga nosi vstran. Taktični premer 4,15 L.',len:200,beam:32.26,T:9.5,dB:7.0,Cb:0.58,vmax:20,vsvc:19,mw:14.5,thr:3000,thrS:2250,Alat:6000,Afr:1100,Tp:1.4,TD:4.15,crash:12.4,rr:2.3,rollT:14,cpx:0.08,
   fl:{dim:'V',pow:'E',man:'V'},src:'FHR: 199,9×32,26×9,5 m, 20 kn, bočna površina 6000 m², taktični premer 4,15 L, crash stop 2482 m (450 s)',dwt:'~6 000 vozil'},
  {id:'s_reef',name:'Reefer',cls:'Hladilna ladja',type:'reefer',
-  blurb:'Bela hladilna ladja za sadje, štiri dvigala.',len:172,beam:28.4,T:9.7,dB:6.5,Cb:0.62,vmax:18,vsvc:17,mw:13,thr:1000,Alat:2600,Afr:680,Tp:1.4,TD:3.1,crash:8.5,rr:3.0,rollT:11,cpx:-0.05,
+  blurb:'Bela hladilna ladja za sadje, štiri dvigala.',len:172,beam:28.4,T:9.7,dB:6.5,Cb:0.62,vmax:18,vsvc:17,mw:13,thr:1000,thrS:750,Alat:2600,Afr:680,Tp:1.4,TD:3.1,crash:8.5,rr:3.0,rollT:11,cpx:-0.05,
   fl:{dim:'V',pow:'E',man:'E'},src:'Primer 172 × 28,4 × 9,7 m, 18 kn, premčni potisnik; podobno 201×32 m, 19,3 kn',holds:4,cranes:4,dwt:'~12 000 dwt'},
  {id:'s_mpp',name:'Multi-Purpose',cls:'Večnamenska ladja',type:'mpp',
-  blurb:'Dve težki dvigali, odprta skladišča in paluba za kontejnerje.',len:140,beam:21.5,T:8.0,dB:5.5,Cb:0.70,vmax:15,vsvc:14,mw:7,thr:800,Alat:1700,Afr:450,Tp:1.2,TD:2.8,crash:7.2,rr:3.5,rollT:10,cpx:-0.10,
+  blurb:'Dve težki dvigali, odprta skladišča in paluba za kontejnerje.',len:140,beam:21.5,T:8.0,dB:5.5,Cb:0.70,vmax:15,vsvc:14,mw:7,thr:800,thrS:600,Alat:1700,Afr:450,Tp:1.2,TD:2.8,crash:7.2,rr:3.5,rollT:10,cpx:-0.10,
   fl:{dim:'E',pow:'E',man:'E'},src:'Tipične mere večnamenske ladje 140 m; vse ocena simulacije',holds:3,cranes:2,dwt:'~14 000 dwt'},
  {id:'s_coast',name:'Coastal Cargo',cls:'Obalna tovorna ladja · 3 500 dwt',type:'coast',
   blurb:'Majhna in živahna. Most zadaj, eno veliko skladišče.',len:90,beam:13.5,T:5.2,dB:3.0,Cb:0.78,vmax:11.5,vsvc:10.5,mw:1.8,thr:250,Alat:520,Afr:150,Tp:0.9,TD:2.6,crash:6.5,rr:4.5,rollT:7,cpx:-0.12,
@@ -2003,10 +2005,10 @@ const SHIP_DEFS=[
   blurb:'Hiter jadranski trajekt. Visok bok, zaprta garažna paluba in dva vijaka.',len:186,beam:27.6,T:6.7,dB:6.0,Cb:0.58,vmax:25,vsvc:22,mw:28,thr:1500,thrS:800,Alat:4200,Afr:700,Tp:1.2,TD:3.0,crash:8,rr:3.2,rollT:11,cpx:0.04,twin:true,
   fl:{dim:'E',pow:'E',man:'E'},src:'Tipičen Ro-Pax 186 × 27,6 m, ~22 kn; vse ocena simulacije',dwt:'~1 800 potnikov'},
  {id:'s_chem',name:'Chemical Tanker',cls:'Kemični tanker · 30 000 dwt',type:'tank',
-  blurb:'Razdeljeni tanki in nizka paluba. Manjši od Aframax, a zelo težak.',len:183,beam:32.2,T:11.0,dB:6.5,Cb:0.78,vmax:14.8,vsvc:13.5,mw:8.5,thr:900,Alat:2500,Afr:760,Tp:2.0,TD:3.0,crash:10,rr:3.0,rollT:12,cpx:-0.12,
+  blurb:'Razdeljeni tanki in nizka paluba. Manjši od Aframax, a zelo težak.',len:183,beam:32.2,T:11.0,dB:6.5,Cb:0.78,vmax:14.8,vsvc:13.5,mw:8.5,thr:900,thrS:700,Alat:2500,Afr:760,Tp:2.0,TD:3.0,crash:10,rr:3.0,rollT:12,cpx:-0.12,
   fl:{dim:'E',pow:'E',man:'E'},src:'Razred MR/IMO II 30 000 dwt: ~183 × 32,2 m; vse ocena simulacije',tanks:true,dwt:'~30 000 dwt'},
  {id:'s_mfeed',name:'Mega Feeder',cls:'Kontejnerska · 2 800 TEU',type:'cont',
-  blurb:'Srednja kontejnerska ladja z mostom zadaj. Hitra in okretna za jadranske terminale.',len:212,beam:32.2,T:11.0,dB:7.0,Cb:0.66,vmax:21,vsvc:19,mw:21,thr:1400,Alat:5300,Afr:880,Tp:1.4,TD:3.2,crash:9,rr:2.8,rollT:14,cpx:0.02,
+  blurb:'Srednja kontejnerska ladja z mostom zadaj. Hitra in okretna za jadranske terminale.',len:212,beam:32.2,T:11.0,dB:7.0,Cb:0.66,vmax:21,vsvc:19,mw:21,thr:1400,thrS:1050,Alat:5300,Afr:880,Tp:1.4,TD:3.2,crash:9,rr:2.8,rollT:14,cpx:0.02,
   fl:{dim:'E',pow:'E',man:'E'},src:'Razred 2 800 TEU: ~212 × 32,2 m, ~21 kn; vse ocena simulacije',tiers:{rows:12,bays:16,max:7},cargo:'cont',cranes:0,dwt:'~35 000 dwt'},
  {id:'s_bunker',name:'Bunker Tanker',cls:'Oskrbovalni tanker · 4 000 dwt',type:'tank',
   blurb:'Majhen pristaniški tanker, ki oskrbuje ladje z gorivom. Počasen, a okreten.',len:98,beam:16.8,T:6.0,dB:3.2,Cb:0.80,vmax:11,vsvc:10,mw:1.5,thr:250,Alat:760,Afr:170,Tp:0.9,TD:2.6,crash:6,rr:4.5,rollT:8,cpx:-0.10,
@@ -2132,6 +2134,53 @@ function textTex(txt,o){
   if(o.outline){x.lineWidth=Hh*0.09;x.strokeStyle=o.outline;x.lineJoin='round';x.strokeText(txt,0,0);}
   x.fillStyle=col;x.fillText(txt,0,0);x.restore();
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;t.encoding=THREE.sRGBEncoding;t.userData={txt:txt};_tt[key]=t;return t;
+}
+/* površinski detajl trupa v senčilniku: pločevinski šivi, razlike med ploščami, rjaste proge, obraščen pas ob vodni črti, valovita pločevina na kontejnerjih
+   (vse po lokalnih koordinatah ladje, zbledi z razdaljo, da ne migota) */
+function shipSurf(mat,kind){
+  mat.onBeforeCompile=function(sh){
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLP;varying vec3 vLN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position;vLN=normal;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vLP;varying vec3 vLN;
+float sh2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float sn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sh2(i),sh2(i+vec2(1.,0.)),f.x),mix(sh2(i+vec2(0.,1.)),sh2(i+vec2(1.,1.)),f.x),f.y);}`).replace('#include <color_fragment>',`#include <color_fragment>
+{
+  vec3 an=abs(normalize(vLN));
+  float dv=length(vViewPosition);
+  float fd=1.-smoothstep(60.,300.,dv);
+  float wall=step(0.55,max(an.x,an.z));
+  vec2 uv=an.x>0.55?vec2(vLP.z,vLP.y):(an.y>0.55?vec2(vLP.x,vLP.z):vec2(vLP.x,vLP.y));
+  vec3 c=diffuseColor.rgb;
+  ${kind==='cont'?`
+  float rib=abs(fract(uv.x/0.32)-0.5);
+  float tier=abs(fract(uv.y/2.6)-0.5);
+  float rv=0.5+0.5*sn2(vec2(floor(uv.x/12.2),floor(uv.y/2.6)));
+  c*=1.0-0.16*smoothstep(0.30,0.5,rib)*wall*fd;                      // valovita pločevina
+  c*=1.0-0.22*smoothstep(0.47,0.5,tier)*wall;                        // reže med nadstropji
+  c*=0.93+0.14*rv;
+  c=mix(c,c*vec3(0.72,0.5,0.4),smoothstep(0.7,0.95,sn2(vec2(uv.x*0.9,uv.y*0.15)))*0.45*wall*fd);
+  `:`
+  float row=floor(uv.y/2.4);
+  float dh=abs(fract(uv.y/2.4)-0.5);
+  float dq=abs(fract((uv.x+row*3.1)/9.)-0.5);
+  float seam=max(smoothstep(0.485,0.5,dh),smoothstep(0.492,0.5,dq))*wall;
+  float pl=sh2(vec2(floor((uv.x+row*3.1)/9.),row));
+  c*=1.0-0.11*seam*fd;                                               // šivi pločevine
+  c*=1.0+(pl-0.5)*0.09*wall*fd;                                      // vsaka plošča malo drugačna
+  float dirt=sn2(uv*vec2(0.07,0.30)+vec2(3.,7.));
+  c*=0.88+0.2*dirt;                                                  // velike lise (sonce, umazanija)
+  float rs=smoothstep(0.64,0.92,sn2(vec2(uv.x*1.25,uv.y*0.07+2.)));
+  float topw=smoothstep(0.2,3.0,vLP.y);
+  c=mix(c,c*vec3(0.70,0.46,0.34),rs*0.30*wall*fd*topw);               // rjaste proge
+  float wl=smoothstep(1.2,0.1,vLP.y)*smoothstep(-0.6,0.0,vLP.y);
+  c=mix(c,c*vec3(0.50,0.60,0.46),wl*0.45*wall);                      // obraščen pas ob vodni črti
+  c*=1.0+(sn2(uv*0.55)-0.5)*0.10*step(0.55,an.y)*fd;                // paluba: neenakomerna barva
+  `}
+  diffuseColor.rgb=c;
+}`);
+  };
+  mat.customProgramCacheKey=function(){return 'shipSurf'+kind;};
+  return mat;
 }
 function decalMat(tex){return new THREE.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});}
 /* točna polovična širina trupa na mestu f (naprej) in višini y: interpolacija po postajah mkHull (H.stat[].pl), torej isti podatki kot jadro samo.
@@ -2529,7 +2578,7 @@ function buildShip(id,opt){
   const M=new Mesher(),MW=new Mesher(),CM=[new Mesher(),new Mesher(),new Mesher()],X=new THREE.Group();
   FUNNELS.length=0;CDEC.length=0;HOUSE_DECKS.length=0;
   const res={g:X,P,L,B,cam:{},ship:true,yOff:0,def:D};
-  const H=mkHull(M,{L,B,dK:T,fd:S.fb,bowRise:S.sheerB,sternRise:S.sheerB*0.25,sm:S.sm,tr:S.tr,bp:S.bp,sp:S.sp,rMid:0.985,rBow:S.rB,rStern:S.rS,cw:0.99,cd:0.15,flatKeel:S.fk,kStern:S.kS,kBow:S.kB,
+  const H=mkHull(M,{L,B,dK:T,fd:S.fb,bowRise:S.sheerB,sternRise:S.sheerB*0.25,sm:S.sm,tr:S.tr,bp:S.bp,sp:S.sp,rMid:0.985,rBow:S.rB,rStern:S.rS,cw:0.99,cd:0.15,flatKeel:S.fk,kStern:S.kS,kBow:S.kB,sRound:0.07,sTw:0.66,
     N:opt.lod?24:(L>250?40:32),railH:Math.min(1.8,0.9+L*0.002),bootH:Math.min(1.4,0.04*T+0.3),camber:0.25,cols:{anti:S.anti,boot:S.boot,top:S.top,rail:S.rail},deckCol:()=>S.deck});
   const dk=f=>H.dY(f),af=fr=>-L/2+fr*L,K=x=>cc(x);
   if(S.bulb)bulbNose(M,H,L,T,cc(S.anti));
@@ -2740,11 +2789,11 @@ function buildShip(id,opt){
   // imena na trupu
   weather(M,0.45,id.length*7.1,ty==='cont'||ty==='bulk'||ty==='tank'?0.9:0.6);
   weather(MW,0.0,1,0);
-  const mat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:22,specular:0x1c1c1c}),hull=new THREE.Mesh(M.build(),mat);
+  const mat=shipSurf(new THREE.MeshPhongMaterial({vertexColors:true,shininess:22,specular:0x1c1c1c}),'hull'),cmat=shipSurf(new THREE.MeshPhongMaterial({vertexColors:true,shininess:22,specular:0x1c1c1c}),'cont'),hull=new THREE.Mesh(M.build(),mat);
   hull.castShadow=true;hull.receiveShadow=true;X.add(hull);
   const winM=new THREE.MeshBasicMaterial({color:0x0c1a25}),win=new THREE.Mesh(MW.build(),winM);X.add(win);res.win=win;
   const tm=[];
-  for(let g=0;g<3;g++){if(!CM[g].I.length){tm.push(null);continue;}weather(CM[g],0.5,5+g*3,0.5);const m=new THREE.Mesh(CM[g].build(),mat);m.castShadow=true;X.add(m);tm.push(m);}
+  for(let g=0;g<3;g++){if(!CM[g].I.length){tm.push(null);continue;}weather(CM[g],0.5,5+g*3,0.5);const m=new THREE.Mesh(CM[g].build(),cmat);m.castShadow=true;X.add(m);tm.push(m);}
   const tex=nameTex(S.name,S.nc),tp=nameTex(S.port,S.nc);
   const nw=Math.min(L*0.26,70);
   const wallX=mkWallX(H,L);
@@ -4828,7 +4877,7 @@ function dmgRepairAllNow(){ // servis v meniju: popravi vse shranjeno + trenutno
   if(B&&B.dmgInit){for(const d of B.dm.slice())if(typeof dmgfxRemove==='function')dmgfxRemove(B,d);B.dm=[];B.br=[];B.hullG=0;B.hullD=0;for(const c of B.cp){c.w=0;c.ls=0;}for(const p of B.pm){p.ok=true;p.h=1;}for(const k of B.bk){k.hole=0;k.jam=false;k.open=true;}B.sinkY=0;B.Mw=0;B.flood=0;B.fl=0;B.rj=null;B.toasts={};GS.dmg=0;}
 }
 
-/* ===== ADRIA filmski izris (v11): HDR scena → večstopenjski bloom → ACES → barvna korekcija → vinjeta/zrnatost → FXAA =====
+/* ===== Krmar filmski izris (v11): HDR scena → večstopenjski bloom → ACES → barvna korekcija → vinjeta/zrnatost → FXAA =====
    (ime objekta GTA ostane zaradi nastavitev v ui2.js). Če naprava ne zna risati v half-float tarčo, deluje LDR različica (kot prej, a brez razbarvanja). */
 const GTA={on:false,ok:false,hdr:false,
   init(on){
@@ -5214,7 +5263,7 @@ function shipInteract(B){
   return(fy||mz)?{fx:0,fy,mz}:null;
 }
 
-/* ===== ADRIA – nove naloge (v11) =====
+/* ===== Krmar – nove naloge (v11) =====
    IMO manevrski testi · obračalni bazen · izpad motorja · trajekt po urniku · nevihtno sidranje
    Ogrodje: m.type==='scr', m.kind=<ključ>; MS2[kind] = {init(m,W,P), tick(m,dt), hud(m,B)->{t,s,tgt}} ;
    konec: ms2Finish(m,ok,{title,rows,stars}) */
@@ -5475,7 +5524,7 @@ function ms2Init(m,W,P){const d=MS2[m.kind];m.mk=m.mk||[];d.init(m,W,P);if(m.typ
 function ms2Tick(m,dt){const d=MS2[m.kind];if(!d)return;d.tick(m,dt);if(GS.m===m&&m.mk)G.setMarkers(m.mk);}
 function ms2Hud(m,B){const d=MS2[m.kind];return d?d.hud(m,B):{t:'',s:''};}
 
-/* ===== ADRIA – kariera: čini, dnevnik, dosežki, rekordi ===== */
+/* ===== Krmar – kariera: čini, dnevnik, dosežki, rekordi ===== */
 const CAR_RANKS=[
   ['Novinec',0],['Mornar',150],['Krmar',420],['Krmar 1. razreda',850],['Poveljnik čolna',1450],
   ['Kapitan jadrnice',2300],['Kapitan obalne plovbe',3400],['Kapitan dolge plovbe',4900],['Poveljnik ladje',6900],['Komodor',9500],['Veliki kapitan',13000]
@@ -5600,8 +5649,8 @@ const GLSL_COMMON=`
 uniform vec3 uSunDir,uMoonDir,uZen,uHor,uSunCol,uCl,uCs,uOverCol;
 uniform float uNight,uCloud,uOver,uTime;
 uniform vec2 uDrift;
-float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h21(i),b=h21(i+vec2(1.,0.)),c=h21(i+vec2(0.,1.)),d=h21(i+vec2(1.,1.));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){p=mat2(0.8,-0.6,0.6,0.8)*p+vec2(7.3,2.9);vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h21(i),b=h21(i+vec2(1.,0.)),c=h21(i+vec2(0.,1.)),d=h21(i+vec2(1.,1.));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
 float fbm(vec2 p,int oct){float s=0.,a=.5;for(int i=0;i<5;i++){if(i>=oct)break;s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
 vec3 skyColor(vec3 d,int oct){
   float y=d.y;
@@ -5641,7 +5690,7 @@ const SKYU={uSunDir:{value:new THREE.Vector3(0,1,0)},uMoonDir:{value:new THREE.V
 
 /* ---------- voda ---------- */
 function waterGeo(){
-  const NA=224,NR=150,r0=0.8,r1=7500,k=Math.pow(r1/r0,1/(NR-1));
+  const NA=224,NR=260,r0=0.8,r1=7500,k=Math.pow(r1/r0,1/(NR-1));
   const pos=new Float32Array((NA+1)*(NR+1)*3),idx=[];let n=0;
   for(let j=0;j<=NR;j++){const r=j===0?0:r0*Math.pow(k,j-1);for(let i=0;i<=NA;i++){const a=i/NA*TAU;pos[n++]=Math.cos(a)*r;pos[n++]=0;pos[n++]=Math.sin(a)*r;}}
   for(let j=0;j<NR;j++)for(let i=0;i<NA;i++){const a=j*(NA+1)+i,b=a+1,c=a+NA+1,d=c+1;idx.push(a,b,c,b,d,c);}
@@ -5686,7 +5735,7 @@ float shlF(vec2 w){if(uShI.w<0.5)return 1.;vec2 uv=(vec2(w.x-uShI.x,w.y-uShI.y)/
 void main(){
   vec3 p=position;p.x+=uCenter.x;p.z+=uCenter.z;
   float wx=p.x,wy=-p.z,dist=distance(p.xz,uCam.xz),h=0.;
-  for(int i=0;i<6;i++){float fade=1.-smoothstep(uWL[i]*14.,uWL[i]*45.,dist);float s=0.5+0.5*sin(uW[i].x*wx+uW[i].y*wy+uW[i].w);h+=uW[i].z*fade*2.*(s*s-0.375);}   // ostrejši grebeni (enako kot waveH v phys2.js)
+  for(int i=0;i<6;i++){float fade=1.-smoothstep(uWL[i]*4.6,uWL[i]*11.,dist);float s=0.5+0.5*sin(uW[i].x*wx+uW[i].y*wy+uW[i].w);h+=uW[i].z*fade*2.*(s*s-0.375);}   // ostrejši grebeni (enako kot waveH v phys2.js)
   h*=shlF(vec2(wx,wy));
   if(uKN>0.5)h+=wkAll(vec2(wx,wy)).x*(1.-smoothstep(160.,650.,length(vec2(wx-uCam.x,-wy-uCam.z))));
   p.y=h;vWorld=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
@@ -5704,7 +5753,7 @@ void main(){
   float uHl=uHo*sl;
   float foot=dist*dist*uPxA/max(abs(uCam.y-Pw.y),0.3);   // velikost slikovne pike na vodi [m]: drobni valovi se zgladijo, ko jih piksel ne razreši (brez migotanja/pikslov)
   for(int i=0;i<6;i++){
-    float fade=(1.-smoothstep(uWL[i]*10.,uWL[i]*60.,dist))*(1.-smoothstep(0.3*uWL[i],1.0*uWL[i],foot));
+    float fade=(1.-smoothstep(uWL[i]*10.,uWL[i]*60.,dist))*(1.-smoothstep(0.1*uWL[i],0.42*uWL[i],foot));
     float a=uW[i].x*wx+uW[i].y*wy+uW[i].w,A=uW[i].z*fade*sl,sn=0.5+0.5*sin(a);
     float fw=A*2.*(sn*sn-0.375);       // oblika vala f=2(s²−3/8), odvod 2·s·cos
     g+=A*2.*sn*cos(a)*vec2(uW[i].x,uW[i].y);hh+=fw;
@@ -5742,12 +5791,14 @@ void main(){
   vec3 refl=skyColor(normalize(R),uQ>0.5?3:2)*vec3(0.72,0.84,0.96);
   float sunUp=smoothstep(-0.02,0.12,uSunDir.y)*(1.-uOver*0.9);
   if(uQ>0.5&&uSunDir.y>0.){
-    vec3 Nm=normalize(N+vec3((vn(Pw.xz*3.7+uTime*0.7)-0.5)*0.17,0.,(vn(Pw.xz*4.3-uTime*0.6+7.)-0.5)*0.17)*near);
+    float mf=1.-smoothstep(0.08,0.45,foot);
+    vec3 Nm=normalize(N+vec3((vn(Pw.xz*3.7+uTime*0.7)-0.5)*0.17,0.,(vn(Pw.xz*4.3-uTime*0.6+7.)-0.5)*0.17)*near*mf);
     vec3 Rm=reflect(-V,Nm);float sd=max(dot(Rm,uSunDir),0.);
     float far=1.-smoothstep(300.,2200.,dist);
     // ozka bleščeča pot sonca + široka svetla proga s tisoči lesketajočih se pik (kot v sodobnih pomorskih igrah)
     float sp=vn(Pw.xz*6.1+uTime*vec2(0.9,-0.6))*0.6+vn(Pw.xz*13.7-uTime*1.3)*0.4;
-    float glit=pow(sd,38.)*smoothstep(0.42,0.78,sp)*0.55*far+pow(sd,10.)*0.08*far;
+    float fineG=1.-smoothstep(0.05,0.3,foot);
+    float glit=pow(sd,38.)*mix(0.2,smoothstep(0.42,0.78,sp)*0.55,fineG)*far+pow(sd,10.)*0.08*far;
     refl+=uSunCol*pow(sd,240.)*(0.9+clamp(uHl/2.6,0.,1.))*(1.-uOver*0.9)*near*rf2*2.2;
     refl+=uSunCol*glit*(1.-uOver*0.9)*rf1;
   }
@@ -5846,8 +5897,8 @@ void main(){
   vec4 mv=viewMatrix*vec4(p,1.);vFog=1.-exp(-uFogD*uFogD*mv.z*mv.z);
   gl_Position=projectionMatrix*mv;}`;
 const FOAM_FS=`varying vec2 vUv;varying float vAge,vSeed,vAl,vFog;uniform vec3 uLit,uFogCol;
-float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){p=mat2(0.8,-0.6,0.6,0.8)*p+vec2(7.3,2.9);vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
 void main(){
   float r=length(vUv);if(r>1.)discard;
   float n=vn(vUv*5.+vSeed*17.)*0.6+vn(vUv*11.-vSeed*9.)*0.4;
@@ -6299,8 +6350,8 @@ G.updateSpray=function(dt,t,wv){
 const WAKE_VS=`attribute vec4 aW;attribute vec2 aS;varying vec4 vW;varying vec2 vS;varying float vFog;uniform float uFogD;
 void main(){vW=aW;vS=aS;vec4 mv=viewMatrix*vec4(position,1.);vFog=1.-exp(-uFogD*uFogD*mv.z*mv.z);gl_Position=projectionMatrix*mv;}`;
 const WAKE_FS=`varying vec4 vW;varying vec2 vS;varying float vFog;uniform vec3 uLit,uFogCol;
-float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){p=mat2(0.8,-0.6,0.6,0.8)*p+vec2(7.3,2.9);vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
 void main(){
   float u=vW.x,age=vW.y,str=vW.z,kind=vW.w,au=abs(u),a=0.;
   if(kind<0.5){
@@ -8503,8 +8554,9 @@ function navPoints(m){
       {k:'fore',x:0,y:H.dY(ff)+Math.min(9,3+L*0.025),f:ff,c:WHT,s:6,a:0.9});
   }else{
     const sail=P&&P.sail&&m.rg,mh=sail?m.rg.mastH:Math.max(m.cam.helm[1]+1.5,2.5),s=Math.max(2.4,Math.min(7,L*0.3)),fs=-L/2+0.35,fb=L*0.3;
-    out.push({k:'port',x:-B*0.45,y:H.dY(fb)+0.6,f:fb,c:RED,s:s,a:0.9},{k:'stbd',x:B*0.45,y:H.dY(fb)+0.6,f:fb,c:GRN,s:s,a:0.9},
-      {k:'stern',x:0,y:H.dY(fs)+0.6,f:fs,c:WHT,s:s*0.8,a:0.8},{k:'mast',x:0,y:mh*0.8,f:sail?m.rg.mastF:(m.cam.helm[2]||0),c:WHT,s:s*0.9,a:0.8});
+    const uu=Math.max(0.08,Math.min(0.3,0.06+L*0.0006));
+    out.push({k:'port',x:-(H.hbDAt(fb)-uu*0.4),y:H.dY(fb)-uu*0.6,f:fb,c:RED,s:s,a:0.9,hull:1},{k:'stbd',x:H.hbDAt(fb)-uu*0.4,y:H.dY(fb)-uu*0.6,f:fb,c:GRN,s:s,a:0.9,hull:1},
+      {k:'stern',x:0,y:H.dY(fs)+0.25,f:fs+0.05,c:WHT,s:s*0.8,a:0.8,hull:1},{k:'mast',x:0,y:mh*0.8,f:sail?m.rg.mastF:(m.cam.helm[2]||0),c:WHT,s:s*0.9,a:0.8});
   }
   return out;
 }
@@ -8517,6 +8569,7 @@ function navFixSpec(res,pts){
   const hit=(o,d,far)=>{rc.set(o,d);rc.near=0;rc.far=far;const h=rc.intersectObjects(meshes,false);return h.length?h[0]:null;};
   const spec=[],L=res.L,u=Math.max(0.09,Math.min(0.5,0.07+L*0.0012));
   pts.forEach((p,i)=>{
+    if(p.hull){spec.push({i,t:'hull'});return;}
     const o=V(p.x,p.y,p.f);let kind=null;
     // 1) ob svetilki je stena ali jambor (≤0.6 m): pritrditev z roko
     for(const d of[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]){
@@ -8526,7 +8579,10 @@ function navFixSpec(res,pts){
     if(kind)return;
     // 2) pod svetilko je površina: jamborček do nje
     const dn=hit(V(p.x,p.y-u*0.5,p.f),new THREE.Vector3(0,-1,0),Math.max(14,L*0.1));
-    if(dn&&p.y-dn.point.y>u){spec.push({i,t:'post',post:[p.x,dn.point.y,p.y-u,p.f]});return;}
+    if(dn&&p.y-dn.point.y>u){
+      if(p.y-dn.point.y<=1.1)spec.push({i,t:'post',post:[p.x,dn.point.y,p.y-u,p.f]});
+      else spec.push({i,t:'moved',mv:[p.x,dn.point.y+u*1.02,p.f]});   // luč stoji neposredno na palubi/strehi, brez palice
+      return;}
     if(dn){spec.push({i,t:'rest'});return;}
     // 3) ob trupu brez opore pod seboj: vodoraven nosilec proti simetrali
     const dir=p.x>0?-1:(p.x<0?1:0);
@@ -8535,7 +8591,7 @@ function navFixSpec(res,pts){
     const sg=p.x>=0?1:-1;
     for(let t=1;t<=16;t++){
       const xt=p.x-sg*Math.abs(p.x)*t*0.055,h=hit(V(xt,p.y+1.5,p.f),new THREE.Vector3(0,-1,0),Math.max(3,p.y*1.2+3));
-      if(h&&h.point.y>p.y-2.2&&h.point.y<p.y+1.2){spec.push({i,t:'moved',mv:[xt,p.y,p.f],post:[xt,h.point.y,Math.max(h.point.y+u*2,p.y-u),p.f]});return;}
+      if(h&&h.point.y>p.y-2.2&&h.point.y<p.y+1.2){spec.push({i,t:'moved',mv:[xt,h.point.y+u*1.02,p.f]});return;}
     }
     spec.push({i,t:'float'});
   });
@@ -10149,7 +10205,7 @@ function previewSetup(){
 }
 function buildMenu(){
   const m=$('menu');
-  m.innerHTML='<div id="mscroll"><h1 class="logo"><svg class="lm" viewBox="0 0 64 64"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9c9d1"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#a9bcc6"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bf0e2"/><stop offset="1" stop-color="#6bf0e2" stop-opacity="0"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#07222d" stroke="#34e3d0" stroke-opacity=".55" stroke-width="1.6"/><path d="M32 3.5l3 5h-6z" fill="#ffb454"/><path d="M26 46Q22 54 17 60M38 46Q42 54 47 60M32 46V62" stroke="url(#lg2)" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M32 12C36 19 39 27 38.8 36L38.3 47Q32 49.2 25.7 47L25.2 36C25 27 28 19 32 12Z" fill="url(#lg1)"/><rect x="28.4" y="39" width="7.2" height="5.4" rx="1.2" fill="#0e2f3d"/></svg><span class="lt">ADRIA<small>POMORSKI SIMULATOR</small></span></h1><div class="sub">Jadrnice · motorni čolni · tovorne ladje · pristanišča</div>'
+  m.innerHTML='<div id="mscroll"><h1 class="logo"><svg class="lm" viewBox="0 0 64 64"><defs><linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="52"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#cfe9ee"/><stop offset="1" stop-color="#8fd0dc"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bf0e2"/><stop offset="1" stop-color="#6bf0e2" stop-opacity="0"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#07222d" stroke="#34e3d0" stroke-opacity=".55" stroke-width="1.6"/><path d="M32 3.5l3 5h-6z" fill="#ffb454"/><g fill="none" stroke="url(#lg1)" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="15.5" r="3.2" stroke-width="2"/><path d="M32 18.7V47" stroke-width="2.4"/><path d="M26.3 23H37.7" stroke-width="2.1"/><path d="M15.5 36C16 44.5 23 49.5 32 49.5S48 44.5 48.5 36" stroke-width="2.4"/></g><path d="M12.5 38.5l3.2-6.5 4 6.5zM51.5 38.5l-3.2-6.5-4 6.5z" fill="url(#lg1)"/></svg><span class="lt">KRMAR<small>POMORSKI SIMULATOR</small></span></h1><div class="sub">Jadrnice · motorni čolni · tovorne ladje · pristanišča</div>'
    +'<div id="m-career"></div><div class="sec">Plovilo</div><div class="pills" id="m-cats"></div><div class="row" id="m-vessels"></div><div id="m-vnote"></div><div id="m-load"></div>'
    +'<div class="sec">Zemljevid</div><div class="row" id="m-maps"></div>'
    +'<div class="sec">Naloga</div><div class="pills" id="m-missions"></div><div class="pills" id="m-moor"></div><div class="note" id="m-note"></div>'
