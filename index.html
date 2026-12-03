@@ -450,6 +450,47 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#f4fbf
 @media(max-height:560px){#result h2{font-size:34px}#result .stars{font-size:26px;margin:2px 0}#result table{font-size:15px;margin:4px 0 8px}#result td{padding:2px}#result .bt button{height:40px;font-size:16px}#result .box{padding:14px 18px 12px}#result .xpl{font-size:17px}}
 #result .bt{position:sticky;bottom:-8px;padding-top:8px;background:linear-gradient(180deg,rgba(7,17,25,0),rgba(7,17,25,.94) 35%)}
 
+/* ===== HUD "Ladijski most" (v11.2): en instrumentni pult spodaj, ena plošča z zavihki zgoraj desno ===== */
+#rcol #panels{--ps:clamp(112px,26vmin,220px)}
+#ptabs{display:flex;gap:3px;justify-content:flex-end;pointer-events:auto}
+#ptabs button{height:26px;padding:0 10px;border-radius:5px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(214,236,242,.72);border:1px solid var(--line);background:rgba(7,17,25,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#ptabs button.on{background:linear-gradient(180deg,#5cf1de,#22bfae);border-color:#6df5e4;color:#03161a}
+#panels .pn{display:none!important}
+#panels[data-tab=chart] .pn[data-p=chart],#panels[data-tab=radar] .pn[data-p=radar],#panels[data-tab=sonar] .pn[data-p=sonar],#panels[data-tab=dials] .pn[data-p=dials]{display:block!important}
+#panels.off .pn{display:none!important}
+#sliders{margin-right:0!important}
+#rudv{display:none}
+#midcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+#midcol #acts{flex:none;max-width:100%;flex-wrap:nowrap;gap:5px;justify-content:center}
+#midcol .ab{height:28px;min-width:0;padding:0 11px;font-size:11px;font-weight:600;letter-spacing:.12em;border-radius:5px;white-space:nowrap}
+#bridge{width:min(100%,600px);padding:7px 14px 8px;border-radius:14px;pointer-events:none}
+#bridge .br-rud{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#bridge .rl{font-size:12px;font-weight:700;letter-spacing:.1em;width:12px;text-align:center}
+#bridge .rl.pl{color:#ff6a5a}#bridge .rl.sb{color:#4be39a}
+#bridge .rbar{position:relative;flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden}
+#bridge .rbar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.5);z-index:2}
+#bridge .rbar i{position:absolute;top:0;bottom:0;transition:width .12s linear}
+#bridge .rbar .rp{right:50%;background:linear-gradient(270deg,#ff6a5a,#a02a22)}
+#bridge .rbar .rs{left:50%;background:linear-gradient(90deg,#4be39a,#1b8f5a)}
+#bridge .rbar u{position:absolute;top:-1px;bottom:-1px;width:3px;margin-left:-1.5px;background:#fff;border-radius:2px;box-shadow:0 0 6px rgba(255,255,255,.8);text-decoration:none;transition:left .12s linear;z-index:3}
+#bridge .br-rud em{font-style:normal;font-size:15px;font-weight:600;min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+#bridge .br-row{display:flex;justify-content:space-between;gap:6px}
+#bridge .bc{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1;line-height:1}
+#bridge .bc b{font-size:25px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums lining-nums;letter-spacing:0;white-space:nowrap}
+#bridge .bc b.tg{font-size:15px;line-height:25px;color:var(--amber)}
+#bridge .bc i{display:inline;font-size:10px;color:var(--brass);font-style:normal;position:absolute;margin-left:1px}
+#bridge .bc{position:relative}
+#bridge .bc b{position:relative;padding-right:0}
+#bridge .bc small{margin-top:4px;font-size:9px;letter-spacing:.16em;color:rgba(190,222,232,.62);text-transform:uppercase;white-space:nowrap}
+@media (max-height:430px){#bridge{padding:5px 10px 6px}#bridge .br-rud{margin-bottom:4px}#bridge .bc b{font-size:20px}#bridge .bc b.tg{font-size:13px;line-height:20px}#midcol .ab{height:24px;padding:0 8px;font-size:10px}#ptabs button{height:22px;padding:0 7px;font-size:10px}}
+@media (max-width:640px) and (orientation:portrait){
+  #ctl{flex-wrap:wrap}#midcol{order:2;flex:1 0 100%}#midcol #acts{flex-wrap:wrap}
+  #bridge .bc b{font-size:20px}#bridge .bc small{font-size:8px;letter-spacing:.08em}
+}
+@media (max-height:430px){#rcol #panels{--ps:88px}}
+#dock #dk-cv{width:auto!important;height:96px!important;display:block;margin:0 auto}
+@media (max-width:640px) and (orientation:portrait){#rcol #panels{--ps:96px}.sl .track{height:clamp(110px,21vh,190px)}}
+
 </style>
 </head>
 <body>
@@ -556,7 +597,7 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#f4fbf
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v11.1';window.APP_BUILD="29938492";
+window.APP_VER='v11.2';window.APP_BUILD="29938574";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -5745,6 +5786,7 @@ uniform vec4 uW[6];uniform float uWL[6];uniform vec3 uCam,uDeep,uShallow,uBodyLi
 uniform float uRip,uWhite,uHs,uHo,uFogD,uQ,uUnder,uPxA;
 uniform sampler2D uDepth;uniform vec4 uDInfo;uniform vec2 uDSize;
 uniform sampler2D uShl;uniform vec4 uShI;uniform vec2 uShS;
+uniform sampler2D uRef;uniform mat4 uRefM;uniform float uRefOn;
 varying vec3 vWorld;
 void main(){
   vec3 Pw=vWorld;float wx=Pw.x,wy=-Pw.z,dist=distance(Pw.xz,uCam.xz);
@@ -5786,9 +5828,16 @@ void main(){
   if(uvd.x>0.&&uvd.x<1.&&uvd.y>0.&&uvd.y<1.){float v=texture2D(uDepth,uvd).r;depth=64.*v*v;}
   vec3 V=normalize(uCam-Pw);
   float ndv=clamp(dot(N,V),0.,1.);
-  float F=(0.02+0.98*pow(1.-ndv,5.))*0.62;
+  float F=(0.025+0.975*pow(1.-ndv,5.))*0.66;
   vec3 R=reflect(-V,N);R.y=max(R.y,0.015);
   vec3 refl=skyColor(normalize(R),uQ>0.5?3:2)*vec3(0.72,0.84,0.96);
+  if(uRefOn>0.5){   // pravi odsev (ravninsko zrcaljenje scene): ladje, obala, nebo v vodi
+    vec4 rq=uRefM*vec4(Pw.x,0.,Pw.z,1.);
+    vec2 ruv=rq.xy/rq.w+N.xz*(0.035+0.02*clamp(uHl/2.,0.,1.))/(1.+dist*0.004);
+    ruv=clamp(ruv,vec2(0.004),vec2(0.996));
+    vec3 rt=texture2D(uRef,ruv).rgb;
+    refl=rt*vec3(0.84,0.92,0.98);
+  }
   float sunUp=smoothstep(-0.02,0.12,uSunDir.y)*(1.-uOver*0.9);
   if(uQ>0.5&&uSunDir.y>0.){
     float mf=1.-smoothstep(0.08,0.45,foot);
@@ -5934,7 +5983,7 @@ G.init=function(canvas,o){
   // voda
   const wu=Object.assign({},SKYU,{
     uK:{value:Array.from({length:4},()=>new THREE.Vector4())},uKP:{value:Array.from({length:4},()=>new THREE.Vector4())},uKN:{value:0},uW:{value:Array.from({length:6},()=>new THREE.Vector4())},uWL:{value:new Array(6).fill(20)},uCenter:{value:new THREE.Vector3()},uCam:{value:new THREE.Vector3()},
-    uDeep:{value:new THREE.Color(0.008,0.05,0.09)},uShallow:{value:new THREE.Color(0.06,0.3,0.3)},uBodyLight:{value:new THREE.Color(1,1,1)},uFogCol:{value:new THREE.Color(0.6,0.7,0.8)},
+    uRef:{value:null},uRefM:{value:new THREE.Matrix4()},uRefOn:{value:0},uDeep:{value:new THREE.Color(0.008,0.05,0.09)},uShallow:{value:new THREE.Color(0.06,0.3,0.3)},uBodyLight:{value:new THREE.Color(1,1,1)},uFogCol:{value:new THREE.Color(0.6,0.7,0.8)},
     uRip:{value:0.5},uWhite:{value:0},uHs:{value:0.5},uHo:{value:0.5},uShl:{value:null},uShI:{value:new THREE.Vector4(0,0,1,0)},uShS:{value:new THREE.Vector2(1,1)},uFogD:{value:0.0004},uQ:{value:1},uUnder:{value:0},uPxA:{value:0.001},uDepth:{value:null},uDInfo:{value:new THREE.Vector4()},uDSize:{value:new THREE.Vector2(1,1)}});
   G.wu=wu;
   const wm=new THREE.ShaderMaterial({uniforms:wu,vertexShader:WATER_VS,fragmentShader:WATER_FS,transparent:true,depthWrite:false,blending:THREE.CustomBlending,
@@ -6701,7 +6750,51 @@ G.update=function(dt,E){
     G.sun.castShadow=G.quality!=='low'&&G.shadowOn;
     {const ext=clamp(p.m.L*0.62,60,260);if(G._shExt!==ext){G._shExt=ext;const sc=G.sun.shadow.camera;sc.left=-ext;sc.right=ext;sc.top=ext;sc.bottom=-ext;sc.far=Math.max(500,ext*5);sc.updateProjectionMatrix();}}
   }
+  G.renderRefl();
   if(G.post)G.post.render();else G.R.render(G.S,G.cam);
+  if(G._shAuto!=null){G.R.shadowMap.autoUpdate=G._shAuto;G._shAuto=null;}
+};
+/* ravninski odsev vode: scena se nariše zrcaljeno čez ravnino vode v polovično ločljivost (samo HDR pot, ko kamera ni pod vodo) */
+G.renderRefl=function(){
+  const U=G.wu,P=G.post;
+  if(!U)return;
+  const ok=P&&P.on&&P.hdr&&G.quality!=='low'&&G.cam.position.y>0.4&&G.reflEnable!==false&&!(typeof GS!=='undefined'&&GS.set&&GS.set.perfTier>=2);
+  if(!ok){U.uRefOn.value=0;return;}
+  const R=G.R,S=G.S,cam=G.cam,rs=G.mobile?0.36:0.5,w=Math.max(64,(P.w*rs)|0),h=Math.max(64,(P.h*rs)|0);
+  if(!G.reflRT||G.reflRT.width!==w||G.reflRT.height!==h){
+    if(G.reflRT)G.reflRT.dispose();
+    G.reflRT=new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:THREE.HalfFloatType,depthBuffer:true});
+    G.reflRT.texture.encoding=THREE.LinearEncoding;
+    G.reflCam=new THREE.PerspectiveCamera();
+  }
+  const vc=G.reflCam;cam.updateMatrixWorld();
+  const n=new THREE.Vector3(0,1,0),c0=new THREE.Vector3(0,0,0);
+  const cw=new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
+  const rot=new THREE.Matrix4().extractRotation(cam.matrixWorld);
+  const view=new THREE.Vector3().subVectors(c0,cw).reflect(n).negate().add(c0);
+  const look=new THREE.Vector3(0,0,-1).applyMatrix4(rot).add(cw);
+  const tgt=new THREE.Vector3().subVectors(c0,look).reflect(n).negate().add(c0);
+  const up=new THREE.Vector3(0,1,0).applyMatrix4(rot).reflect(n);
+  vc.position.copy(view);vc.up.copy(up);vc.lookAt(tgt);
+  vc.near=cam.near;vc.far=cam.far;vc.aspect=cam.aspect;vc.fov=cam.fov;vc.updateProjectionMatrix();
+  vc.updateMatrixWorld();
+  const tm=U.uRefM.value;
+  tm.set(0.5,0,0,0.5, 0,0.5,0,0.5, 0,0,0.5,0.5, 0,0,0,1);
+  tm.multiply(vc.projectionMatrix);tm.multiply(vc.matrixWorldInverse);
+  // poševna bližnja ravnina: vse pod vodno gladino se ne nariše v odsevu
+  const pl=new THREE.Plane(n,-0.15).applyMatrix4(vc.matrixWorldInverse);
+  const cp=new THREE.Vector4(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant),pm=vc.projectionMatrix,e=pm.elements;
+  const q=new THREE.Vector4((Math.sign(cp.x)+e[8])/e[0],(Math.sign(cp.y)+e[9])/e[5],-1,(1+e[10])/e[14]);
+  cp.multiplyScalar(2/cp.dot(q));
+  e[2]=cp.x;e[6]=cp.y;e[10]=cp.z+1-0.003;e[14]=cp.w;
+  const W=G.water,vis=W.visible,tmo=R.toneMapping,old=R.getRenderTarget(),fogOld=S.fog;
+  W.visible=false;R.toneMapping=THREE.NoToneMapping;
+  const sup=G.hullMasks||null;
+  R.setRenderTarget(G.reflRT);R.clear();R.render(S,vc);R.setRenderTarget(old);
+  R.toneMapping=tmo;W.visible=vis;
+  // senčna mapa je že osvežena v tem prehodu – glavni prehod je ne računa še enkrat
+  G._shAuto=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
+  U.uRef.value=G.reflRT.texture;U.uRefOn.value=1;
 };
 
 /* samodejno ustvarjeno (mkloops.py): brezšivne zanke prostega teka motorjev, ključ = ime plovila */
@@ -9947,7 +10040,7 @@ function hudUpdate(dt){
   // slider sinhronizacija (samodejna škota)
   if(GS.set.autoSheet&&B.p.sail)UI.sheet.set(GS.sheetAuto,false);
   UI.thr.set(GS.inp.throttle,false);
-  $('rudv').textContent=(deg(B.rud)>=0?'D ':'L ')+Math.abs(deg(B.rud)).toFixed(0)+'°';
+  $('rudv').textContent=(deg(B.rud)>=0?'D ':'L ')+Math.abs(deg(B.rud)).toFixed(0)+'°';bridgeUpdate(B,sog);
   // opozorila
   let wm='',bl=false;
   if(B.capsized>0){wm='PREVRNITEV!';bl=true;}else if(GS.groundT>1.2){wm='NASEDLI STE';bl=true;}else if(B.gnd>0.2){wm='NASEDANJE!';bl=true;}else if(B.depth<B.p.draft*(B.p.ship?1.1:1.5)){wm='PLITVO';bl=true;}
@@ -10103,6 +10196,49 @@ function togglePanel(id){
 }
 let cvEl=null;
 function isCompact(){return innerHeight<=520||innerWidth<=560;}
+/* ---------- HUD "Ladijski most": en instrumentni pult spodaj + ena plošča z zavihki (karta/radar/globina/veter) ---------- */
+function bridgeInit(){
+  if($('bridge'))return;
+  const ctl=$('ctl'),acts=$('acts'),mc=document.createElement('div');mc.id='midcol';
+  ctl.insertBefore(mc,acts);mc.appendChild(acts);
+  const br=document.createElement('div');br.id='bridge';br.className='glass';
+  br.innerHTML='<div class="br-rud"><span class="rl pl">L</span><div class="rbar"><i class="rp"></i><i class="rs"></i><u id="br-nd"></u></div><span class="rl sb">D</span><em id="br-rv">0°</em></div>'
+   +'<div class="br-row">'
+   +'<div class="bc"><b id="br-sog">0.0</b><small>Hitrost · vz</small></div>'
+   +'<div class="bc"><b id="br-rot">0.0</b><small>ROT · °/s</small></div>'
+   +'<div class="bc"><b id="br-dep">0</b><small>Globina · m</small></div>'
+   +'<div class="bc"><b id="br-aws">0</b><small id="br-awl">Veter</small></div>'
+   +'<div class="bc" id="bc-eng"><b id="br-eng">0</b><small id="br-engl">Motor</small></div>'
+   +'<div class="bc" id="bc-fuel"><b id="br-fuel">100</b><small>Gorivo · %</small></div>'
+   +'</div>';
+  mc.appendChild(br);
+  UI.br={};for(const id of['br-nd','br-rv','br-sog','br-rot','br-dep','br-aws','br-awl','br-eng','br-engl','br-fuel','bc-fuel'])UI.br[id]=$(id);
+  // zavihki plošč
+  const rc=$('rcol'),pn=$('panels'),tb=document.createElement('div');tb.id='ptabs';
+  const T=[['chart','Karta'],['radar','Radar'],['sonar','Globina'],['dials','Veter']];
+  tb.innerHTML=T.map(t=>'<button data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+  rc.insertBefore(tb,pn);
+  const setTab=t=>{UI.ptab=t;pn.dataset.tab=t;tb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{GS.set.ptab=t;}catch(e){}};
+  tb.querySelectorAll('button').forEach(b=>b.onclick=()=>{setTab(b.dataset.t);saveState();});
+  setTab((GS.set&&GS.set.ptab)||'radar');
+  UI.setTab=setTab;
+}
+function bridgeUpdate(B,sog){
+  const E=UI.br;if(!E)return;const P=B.p;
+  const rd=deg(B.rud),rm=Math.max(0.1,P.rmax||0.6),k=clamp(B.rud/rm,-1,1);
+  E['br-nd'].style.left=(50+k*50)+'%';
+  const bar=E['br-nd'].parentNode,rp=bar.querySelector('.rp'),rs=bar.querySelector('.rs');
+  rp.style.width=(k<0?-k*50:0)+'%';rs.style.width=(k>0?k*50:0)+'%';
+  E['br-rv'].textContent=(Math.abs(rd)<0.5?'':(rd>=0?'D ':'L '))+Math.abs(rd).toFixed(0)+'°';
+  E['br-sog'].textContent=sog.toFixed(1);
+  E['br-rot'].textContent=(B.w/D2R).toFixed(1);
+  E['br-dep'].textContent=B.depth<100?B.depth.toFixed(1):String(Math.round(B.depth));
+  const awa=deg(B.awa);E['br-aws'].textContent=(B.aws/KT).toFixed(0);E['br-awl'].textContent='Veter vz · '+Math.abs(Math.round(awa))+'°'+(awa>=0?'D':'L');
+  if(P.ship){E['br-eng'].textContent=telegraph(GS.inp.throttle);E['br-engl'].textContent='Motor '+Math.round(B.eng*100)+' %';E['br-eng'].classList.add('tg');}
+  else{E['br-eng'].textContent=Math.round(B.eng*100);E['br-engl'].textContent='Motor · %';E['br-eng'].classList.remove('tg');}
+  const fc=E['bc-fuel'];fc.style.display=P.tmax>0?'':'none';
+  if(P.tmax>0){const f=B.fuel==null?1:B.fuel;E['br-fuel'].textContent=Math.round(f*100);E['br-fuel'].style.color=f<0.1?'#ff6a5a':f<0.25?'#ffb454':'';}
+}
 /* skrčene plošče: izbira uporabnika (GS.set.c*) ali privzeto glede na zaslon */
 function applyCollapse(){
   const comp=isCompact(),land=innerWidth>innerHeight;
@@ -10125,11 +10261,9 @@ function setupHud(){
      b.addEventListener('pointerdown',e=>{e.preventDefault();stepThr(d*0.05);stop();t1=setTimeout(()=>{t2=setInterval(()=>stepThr(d*0.02),90);},380);});
      ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));});
    const rd=$('sl-thr').querySelector('span');rd.addEventListener('pointerdown',e=>{e.preventDefault();UI.thr.set(0,true);});}
-  setupWheel();
+  setupWheel();bridgeInit();
   $('b-menu').onclick=()=>openMenu();$('b-pan').onclick=()=>{
-    const pn=$('panels');
-    if(isCompact()){UI.pg=((UI.pg|0)+1)%3;pn.dataset.pg=UI.pg;pn.classList.toggle('off',UI.pg===2);$('b-pan').classList.toggle('on',UI.pg===2);if(UI.pg<2)toast(UI.pg===0?'Radar in kompas':'Karta in globinomer',0.9);}
-    else{pn.classList.toggle('off');$('b-pan').classList.toggle('on',pn.classList.contains('off'));}
+    const pn=$('panels');pn.classList.toggle('off');const off=pn.classList.contains('off');$('b-pan').classList.toggle('on',off);$('ptabs').classList.toggle('hide',off);
   };
   $('panels').dataset.pg=UI.pg|0;
   $('mis-x').onclick=()=>{GS.set.cMis=!$('mis').classList.contains('col');applyCollapse();saveState();};
@@ -10206,9 +10340,10 @@ function previewSetup(){
 function buildMenu(){
   const m=$('menu');
   m.innerHTML='<div id="mscroll"><h1 class="logo"><svg class="lm" viewBox="0 0 64 64"><defs><linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="52"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#cfe9ee"/><stop offset="1" stop-color="#8fd0dc"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bf0e2"/><stop offset="1" stop-color="#6bf0e2" stop-opacity="0"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#07222d" stroke="#34e3d0" stroke-opacity=".55" stroke-width="1.6"/><path d="M32 3.5l3 5h-6z" fill="#ffb454"/><g fill="none" stroke="url(#lg1)" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="15.5" r="3.2" stroke-width="2"/><path d="M32 18.7V47" stroke-width="2.4"/><path d="M26.3 23H37.7" stroke-width="2.1"/><path d="M15.5 36C16 44.5 23 49.5 32 49.5S48 44.5 48.5 36" stroke-width="2.4"/></g><path d="M12.5 38.5l3.2-6.5 4 6.5zM51.5 38.5l-3.2-6.5-4 6.5z" fill="url(#lg1)"/></svg><span class="lt">KRMAR<small>POMORSKI SIMULATOR</small></span></h1><div class="sub">Jadrnice · motorni čolni · tovorne ladje · pristanišča</div>'
-   +'<div id="m-career"></div><div class="sec">Plovilo</div><div class="pills" id="m-cats"></div><div class="row" id="m-vessels"></div><div id="m-vnote"></div><div id="m-load"></div>'
+   +'<div class="sec">Plovilo</div><div class="pills" id="m-cats"></div><div class="row" id="m-vessels"></div><div id="m-vnote"></div><div id="m-load"></div>'
    +'<div class="sec">Zemljevid</div><div class="row" id="m-maps"></div>'
    +'<div class="sec">Naloga</div><div class="pills" id="m-missions"></div><div class="pills" id="m-moor"></div><div class="note" id="m-note"></div>'
+   +'<div class="sec">Kariera</div><div id="m-career"></div>'
    +'<div class="sec">Vreme in čas</div><div class="pills" id="m-presets"></div><div id="m-wx"></div>'
    +'<div class="sec">Nastavitve</div><div id="m-set"></div><div class="note">Upravljanje: kolo ali A/D · plin ↑/↓ · škota W/S · kamera C · karta M · sidro N · dolžina verige [ ] · jadra U · fotografski način F · pavza P.</div><div style="height:24px"></div></div>'
    +'<div id="mbar"><button class="go2 hide" id="m-resume">Nadaljuj</button><button class="go" id="m-go">Vozi</button></div>';
@@ -10334,7 +10469,10 @@ async function checkUpdate(){
 }
 function applyQuality(){const q=GS.set.quality==='auto'?(G.mobile?'med':'high'):GS.set.quality;G.setQuality(q);}
 function selectVessel(id){
-  if(!mapOK(id,GS.map)){toast('Plovilo je preveliko za ta zemljevid',1.6);return;}
+  if(!mapOK(id,GS.map)){   // plovilo je preveliko za ta zemljevid → samodejno preklopi na primeren zemljevid namesto zavrnitve
+    const ids=MAPS.map(m=>m.id),alt=ids.find(m=>m==='odprto'&&mapOK(id,m))||ids.find(m=>mapOK(id,m));
+    if(!alt){toast('Plovilo je preveliko za ta zemljevid',1.6);return;}
+    GS.vessel=id;toast('Zemljevid zamenjan: '+(MAPS.find(m=>m.id===alt)||{}).name,1.8);selectMap(alt);return;}
   GS.vessel=id;GS.dirty=true;GS.resumable=false;$('m-resume').classList.add('hide');reloadPreview();saveState();
 }
 function selectMap(id){
