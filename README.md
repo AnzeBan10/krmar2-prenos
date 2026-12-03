@@ -1,6 +1,6 @@
-# Krmar 2 – prenos
+# ADRIA – prenos
 
-Javna stran za prenos igre **Krmar 2** (simulator plovbe).
+Javna stran za prenos igre **ADRIA** (pomorski simulator, prej Krmar 2).
 
 - Igra v brskalniku: https://anzeban10.github.io/krmar2-prenos/
 - Namestitev in QR kodi: https://anzeban10.github.io/krmar2-prenos/namesti.html
@@ -8,4 +8,4 @@ Javna stran za prenos igre **Krmar 2** (simulator plovbe).
 - Windows (namestitev): https://github.com/AnzeBan10/krmar2-prenos/raw/main/Krmar2-Windows.exe
 - Računalnik brez namestitve (ZIP, odpri index.html): https://github.com/AnzeBan10/krmar2-prenos/raw/main/Krmar2-brskalnik.zip
 
-Verzija: v10.21
+Verzija: v11.0

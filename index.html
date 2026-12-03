@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#070b10">
+<meta name="theme-color" content="#04090e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Krmar 2 – simulator plovbe</title>
+<title>ADRIA – pomorski simulator</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{--ink:#070b10;--ink2:#0d141b;--signal:#ffb000;--brass:#6fe3ff;--foam:#e9f2f7;--glass:rgba(8,12,17,.84);--line:rgba(111,227,255,.3);--ok:#35e08a;--bad:#ff5a4a;--ps:clamp(92px,22vmin,158px);--fh:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;--fs:'Instrument Serif',Georgia,serif}
@@ -388,6 +388,68 @@ input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8px}
 body.sailhide #b-sail,body.sailhide #b-auto,body.sailhide #sl-sheet{display:none!important}
 #b-sx{min-width:38px;padding:0 10px;letter-spacing:0;font-size:18px}
 
+/* ===================== ADRIA – nova vizualna tema (v11) ===================== */
+:root{--ink:#04090e;--ink2:#09131b;--signal:#34e3d0;--brass:#8fc4d4;--foam:#eaf4f7;--glass:rgba(7,17,25,.62);--line:rgba(150,215,230,.17);--ok:#4be39a;--bad:#ff5d4d;--amber:#ffb454;
+  --fh:'Saira Semi Condensed','Barlow Condensed','Arial Narrow',system-ui,sans-serif;--fs:'Saira Semi Condensed','Barlow Condensed',sans-serif;--fm:'B612 Mono',ui-monospace,Menlo,Consolas,monospace}
+.glass{background:linear-gradient(180deg,rgba(20,38,51,.62),rgba(6,14,21,.70));-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07)}
+.rb,.ab,.go2,.pill,.card,.xb,.pz,#thr-pad .tb,#thr-pad .dpb,#cam-pad .cb,#result .bt button{-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);border-color:var(--line);background:linear-gradient(180deg,rgba(24,44,58,.62),rgba(8,18,26,.66));box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.rb.on,.ab.on,.pill.sel,#thr-pad .tb.on,#cam-pad .cb.on,#result .bt button.p,.go{background:linear-gradient(180deg,#5cf1de,#22bfae);border-color:#6df5e4;color:#03161a;text-shadow:none}
+.go{box-shadow:0 8px 30px rgba(52,227,208,.30),inset 0 1px 0 rgba(255,255,255,.35);letter-spacing:.2em}
+.card.sel{border-color:var(--signal);background:linear-gradient(180deg,rgba(52,227,208,.16),rgba(8,30,38,.6));box-shadow:0 0 0 1px var(--signal) inset,0 0 26px rgba(52,227,208,.14)}
+.card{border-radius:14px}.card h4{letter-spacing:.01em}
+.cell b,#tapebox .tcell b,#tapebox .hd b,.sl span,#rudv,#result td:last-child,.card .sp,.srow output{font-variant-numeric:tabular-nums lining-nums;letter-spacing:0}
+.cell b{font-size:26px;font-weight:600}.cell.big b{font-size:32px}#tapebox .tcell b{font-size:28px;font-weight:600}#tapebox .hd b{font-size:19px}
+.cell small,.pn .tg,.sl label,#tapebox .tcell small,#tapebox .hd small{letter-spacing:.2em;color:rgba(190,222,232,.62)}
+.cell i,#tapebox .tcell i{color:var(--brass)}
+#tapebox{border-radius:16px}
+.sl .fill{background:linear-gradient(180deg,#63f3e1,#0f6f78);opacity:.9}
+.sl .thumb{background:linear-gradient(180deg,#f4fbfc,#b9ccd3);box-shadow:0 3px 10px rgba(0,0,0,.55),inset 0 1px 0 #fff}
+.sl .track{border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.34))}
+.pn{border-radius:18px}
+#thr-pad .tv i{background:rgba(52,227,208,.55)}
+.sec{letter-spacing:.3em;color:rgba(190,222,232,.55);font-size:13px}
+.sec::after{background:linear-gradient(90deg,var(--line),transparent)}
+.sub{font-size:13px;letter-spacing:.34em;color:var(--brass)}
+#menu{background:linear-gradient(90deg,rgba(2,10,16,.94) 0%,rgba(2,12,18,.66) 42%,rgba(2,12,18,.10) 78%)}
+.logo{font-family:var(--fs);font-weight:700;font-style:normal;letter-spacing:.3em;text-transform:uppercase;font-size:clamp(34px,7.4vmin,66px);line-height:1;display:flex;align-items:center;gap:.38em;margin:4px 0 2px;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.logo em{font-style:normal;color:var(--signal);font-weight:300;letter-spacing:.2em}
+.logo .lm{width:1.12em;height:1.12em;flex:none;filter:drop-shadow(0 4px 14px rgba(52,227,208,.35))}
+.logo .lt{display:flex;flex-direction:column}
+.logo .lt small{font-size:.2em;letter-spacing:.62em;color:var(--brass);font-weight:500;margin-top:.55em;white-space:nowrap}
+#load{background:radial-gradient(ellipse at 50% 42%,#0b2a38 0%,#04101a 60%,#02070b 100%)}
+#load .logo{font-size:clamp(40px,10vmin,84px)}
+.ldbar{background:rgba(52,227,208,.16)}
+#result .stars{color:var(--amber);text-shadow:0 0 18px rgba(255,180,84,.35)}
+#result h2{font-family:var(--fs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:34px}
+#toast{border-radius:14px;font-weight:600;letter-spacing:.05em;font-size:21px;max-width:min(86vw,620px);padding:8px 18px 9px}
+.chk input{accent-color:var(--signal)}
+input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#f4fbfc,#b9ccd3)}
+
+/* ===== kariera ===== */
+.car{margin:8px 0 2px;padding:10px 14px 12px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(180deg,rgba(14,30,40,.78),rgba(7,17,25,.7))}
+.car-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.car-r{font-family:var(--fs);font-size:30px;font-weight:600;letter-spacing:.04em;color:var(--amber)}
+.car-x{font-size:13px;color:rgba(238,246,243,.62);letter-spacing:.04em}
+.car-b{height:5px;border-radius:3px;background:rgba(150,215,230,.14);margin:7px 0 8px;overflow:hidden}.car-b i{display:block;height:100%;background:linear-gradient(90deg,var(--signal),#8be9dc)}
+.car-s{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:rgba(238,246,243,.7);margin-bottom:8px}.car-s b{color:#fff;font-size:15px}
+#carpanel{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(2,12,20,.62);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#carpanel.hide{display:none}
+#carpanel .box{width:min(94vw,560px);max-height:88vh;overflow:auto;padding:18px 20px 16px}
+#carpanel h2{font-family:var(--fs);font-size:40px;font-weight:500;margin:0;color:var(--amber);line-height:1}
+.achs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ach{padding:6px 9px;border:1px solid var(--line);border-radius:3px;opacity:.5}.ach.on{opacity:1;border-color:rgba(255,180,84,.55);background:rgba(255,180,84,.08)}
+.ach b{display:block;font-size:14px;letter-spacing:.03em}.ach span{font-size:12px;color:rgba(238,246,243,.65);line-height:1.15;display:block}
+.rec{width:100%;border-collapse:collapse;font-size:14px}.rec td{padding:3px 2px;border-bottom:1px solid var(--line)}.rec td:last-child{text-align:right;white-space:nowrap}
+#carpanel .bt{display:flex;margin-top:12px}#carpanel .bt button{flex:1;height:44px;border-radius:3px;border:1px solid var(--signal);background:var(--signal);color:#0a1218;font-size:17px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+#result .xpl{font-size:22px;color:var(--amber);margin:2px 0 4px;letter-spacing:.04em}#result .xpl b{color:#fff}
+#result .xpa{font-size:15px;color:#bfe9e3;margin-bottom:4px}
+@media(max-width:700px){.achs{grid-template-columns:1fr}}
+
+.car-d{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 8px;padding:8px 10px;border:1px solid rgba(255,180,84,.35);border-radius:3px;background:rgba(255,180,84,.06);font-size:14px;line-height:1.25}
+.car-d small{font-size:12.5px;color:rgba(238,246,243,.7)}.car-d .ok{color:#7be3a2}.car-d span{color:var(--amber);font-size:12.5px}
+#result .box{max-height:94vh;overflow:auto}
+@media(max-height:560px){#result h2{font-size:34px}#result .stars{font-size:26px;margin:2px 0}#result table{font-size:15px;margin:4px 0 8px}#result td{padding:2px}#result .bt button{height:40px;font-size:16px}#result .box{padding:14px 18px 12px}#result .xpl{font-size:17px}}
+#result .bt{position:sticky;bottom:-8px;padding-top:8px;background:linear-gradient(180deg,rgba(7,17,25,0),rgba(7,17,25,.94) 35%)}
+
 </style>
 </head>
 <body>
@@ -413,6 +475,7 @@ body.sailhide #b-sail,body.sailhide #b-auto,body.sailhide #sl-sheet{display:none
         <div class="cell"><div class="vv"><b id="x-heel">0°</b></div><small>Nagib</small></div>
         <div class="cell"><div class="vv"><b id="x-rud">D 0°</b></div><small>Krmilo</small></div>
         <div class="cell"><div class="vv"><b id="x-thr">0 %</b></div><small>Motor</small></div>
+        <div class="cell"><div class="vv"><b id="x-fuel">100 %</b></div><small>Gorivo</small></div>
         <div class="cell"><div class="vv"><b id="x-cur">0.0</b></div><small>Tok</small></div>
         <div class="cell"><div class="vv"><b id="x-hs">0.0 m</b></div><small>Val Hs</small></div>
         <div class="cell"><div class="vv"><b id="x-tod">12:00</b></div><small>Ura</small></div>
@@ -488,11 +551,12 @@ body.sailhide #b-sail,body.sailhide #b-auto,body.sailhide #sl-sheet{display:none
 </div>
 <div id="menu"></div>
 <div id="result" class="hide"></div>
-<div id="load"><div class="logo">Krmar <em>2</em></div><div class="sub">Nalaganje…</div><div class="ldbar"></div></div>
+<div id="carpanel" class="hide"></div>
+<div id="load"><div class="logo"><svg class="lm" viewBox="0 0 64 64"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9c9d1"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#a9bcc6"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bf0e2"/><stop offset="1" stop-color="#6bf0e2" stop-opacity="0"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#07222d" stroke="#34e3d0" stroke-opacity=".55" stroke-width="1.6"/><path d="M32 3.5l3 5h-6z" fill="#ffb454"/><path d="M26 46Q22 54 17 60M38 46Q42 54 47 60M32 46V62" stroke="url(#lg2)" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M32 12C36 19 39 27 38.8 36L38.3 47Q32 49.2 25.7 47L25.2 36C25 27 28 19 32 12Z" fill="url(#lg1)"/><rect x="28.4" y="39" width="7.2" height="5.4" rx="1.2" fill="#0e2f3d"/></svg><span class="lt">ADRIA<small>POMORSKI SIMULATOR</small></span></div><div class="sub">Nalaganje…</div><div class="ldbar"></div></div>
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v10.21';window.APP_BUILD="29938163";
+window.APP_VER='v11.0';window.APP_BUILD="29938449";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -602,7 +666,7 @@ function newBoat(id,x,y,h,v){
   const P=typeof id==='string'?VESSELS[id]:id;
   return {p:P,x,y,h,vx:v||0,vy:0,w:0,heel:0,heelV:0,rollW:0,rollWv:0,pitch:0,pitchv:0,heave:0,rud:0,eng:0,thr2:0,tb:0,ts:0,side:1,boom:0,
     awa:0,aws:0,alpha:0,delta:0,luff:false,evGybe:0,evTack:0,sailFy:0,sailFx:0,cur:[0,0],depth:30,gnd:0,hit:0,
-    anchor:null,moored:false,capsized:0,squat:0,gx:0,gy:0,cog:0,sog:0};
+    anchor:null,fuel:1,moored:false,capsized:0,squat:0,gx:0,gy:0,cog:0,sog:0};
 }
 function sailCL(a){const d=a/D2R;return d<=16?1.5*Math.sin(d/16*Math.PI/2):1.5*Math.exp(-(d-16)/38);}
 function sailCD(a,cl){const s=Math.sin(a);return 0.05+0.13*cl*cl+1.1*s*s*sstep(10,45,a/D2R);}
@@ -737,12 +801,17 @@ function stepBoat(B,inp,env,dt){
   // sidro
   if(B.anchor){
     const an=B.anchor, dx=an.x-B.x, dy=an.y-B.y, d=Math.hypot(dx,dy);
+    // držalna sila sidra: odvisna od tehtnosti plovila (sidro ~ masa^0,67), razmerja verige (scope) in dna
+    const sc=an.L/Math.max(3,B.depth+2), hold=17*Math.pow(P.mass,0.667)*clamp((sc-1.2)/3.8,0.12,1.3)*(an.q||1);
+    an.hold=hold;an.sc=sc;
     if(d>an.L){
-      const T=P.mass*0.9*(d-an.L), fxw=dx/d*T, fyw=dy/d*T;
+      const T0=P.mass*0.9*(d-an.L);let T=T0;
+      if(T0>hold){an.drag=true;const vd=Math.min(2.4,0.15+(T0/hold-1)*1.1);an.x-=dx/d*vd*dt;an.y-=dy/d*vd*dt;T=hold*1.12;}else an.drag=false;
+      const fxw=dx/d*T, fyw=dy/d*T;
       const fb=fxw*sh+fyw*ch, fs=fxw*ch-fyw*sh;
       Fx+=fb;Fy+=fs;Mz+=P.len*0.5*fs;
       B.anchorT=T;
-    }else B.anchorT=0;
+    }else{B.anchorT=0;an.drag=false;}
   }
   // integracija
   const mf=1+(B.flood||0)/P.mass,m=P.mass*mf;
@@ -4759,72 +4828,138 @@ function dmgRepairAllNow(){ // servis v meniju: popravi vse shranjeno + trenutno
   if(B&&B.dmgInit){for(const d of B.dm.slice())if(typeof dmgfxRemove==='function')dmgfxRemove(B,d);B.dm=[];B.br=[];B.hullG=0;B.hullD=0;for(const c of B.cp){c.w=0;c.ls=0;}for(const p of B.pm){p.ok=true;p.h=1;}for(const k of B.bk){k.hole=0;k.jam=false;k.open=true;}B.sinkY=0;B.Mw=0;B.flood=0;B.fl=0;B.rj=null;B.toasts={};GS.dmg=0;}
 }
 
-/* ===== Filmski slog (GTA IV): bloom, razbarvanje, zrnatost, vinjeta ===== */
-const GTA={on:false,ok:false,
+/* ===== ADRIA filmski izris (v11): HDR scena → večstopenjski bloom → ACES → barvna korekcija → vinjeta/zrnatost → FXAA =====
+   (ime objekta GTA ostane zaradi nastavitev v ui2.js). Če naprava ne zna risati v half-float tarčo, deluje LDR različica (kot prej, a brez razbarvanja). */
+const GTA={on:false,ok:false,hdr:false,
   init(on){
     try{
       const R=G.R;this.R=R;
       const gl=R.getContext(),webgl2=typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext;
-      this.ms=webgl2&&!G.mobile;
+      this.webgl2=webgl2;this.ms=webgl2&&!G.mobile;
+      this.hdr=!!(webgl2&&(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')));
+      if(G.forceLDR)this.hdr=false;
       this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),null);this.quad.frustumCulled=false;
       this.sc=new THREE.Scene();this.sc.add(this.quad);this.cm=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
       const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-      this.mBright=new THREE.ShaderMaterial({uniforms:{t:{value:null}},vertexShader:vs,depthTest:false,depthWrite:false,
-        fragmentShader:'varying vec2 vUv;uniform sampler2D t;void main(){vec3 c=texture2D(t,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0722));float k=smoothstep(.82,1.0,l)*.8;gl_FragColor=vec4(c*k,1.);}'});
-      this.mBlur=new THREE.ShaderMaterial({uniforms:{t:{value:null},d:{value:new THREE.Vector2(1,0)}},vertexShader:vs,depthTest:false,depthWrite:false,
-        fragmentShader:'varying vec2 vUv;uniform sampler2D t;uniform vec2 d;void main(){vec3 s=texture2D(t,vUv).rgb*.227;s+=(texture2D(t,vUv+d*1.38).rgb+texture2D(t,vUv-d*1.38).rgb)*.3162;s+=(texture2D(t,vUv+d*3.23).rgb+texture2D(t,vUv-d*3.23).rgb)*.0703;gl_FragColor=vec4(s,1.);}'});
-      this.mFinal=new THREE.ShaderMaterial({uniforms:{t:{value:null},b:{value:null},tm:{value:0},bl:{value:1},res:{value:new THREE.Vector2(1,1)},amt:{value:1}},vertexShader:vs,depthTest:false,depthWrite:false,
-        fragmentShader:`varying vec2 vUv;uniform sampler2D t,b;uniform float tm,amt,bl;uniform vec2 res;
-        float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      const SM=(frag,uni)=>new THREE.ShaderMaterial({uniforms:uni,vertexShader:vs,fragmentShader:frag,depthTest:false,depthWrite:false});
+      // 1. prag + prvo zmanjšanje (13-točkovni filter po Jimenezu, mehko koleno praga)
+      const DOWN=`varying vec2 vUv;uniform sampler2D t;uniform vec2 px;uniform float thr,knee,first;
+        float sf(float x){return (x>=0.&&x<=48.)?x:((x>48.)?48.:0.);}
+        vec3 S(vec2 o){vec3 c=texture2D(t,vUv+o*px).rgb;return vec3(sf(c.r),sf(c.g),sf(c.b));}
+        vec3 pre(vec3 c){if(first<.5)return c;float l=max(c.r,max(c.g,c.b));float s=clamp(l-thr+knee,0.,2.*knee);s=s*s/(4.*knee+1e-4);float k=max(s,l-thr)/max(l,1e-4);return c*k;}
+        void main(){
+          vec3 a=S(vec2(-2.,2.)),b=S(vec2(0.,2.)),c=S(vec2(2.,2.)),d=S(vec2(-2.,0.)),e=S(vec2(0.)),f=S(vec2(2.,0.)),g=S(vec2(-2.,-2.)),h=S(vec2(0.,-2.)),i=S(vec2(2.,-2.)),j=S(vec2(-1.,1.)),k=S(vec2(1.,1.)),l=S(vec2(-1.,-1.)),m=S(vec2(1.,-1.));
+          vec3 r=(j+k+l+m)*.125+(a+b+d+e)*.03125+(b+c+e+f)*.03125+(d+e+g+h)*.03125+(e+f+h+i)*.03125;
+          if(first>.5){r=(pre(j)+pre(k)+pre(l)+pre(m))*.125+(pre(a)+pre(b)+pre(d)+pre(e))*.03125+(pre(b)+pre(c)+pre(e)+pre(f))*.03125+(pre(d)+pre(e)+pre(g)+pre(h))*.03125+(pre(e)+pre(f)+pre(h)+pre(i))*.03125;}
+          gl_FragColor=vec4(r,1.);}`;
+      // 2. povečanje (tent 3x3) + dodajanje višje stopnje
+      const UP=`varying vec2 vUv;uniform sampler2D t,base;uniform vec2 px;uniform float k;
+        void main(){vec3 s=texture2D(t,vUv+px*vec2(-1.,1.)).rgb+texture2D(t,vUv+px*vec2(1.,1.)).rgb+texture2D(t,vUv+px*vec2(-1.,-1.)).rgb+texture2D(t,vUv+px*vec2(1.,-1.)).rgb;
+          s+=2.*(texture2D(t,vUv+px*vec2(0.,1.)).rgb+texture2D(t,vUv+px*vec2(0.,-1.)).rgb+texture2D(t,vUv+px*vec2(1.,0.)).rgb+texture2D(t,vUv+px*vec2(-1.,0.)).rgb);
+          s+=4.*texture2D(t,vUv).rgb;s*=1./16.;gl_FragColor=vec4(texture2D(base,vUv).rgb+s*k,1.);}`;
+      // 3. sestavljanje: bloom + ACES + korekcija
+      const FIN=`varying vec2 vUv;uniform sampler2D t,b;uniform float tm,exposure,bl,hdr,amt,night;uniform vec2 res;
+        float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+        float sf(float x){return (x>=0.&&x<=400.)?x:((x>400.)?400.:0.);}
+        vec3 sv(vec3 c){return vec3(sf(c.r),sf(c.g),sf(c.b));}
+        vec3 RRT(vec3 v){vec3 a=v*(v+0.0245786)-0.000090537;vec3 b=v*(0.983729*v+0.4329510)+0.238081;return a/b;}
+        vec3 ACES(vec3 color){const mat3 I=mat3(vec3(0.59719,0.07600,0.02840),vec3(0.35458,0.90834,0.13383),vec3(0.04823,0.01566,0.83777));
+          const mat3 O=mat3(vec3(1.60475,-0.10208,-0.00327),vec3(-0.53108,1.10813,-0.07276),vec3(-0.07367,-0.00605,1.07602));
+          color*=exposure/0.6;color=I*color;color=RRT(color);color=O*color;return clamp(color,0.,1.);}
+        vec3 toSRGB(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-0.055,step(vec3(0.0031308),c));}
         void main(){
           vec2 c0=vUv-.5;float r2=dot(c0,c0);
-          vec2 ca=c0*r2*0.012*amt;
-          vec3 c=vec3(texture2D(t,vUv+ca).r,texture2D(t,vUv).g,texture2D(t,vUv-ca).b);
-          c+=texture2D(b,vUv).rgb*0.32*amt*bl;
-          float l=dot(c,vec3(.2126,.7152,.0722));
-          vec3 g=mix(vec3(l),c,mix(1.,0.68,amt));
-          g=(g-.5)*(1.+.1*amt)+.5;
-          g*=mix(vec3(1.),mix(vec3(.93,.99,1.07),vec3(1.06,1.0,.92),smoothstep(.2,.8,l)),amt);
-          g=mix(g,g*.88+.03,amt);
-          g*=1.-amt*.55*smoothstep(.18,.62,r2);
-          g+=(h(vUv*res+tm)-.5)*.05*amt;
-          gl_FragColor=vec4(clamp(g,0.,1.),1.);
-        }`});
+          vec2 ca=c0*r2*0.006*amt;
+          vec3 c=sv(vec3(texture2D(t,vUv+ca).r,texture2D(t,vUv).g,texture2D(t,vUv-ca).b));
+          vec3 bw=sv(texture2D(b,vUv).rgb);
+          if(hdr>.5){
+            c+=bw*bl*(0.9+0.5*night);
+            c=ACES(c);
+            float l=dot(c,vec3(.2126,.7152,.0722));
+            c=mix(vec3(l),c,1.0);
+            c=mix(c,c*c*(3.-2.*c),0.22);                             // blag S-krivulja kontrast
+            c*=mix(vec3(0.985,1.0,1.02),vec3(1.025,1.0,0.965),smoothstep(.25,.85,l));   // senčne hladne, svetle tople
+            c*=1.-amt*.42*smoothstep(.16,.66,r2);
+            c=toSRGB(max(c,0.));
+          }else{
+            c+=bw*0.30*amt*bl;
+            c*=1.-amt*.42*smoothstep(.16,.66,r2);
+          }
+          float lg=dot(c,vec3(.2126,.7152,.0722));
+          c+=(hs(vUv*res+tm)-.5)*0.028*amt*(1.-.6*lg);
+          gl_FragColor=vec4(clamp(c,0.,1.),1.);
+        }`;
+      // 4. FXAA (le če ni MSAA)
+      const FXAA=`varying vec2 vUv;uniform sampler2D t;uniform vec2 px;
+        float lm(vec3 c){return dot(c,vec3(.299,.587,.114));}
+        void main(){
+          vec3 rM=texture2D(t,vUv).rgb,rNW=texture2D(t,vUv+vec2(-1.,-1.)*px).rgb,rNE=texture2D(t,vUv+vec2(1.,-1.)*px).rgb,rSW=texture2D(t,vUv+vec2(-1.,1.)*px).rgb,rSE=texture2D(t,vUv+vec2(1.,1.)*px).rgb;
+          float lM=lm(rM),lNW=lm(rNW),lNE=lm(rNE),lSW=lm(rSW),lSE=lm(rSE);
+          float lMin=min(lM,min(min(lNW,lNE),min(lSW,lSE))),lMax=max(lM,max(max(lNW,lNE),max(lSW,lSE)));
+          vec2 dir=vec2(-((lNW+lNE)-(lSW+lSE)),((lNW+lSW)-(lNE+lSE)));
+          float dr=max((lNW+lNE+lSW+lSE)*.25*.125,1./128.);float rc=1./(min(abs(dir.x),abs(dir.y))+dr);
+          dir=clamp(dir*rc,vec2(-8.),vec2(8.))*px;
+          vec3 A=.5*(texture2D(t,vUv+dir*(1./3.-.5)).rgb+texture2D(t,vUv+dir*(2./3.-.5)).rgb);
+          vec3 B=A*.5+.25*(texture2D(t,vUv+dir*-.5).rgb+texture2D(t,vUv+dir*.5).rgb);
+          float lB=lm(B);gl_FragColor=vec4((lB<lMin||lB>lMax)?A:B,1.);}`;
+      this.mDown=SM(DOWN,{t:{value:null},px:{value:new THREE.Vector2()},thr:{value:1},knee:{value:.5},first:{value:0}});
+      this.mUp=SM(UP,{t:{value:null},base:{value:null},px:{value:new THREE.Vector2()},k:{value:1}});
+      this.mFinal=SM(FIN,{t:{value:null},b:{value:null},tm:{value:0},exposure:{value:1},bl:{value:1},hdr:{value:1},amt:{value:1},night:{value:0},res:{value:new THREE.Vector2(1,1)}});
+      this.mFxaa=SM(FXAA,{t:{value:null},px:{value:new THREE.Vector2()}});
       this.ok=true;this.setup();this.enable(on);
     }catch(e){console.error('GTA init',e);this.ok=false;}
   },
   setup(){
     const R=this.R,v=new THREE.Vector2();R.getDrawingBufferSize(v);const w=Math.max(8,v.x|0),h=Math.max(8,v.y|0);
     this.w=w;this.h=h;
-    const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat};
-    for(const k of['rt','b1','b2','b3'])if(this[k])this[k].dispose();
-    this.rt=this.ms?new THREE.WebGLMultisampleRenderTarget(w,h,o):new THREE.WebGLRenderTarget(w,h,o);this.rt.samples=this.ms?4:0;
-    this.rt.texture.encoding=THREE.sRGBEncoding;this.rt.depthBuffer=true;
-    const bw=Math.max(4,w>>2),bh=Math.max(4,h>>2);
-    this.b1=new THREE.WebGLRenderTarget(bw,bh,o);this.b2=new THREE.WebGLRenderTarget(bw,bh,o);
-    for(const k of[this.b1,this.b2]){k.texture.encoding=THREE.LinearEncoding;}
+    const hdr=this.hdr,ty=hdr?THREE.HalfFloatType:THREE.UnsignedByteType;
+    const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:ty,depthBuffer:false};
+    for(const k of['rt','ldr'])if(this[k]){this[k].dispose();this[k]=null;}
+    for(const a of(this.dn||[]).concat(this.up||[]))a.dispose();
+    const os=Object.assign({},o,{depthBuffer:true});
+    this.rt=this.ms?new THREE.WebGLMultisampleRenderTarget(w,h,os):new THREE.WebGLRenderTarget(w,h,os);this.rt.samples=this.ms?4:0;
+    this.rt.texture.encoding=hdr?THREE.LinearEncoding:THREE.sRGBEncoding;
+    this.dn=[];this.up=[];
+    let bw=w>>1,bh=h>>1;
+    for(let i=0;i<5;i++){bw=Math.max(2,bw);bh=Math.max(2,bh);
+      const t=new THREE.WebGLRenderTarget(bw,bh,Object.assign({},o,{type:hdr?THREE.HalfFloatType:THREE.UnsignedByteType}));t.texture.encoding=THREE.LinearEncoding;this.dn.push(t);
+      if(i<4){const u=new THREE.WebGLRenderTarget(bw,bh,Object.assign({},o,{type:hdr?THREE.HalfFloatType:THREE.UnsignedByteType}));u.texture.encoding=THREE.LinearEncoding;this.up.push(u);}
+      bw>>=1;bh>>=1;}
+    if(!this.ms){this.ldr=new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:false});this.ldr.texture.encoding=THREE.LinearEncoding;}
     this.mFinal.uniforms.res.value.set(w,h);
   },
   enable(on){this.on=!!on&&this.ok;G.post=this.on?this:null;},
   resize(){if(this.ok)this.setup();},
+  pass(mat,target){this.quad.material=mat;this.R.setRenderTarget(target);this.R.render(this.sc,this.cm);},
   render(){
     const R=this.R,S=G.S,cam=G.cam,v=new THREE.Vector2();R.getDrawingBufferSize(v);
     if((v.x|0)!==this.w||(v.y|0)!==this.h)this.setup();
+    const hdr=this.hdr,low=G.quality==='low';
+    const tmOld=R.toneMapping;if(hdr)R.toneMapping=THREE.NoToneMapping;
     R.setRenderTarget(this.rt);R.clear();R.render(S,cam);
-    const low=G.quality==='low';
+    R.toneMapping=tmOld;
     let bt=null;
     if(!low){
-      this.quad.material=this.mBright;this.mBright.uniforms.t.value=this.rt.texture;R.setRenderTarget(this.b1);R.render(this.sc,this.cm);
-      this.quad.material=this.mBlur;
-      this.mBlur.uniforms.t.value=this.b1.texture;this.mBlur.uniforms.d.value.set(2/this.b1.width,0);R.setRenderTarget(this.b2);R.render(this.sc,this.cm);
-      this.mBlur.uniforms.t.value=this.b2.texture;this.mBlur.uniforms.d.value.set(0,2/this.b1.height);R.setRenderTarget(this.b1);R.render(this.sc,this.cm);
-      this.mBlur.uniforms.t.value=this.b1.texture;this.mBlur.uniforms.d.value.set(4/this.b1.width,0);R.setRenderTarget(this.b2);R.render(this.sc,this.cm);
-      this.mBlur.uniforms.t.value=this.b2.texture;this.mBlur.uniforms.d.value.set(0,4/this.b1.height);R.setRenderTarget(this.b1);R.render(this.sc,this.cm);
-      bt=this.b1.texture;
+      const dn=this.dn,up=this.up,md=this.mDown,mu=this.mUp;
+      // zmanjševanje
+      md.uniforms.thr.value=hdr?(1.0+0.9*(G.dayF==null?1:G.dayF)):0.8;md.uniforms.knee.value=hdr?0.6:0.15;
+      for(let i=0;i<dn.length;i++){
+        const src=i===0?this.rt:dn[i-1];
+        md.uniforms.t.value=src.texture;md.uniforms.px.value.set(1/src.width,1/src.height);md.uniforms.first.value=i===0?1:0;
+        this.pass(md,dn[i]);
+      }
+      // povečevanje: up[i] = dn[i] + tent(up[i+1] ali dn[4])
+      let prev=dn[dn.length-1];
+      for(let i=up.length-1;i>=0;i--){
+        mu.uniforms.t.value=prev.texture;mu.uniforms.base.value=dn[i].texture;mu.uniforms.px.value.set(1/prev.width,1/prev.height);mu.uniforms.k.value=1;
+        this.pass(mu,up[i]);prev=up[i];
+      }
+      bt=up[0].texture;
     }
-    this.quad.material=this.mFinal;const u=this.mFinal.uniforms;u.t.value=this.rt.texture;u.b.value=bt||this.rt.texture;u.amt.value=1;u.bl.value=bt?1:0;u.tm.value=(performance.now()/1000)%100;
-    if(!bt)u.b.value=this.rt.texture;
-    R.setRenderTarget(null);R.render(this.sc,this.cm);
+    const u=this.mFinal.uniforms;u.t.value=this.rt.texture;u.b.value=bt||this.rt.texture;u.bl.value=bt?(hdr?(G.bloomK||0.16):1):0;
+    u.hdr.value=hdr?1:0;u.exposure.value=R.toneMappingExposure;u.night.value=G.night||0;u.amt.value=1;u.tm.value=(performance.now()/1000)%100;
+    if(this.ms){this.pass(this.mFinal,null);}
+    else{this.pass(this.mFinal,this.ldr);this.mFxaa.uniforms.t.value=this.ldr.texture;this.mFxaa.uniforms.px.value.set(1/this.w,1/this.h);this.pass(this.mFxaa,null);}
   }
 };
 
@@ -5077,6 +5212,386 @@ function shipInteract(B){
     fy+=sd*F;mz-=sd*F*P.len*0.16*(B.vx>0?1:-1);
   }
   return(fy||mz)?{fx:0,fy,mz}:null;
+}
+
+/* ===== ADRIA – nove naloge (v11) =====
+   IMO manevrski testi · obračalni bazen · izpad motorja · trajekt po urniku · nevihtno sidranje
+   Ogrodje: m.type==='scr', m.kind=<ključ>; MS2[kind] = {init(m,W,P), tick(m,dt), hud(m,B)->{t,s,tgt}} ;
+   konec: ms2Finish(m,ok,{title,rows,stars}) */
+const MS2={};
+function ms2Spd(B){return Math.hypot(B.vx,B.vy);}
+function ms2Calm(m){   // mirno vreme za meritve
+  const w=GS.wx;GS.wxSave={wind:w.wind,hs:w.hs,rain:w.rain,cloud:w.cloud,fog:w.fog,cur:w.cur,tod:w.tod};
+  w.wind=Math.min(w.wind,3);w.hs=Math.min(w.hs,0.15);w.rain=0;w.fog=Math.min(w.fog,0.04);w.cur=0;w.tod=Math.min(Math.max(w.tod,8),17);
+  setupEnv();
+}
+function ms2Finish(m,ok,res){
+  m.done=true;m.ok=ok;m.res=res;GS.B.vx=GS.B.vy=GS.B.w=0;GS.inp.throttle=0;GS.fail=null;m.warn='';
+  setTimeout(()=>{if(GS.m===m)showResult();},700);AU.chime(ok);
+}
+const ms2Fmt=(v,d)=>(isFinite(v)?v.toFixed(d==null?1:d):'–');
+const ms2Dir=(a)=>[Math.sin(a),Math.cos(a)];
+
+/* ---------------- 1) IMO manevrski testi ---------------- */
+MS2.imo={
+  init(m,W,P){
+    if(P.sail){m.type='free';m.kind=null;toast('IMO testi: izberite motorno plovilo ali ladjo',3);return;}
+    ms2Calm(m);
+    const vk=P.vkt||(P.vtop/KT*0.7);m.vt=Math.max(2,0.9*vk*KT);m.L=P.len;m.st='prep';m.hold=0;m.res={};m.tests=0;m.limit=0;
+    toast('IMO manevrski testi: pospešite in držite smer',3.5);
+  },
+  steady(m,B){const dv=Math.abs(ms2Spd(B)-m.vt)/m.vt;const ok=dv<0.09&&Math.abs(B.w)<0.006&&Math.abs(B.rud)<2.5*D2R;return ok;},
+  tick(m,dt){
+    const B=GS.B,P=B.p,L=m.L,st=m.st;
+    if(m.time>2400){ms2Finish(m,false,{title:'Čas je potekel',rows:[],stars:1});return;}
+    if(st==='prep'||st==='zprep'||st==='sprep'){
+      if(this.steady(m,B))m.hold+=dt;else m.hold=Math.max(0,m.hold-dt*2);
+      if(m.hold>6){m.hold=0;m.st=st==='prep'?'cready':st==='zprep'?'zready':'sready';toast(({prep:'Test 1 – krožnica: krmilo do konca na desno ali levo',zprep:'Test 2 – cik-cak: krmilo 10° desno',sprep:'Test 3 – nujna ustavitev: plin do konca NAZAJ'})[st],3.2);}
+    }else if(st==='cready'){
+      if(Math.abs(GS.inp.rudder)>0.85){const dir=GS.inp.rudder>0?1:-1;m.c={x0:B.x,y0:B.y,h0:B.h,dir,hacc:0,hl:B.h,adv:null,tr:null,td:null,t0:GS.t,v0:ms2Spd(B)};m.st='circle';}
+    }else if(st==='circle'){
+      const c=m.c,dh=wrapPi(B.h-c.hl);c.hl=B.h;c.hacc+=dh*c.dir;
+      const dx=B.x-c.x0,dy=B.y-c.y0,al=dx*Math.sin(c.h0)+dy*Math.cos(c.h0),lt=(dx*Math.cos(c.h0)-dy*Math.sin(c.h0))*c.dir;
+      if(c.adv==null&&c.hacc>=Math.PI/2){c.adv=al;c.tr=lt;}
+      if(c.td==null&&c.hacc>=Math.PI){c.td=lt;c.t180=GS.t-c.t0;}
+      c.maxLat=Math.max(c.maxLat||0,lt);
+      if(c.hacc>=Math.PI*1.05){
+        m.res.circle={adv:c.adv,tr:c.tr,td:c.td,v:c.v0,t:c.t180};m.tests++;
+        m.res.circle.ok=(c.adv<=4.5*L&&c.td<=5*L);m.st='zprep';m.hold=0;toast('Krožnica končana – vrnite krmilo na sredino, držite smer',3.5);
+      }
+    }else if(st==='zready'){
+      if(B.rud>=8*D2R){m.z={h0:B.h,ph:1,max1:0,min2:0,t0:GS.t,v0:ms2Spd(B)};m.st='zig';}
+    }else if(st==='zig'){
+      const z=m.z,dev=wrapPi(B.h-z.h0)/D2R;
+      if(z.ph===1){if(dev>=10){z.ph=2;toast('Zdaj krmilo 10° LEVO',2);}}
+      else if(z.ph===2){z.max1=Math.max(z.max1,dev);if(dev<=-10){z.ph=3;z.os1=z.max1-10;toast('Zdaj krmilo 10° DESNO',2);}}
+      else if(z.ph===3){z.min2=Math.min(z.min2,dev);if(dev>z.min2+1.2&&z.min2<=-10){z.os2=-10-z.min2;
+        const tvL=L/z.v0,lim1=tvL<10?10:tvL>=30?20:5+0.5*tvL,lim2=tvL<10?25:tvL>=30?40:17.5+0.75*tvL;
+        m.res.zig={os1:z.os1,os2:z.os2,lim1,lim2,tv:tvL,ok:(z.os1<=lim1&&z.os2<=lim2)};m.tests++;m.st='sprep';m.hold=0;toast('Cik-cak končan – vrnite krmilo, držite smer in hitrost',3.5);}}
+    }else if(st==='sready'){
+      if(GS.inp.throttle<=-0.85){m.s={x0:B.x,y0:B.y,t0:GS.t,v0:ms2Spd(B),h0:B.h};m.st='stop';}
+    }else if(st==='stop'){
+      const s=m.s,dist=Math.hypot(B.x-s.x0,B.y-s.y0);s.reach=dist;
+      if(ms2Spd(B)<0.5||GS.t-s.t0>900){
+        m.res.stop={reach:dist,t:GS.t-s.t0,v:s.v0,ok:dist<=15*L};m.tests++;
+        const r=m.res,rows=[];
+        rows.push(['Hitrost testa',ms2Fmt(m.vt/KT)+' vz']);
+        if(r.circle)rows.push(['Krožnica: napredek (≤4,5 L)',ms2Fmt(r.circle.adv)+' m = '+ms2Fmt(r.circle.adv/L,2)+' L '+(r.circle.adv<=4.5*L?'✓':'✗')],['Krožnica: taktični premer (≤5 L)',ms2Fmt(r.circle.td)+' m = '+ms2Fmt(r.circle.td/L,2)+' L '+(r.circle.td<=5*L?'✓':'✗')],['Krožnica: čas za 180°',ms2Fmt(r.circle.t,0)+' s']);
+        if(r.zig)rows.push(['Cik-cak: 1. prekoračitev (≤'+ms2Fmt(r.zig.lim1,0)+'°)',ms2Fmt(r.zig.os1)+'° '+(r.zig.os1<=r.zig.lim1?'✓':'✗')],['Cik-cak: 2. prekoračitev (≤'+ms2Fmt(r.zig.lim2,0)+'°)',ms2Fmt(r.zig.os2)+'° '+(r.zig.os2<=r.zig.lim2?'✓':'✗')]);
+        rows.push(['Ustavitev: pot (≤15 L)',ms2Fmt(dist,0)+' m = '+ms2Fmt(dist/L,1)+' L '+(dist<=15*L?'✓':'✗')],['Ustavitev: čas',fmtTime(GS.t-s.t0)]);
+        const pass=(r.circle&&r.circle.ok?1:0)+(r.zig&&r.zig.ok?1:0)+(r.stop&&r.stop.ok?1:0);
+        ms2Finish(m,true,{title:pass===3?'Vsi IMO kriteriji izpolnjeni':'IMO testi opravljeni ('+pass+'/3)',rows,stars:pass===3?3:pass===2?2:1,xp:60+pass*60});
+      }
+    }
+  },
+  hud(m,B){
+    const v=ms2Spd(B)/KT,vt=m.vt/KT,st=m.st,n=m.tests+1;
+    const base=(k)=>'IMO test '+n+'/3 · '+k;
+    if(st==='prep'||st==='zprep'||st==='sprep')return {t:base(st==='prep'?'krožnica':st==='zprep'?'cik-cak':'nujna ustavitev'),s:'Držite smer, '+ms2Fmt(vt)+' vz (zdaj '+ms2Fmt(v)+') · mirno '+Math.round(m.hold/6*100)+' %'};
+    if(st==='cready')return {t:base('krožnica'),s:'Krmilo do konca na eno stran ('+ms2Fmt(v)+' vz)'};
+    if(st==='circle'){const c=m.c;return {t:base('krožnica'),s:'Zasuk '+Math.round(c.hacc/D2R)+'° / 180° · '+fmtTime(GS.t-c.t0)};}
+    if(st==='zready')return {t:base('cik-cak 10°/10°'),s:'Krmilo 10° DESNO (zdaj '+ms2Fmt(B.rud/D2R,0)+'°)'};
+    if(st==='zig'){const z=m.z,dev=wrapPi(B.h-z.h0)/D2R;return {t:base('cik-cak 10°/10°'),s:['','Krmilo 10° DESNO','Krmilo 10° LEVO','Krmilo 10° DESNO'][z.ph]+' · odklon '+(dev>=0?'+':'')+ms2Fmt(dev,0)+'° (rudder '+ms2Fmt(B.rud/D2R,0)+'°)'};}
+    if(st==='sready')return {t:base('nujna ustavitev'),s:'Plin do konca NAZAJ (≥90 %)'};
+    if(st==='stop'){const s=m.s;return {t:base('nujna ustavitev'),s:'Pot '+Math.round(s.reach)+' m · '+ms2Fmt(v)+' vz · '+fmtTime(GS.t-s.t0)};}
+    return {t:'IMO testi',s:''};
+  }
+};
+
+/* ---------------- 2) Obračalni bazen ---------------- */
+MS2.basin={
+  init(m,W,P){
+    const sp=W.spawn,L=P.len;m.cx=sp.x;m.cy=sp.y;m.h0=sp.h;
+    m.R=(P.ship?1.45:2.6)*L+18;m.out=0;m.viol=0;m.st='turn';m.limit=0;
+    m.mk=[{x:m.cx,y:m.cy,r:m.R,col:0x35ff8a,beam:false,rw:0.035,seg:96},{x:m.cx,y:m.cy,r:Math.max(3,L*0.12),col:0xffd23a,beam:true}];
+    const B=GS.B;B.x=m.cx;B.y=m.cy;B.h=m.h0;B.vx=P.sail?0.8:0;B.vy=0;B.w=0;
+    toast('Obrnite plovilo za 180° znotraj kroga',3.2);
+  },
+  tick(m,dt){
+    const B=GS.B,P=B.p,L=P.len;
+    if(m.time>900){ms2Finish(m,false,{title:'Čas je potekel',rows:[['Čas',fmtTime(m.time)]],stars:1});return;}
+    const [sx,cy]=ms2Dir(B.h),hl=L*0.5;
+    const pts=[[B.x+sx*hl,B.y+cy*hl],[B.x-sx*hl,B.y-cy*hl],[B.x,B.y]];
+    let dmax=0;for(const p of pts)dmax=Math.max(dmax,Math.hypot(p[0]-m.cx,p[1]-m.cy));
+    const outNow=dmax>m.R-0.3;
+    if(outNow&&!m.wasOut){m.viol++;toast('Rob bazena! ('+m.viol+')',1.4);}
+    m.wasOut=outNow;m.dmax=dmax;
+    const dh=Math.abs(wrapPi(B.h-(m.h0+Math.PI)))/D2R;m.dh=dh;
+    m.turned=Math.max(m.turned||0,Math.abs(wrapPi(B.h-m.h0))/D2R);
+    if(dh<14&&ms2Spd(B)<0.45&&!outNow)m.hold=(m.hold||0)+dt;else m.hold=Math.max(0,(m.hold||0)-dt*2);
+    if(m.hold>2){
+      const par=m.viol===0?3:m.viol<=2?2:1;
+      ms2Finish(m,true,{title:'Plovilo obrnjeno',rows:[['Čas',fmtTime(m.time)],['Dotiki roba',String(m.viol)],['Premer kroga',Math.round(m.R*2)+' m ('+ms2Fmt(m.R*2/L,1)+' L)']],stars:par,xp:40+par*40});
+    }
+  },
+  hud(m,B){return {t:'Obračalni bazen · '+Math.round(m.R*2)+' m',s:'Do cilja '+Math.round(m.dh||180)+'° · rob '+Math.round(m.R-(m.dmax||0))+' m · dotiki '+m.viol+' · '+fmtTime(m.time)+((m.hold||0)>0?' · DRŽITE…':''),tgt:null};}
+};
+
+/* ---------------- 3) Izpad motorja / krmila ---------------- */
+MS2.blackout={
+  init(m,W,P){
+    m.trig=45+rndf(GS.map.length*13+7)()*40;m.st='run';m.limit=0;m.var=(P.sail?'engine':(Math.random()<0.5?'engine':'steer'));
+    const w=GS.wx;GS.wxSave={wind:w.wind,hs:w.hs,rain:w.rain,cloud:w.cloud,fog:w.fog,cur:w.cur,tod:w.tod};w.wind=Math.max(w.wind,10);setupEnv();
+    toast('Plujte naprej – nekaj bo šlo narobe …',3);
+  },
+  tick(m,dt){
+    const B=GS.B,P=B.p;
+    if(m.st==='run'){
+      if(m.time>m.trig&&ms2Spd(B)>1.2){
+        m.st='fail';m.f0={x:B.x,y:B.y,t:GS.t,dmg:GS.dmg};
+        if(m.var==='engine'){GS.fail={eng:true};m.warn='IZPAD MOTORJA';toast('IZPAD MOTORJA! Spustite sidro, pokličite pomoč',3.5);}
+        else{GS.fail={rudLock:clamp(GS.inp.rudder||0,-1,1)*0.5+(Math.random()<0.5?0.35:-0.35)};m.warn='KRMILO ZAKLENJENO';toast('KRMILO ZAKLENJENO! Uporabite motor in sidro',3.5);}
+      }
+    }else if(m.st==='fail'){
+      const drift=Math.hypot(B.x-m.f0.x,B.y-m.f0.y),spd=ms2Spd(B);
+      if(B.anchor&&spd<0.45){m.hold=(m.hold||0)+dt;}else m.hold=Math.max(0,(m.hold||0)-dt*2);
+      if(m.hold>3.5){const s=3-(GS.dmg-m.f0.dmg>12?1:0)-(drift>P.len*10?1:0);
+        ms2Finish(m,true,{title:'Plovilo zavarovano',rows:[['Pot po izpadu',Math.round(drift)+' m'],['Čas do ustavitve',fmtTime(GS.t-m.f0.t)],['Poškodbe',Math.round(GS.dmg-m.f0.dmg)+' %']],stars:clamp(s,1,3),xp:50+s*35});return;}
+      if(GS.groundT>3||GS.dmg>=100||B.sunk){ms2Finish(m,false,{title:'Nasedanje po izpadu',rows:[['Pot po izpadu',Math.round(drift)+' m']],stars:1});}
+    }
+  },
+  hud(m,B){
+    if(m.st==='run')return {t:'Izpad motorja – naloga',s:'Plujte naprej… dogodek se bo zgodil naključno'};
+    const sp=ms2Spd(B)/KT;return {t:m.var==='engine'?'IZPAD MOTORJA':'KRMILO ZAKLENJENO',s:(B.anchor?'sidro spuščeno · ':'sidro NI spuščeno · ')+ms2Fmt(sp)+' vz · globina '+ms2Fmt(B.depth,0)+' m'};
+  }
+};
+
+/* ---------------- 4) Nevihtno sidranje ---------------- */
+MS2.storm={
+  init(m,W,P){
+    const sp=W.spawn,rg=rndf(97+(GS.map.charCodeAt(0)|0)*5),sc=clamp(P.len/9,1,3.5),d0=P.draft,bd=W.bound&&W.bound.rect;
+    const okP=(x,y)=>{if(bd&&(x<bd.x0+160||x>bd.x1-160||y<bd.y0+160||y>bd.y1-160))return false;const mn=-Math.max(d0*2.5+3,7);for(const [dx,dy] of[[0,0],[40,0],[-40,0],[0,40],[0,-40]])if(W.zAt(x+dx,y+dy)>mn)return false;return true;};
+    let t=null;for(let i=0;i<150&&!t;i++){const a=rg()*TAU,D=(380+rg()*380)*Math.min(sc,2.2),x=sp.x+Math.sin(a)*D,y=sp.y+Math.cos(a)*D;if(okP(x,y)&&W.zAt(x,y)>-60)t=[x,y];}
+    if(!t){const d=ms2Dir(sp.h);t=[sp.x+d[0]*380,sp.y+d[1]*380];}
+    m.t=t;m.r=Math.max(34,P.len*2.0);m.st='goto';m.limit=0;
+    const w=GS.wx;GS.wxSave={wind:w.wind,hs:w.hs,rain:w.rain,cloud:w.cloud,fog:w.fog,cur:w.cur,tod:w.tod};
+    w.wind=24;w.hs=Math.max(w.hs,1.6);w.rain=0.5;w.cloud=1;w.fog=Math.max(w.fog,0.12);setupEnv();
+    m.mk=[{x:t[0],y:t[1],r:m.r,col:0x35ff8a,beam:true}];
+    toast('Nevihta se bliža – priplujte na sidrišče in spustite sidro',3.4);
+  },
+  tick(m,dt){
+    const B=GS.B,P=B.p,d=Math.hypot(m.t[0]-B.x,m.t[1]-B.y),spd=ms2Spd(B);
+    if(m.st==='goto'){
+      if(d<m.r*1.3&&B.anchor&&spd<1.2){
+        m.st='hold';m.t0h=GS.t;m.a0={x:B.anchor.x,y:B.anchor.y};m.dl=Math.max(30,P.len*2.2);m.maxd=0;m.dragD=0;
+        const w=GS.wx;w.wind=42;w.hs=Math.max(w.hs,3.0);w.rain=0.9;w.fog=Math.max(w.fog,0.2);setupEnv();
+        m.mk=[{x:B.anchor.x,y:B.anchor.y,r:m.dl,col:0xffd23a,beam:false,rw:0.04,seg:72}];
+        toast('Vihar! Držite položaj 4 minute – če sidro vleče, podaljšajte verigo (tipka ] ali dolg pritisk na SIDRO)',4.5);
+      }
+      if(m.time>1500){ms2Finish(m,false,{title:'Čas je potekel',rows:[],stars:1});}
+    }else if(m.st==='hold'){
+      const an=B.anchor;
+      if(!an){m.noA=(m.noA||0)+dt;if(m.noA>6){ms2Finish(m,false,{title:'Sidro dvignjeno',rows:[['Držali ste',fmtTime(GS.t-m.t0h)]],stars:1});return;}}
+      else{m.noA=0;
+        const dd=Math.hypot(an.x-m.a0.x,an.y-m.a0.y);m.maxd=Math.max(m.maxd,dd);m.dragD=dd;
+        m.warn=an.drag?'SIDRO VLEČE!':'';
+        if(dd>m.dl){ms2Finish(m,false,{title:'Sidro vleče – plovilo se je odmaknilo',rows:[['Držali ste',fmtTime(GS.t-m.t0h)],['Sidro se je premaknilo',Math.round(dd)+' m']],stars:1});return;}
+      }
+      if(GS.groundT>3||GS.dmg>=100){ms2Finish(m,false,{title:'Nasedanje',rows:[],stars:1});return;}
+      if(GS.t-m.t0h>240){const s=m.maxd<m.dl*0.12?3:m.maxd<m.dl*0.5?2:1;
+        ms2Finish(m,true,{title:'Vihar preživet',rows:[['Sidro se je premaknilo',Math.round(m.maxd)+' m'],['Veriga',an?(Math.round(an.sc*10)/10)+':1':'–'],['Poškodbe',Math.round(GS.dmg)+' %'],['Vetar',Math.round(env.ws/KT)+' vz']],stars:s,xp:60+s*40});}
+    }
+  },
+  hud(m,B){
+    if(m.st==='goto'){const dd=Math.hypot(m.t[0]-B.x,m.t[1]-B.y);return {t:'Sidrišče · '+(B.anchor?'sidro spuščeno':'spustite sidro'),s:(dd>=1000?ms2Fmt(dd/1000,2)+' km':Math.round(dd)+' m')+' · vetar '+Math.round(env.ws/KT)+' vz',tgt:bearingTo(m.t[0],m.t[1])};}
+    const rem=Math.max(0,240-(GS.t-m.t0h)),an=B.anchor;
+    return {t:'Držite položaj · še '+fmtTime(rem),s:(an?'veriga '+ms2Fmt(an.sc,1)+':1 · držanje '+Math.round(100*Math.min(2,(B.anchorT||0)/Math.max(1,an.hold)))+' % · sidro se je premaknilo '+Math.round(m.dragD||0)+' / '+Math.round(m.dl)+' m':'SIDRO NI SPUŠČENO')+' · vetar '+Math.round(env.ws/KT)+' vz',tgt:null};
+  }
+};
+
+/* ---------------- 6) Človek čez krov ---------------- */
+MS2.mob={
+  init(m,W,P){
+    const w=GS.wx;GS.wxSave={wind:w.wind,hs:w.hs,rain:w.rain,cloud:w.cloud,fog:w.fog,cur:w.cur,tod:w.tod};
+    w.wind=Math.max(8,Math.min(w.wind,16));w.hs=Math.max(0.4,Math.min(w.hs,1.2));w.fog=Math.min(w.fog,0.05);w.rain=0;setupEnv();
+    m.st='run';m.trig=22+rndf(GS.map.length*7+3)()*25;m.limit=0;m.sw=0;
+    toast('Plujte naprej – pozorno spremljajte ladijski dnevnik …',3);
+  },
+  tick(m,dt){
+    const B=GS.B,P=B.p,L=P.len;
+    if(m.st==='run'){
+      if(m.time>m.trig&&ms2Spd(B)>0.8){
+        m.st='mob';m.p={x:B.x-Math.sin(B.h)*L*0.4,y:B.y-Math.cos(B.h)*L*0.4};m.t0=GS.t;m.hold=0;m.minD=1e9;m.warn='ČLOVEK ČEZ KROV!';
+        m.r=Math.max(8,L*0.8);m.mk=[{x:m.p.x,y:m.p.y,r:m.r,col:0xff7a1a,beam:true}];
+        toast('ČLOVEK ČEZ KROV! Ustavite ob njem (relativna hitrost < 1,7 vz, v krogu)',4);try{AU.hornDown();setTimeout(()=>AU.hornUp(),1400);}catch(e){}
+      }
+    }else if(m.st==='mob'){
+      const wv=env.ws*0.03,wa=env.W,cu=B.cur||[0,0];m.vx=Math.sin(wa)*wv+cu[0]*0.8;m.vy=Math.cos(wa)*wv+cu[1]*0.8;       // drift s sunki vetra in tokom
+      m.p.x+=m.vx*dt;m.p.y+=m.vy*dt;
+      m.mk[0].x=m.p.x;m.mk[0].y=m.p.y;
+      const d=Math.hypot(m.p.x-B.x,m.p.y-B.y),sp=Math.hypot((B.gx||0)-m.vx,(B.gy||0)-m.vy);m.d=d;m.rel=sp;m.minD=Math.min(m.minD,d);
+      if(d<m.r&&sp<0.9)m.hold+=dt;else m.hold=Math.max(0,m.hold-dt*1.5);
+      if(ms2Spd(B)>2.2&&d<L*0.8){m.warn='PREBLIZU – VIJAK!';m.near=(m.near||0)+dt;}else m.warn='ČLOVEK ČEZ KROV!';
+      if(m.hold>3){const t=GS.t-m.t0,s=t<150&&m.near<3?3:t<270?2:1;
+        ms2Finish(m,true,{title:'Človek rešen',rows:[['Čas do rešitve',fmtTime(t)],['Najmanjša razdalja',Math.round(m.minD)+' m'],['Nevarni približki',(m.near||0)>3?'da':'ne']],stars:s,xp:80+s*40});return;}
+      if(GS.t-m.t0>480){ms2Finish(m,false,{title:'Človeka nismo našli',rows:[['Čas',fmtTime(GS.t-m.t0)]],stars:1});}
+    }
+  },
+  hud(m,B){
+    if(m.st==='run')return {t:'Človek čez krov – naloga',s:'Plujte naprej · dogodek se bo zgodil naključno'};
+    const d=Math.hypot(m.p.x-B.x,m.p.y-B.y);
+    return {t:'ČLOVEK ČEZ KROV · '+fmtTime(GS.t-m.t0),s:Math.round(d)+' m · smer '+pad3(deg(bearingTo(m.p.x,m.p.y)))+'° · '+ms2Fmt((m.rel==null?ms2Spd(B):m.rel)/KT)+' vz rel.'+(m.hold>0?' · DRŽITE…':''),tgt:bearingTo(m.p.x,m.p.y)};
+  }
+};
+
+/* ---------------- 7) Nočna plovba ---------------- */
+function nightInit(m,W,P){
+  const w=GS.wx;GS.wxSave={wind:w.wind,hs:w.hs,rain:w.rain,cloud:w.cloud,fog:w.fog,cur:w.cur,tod:w.tod};
+  w.tod=22.4;w.cloud=Math.min(w.cloud,0.4);w.fog=Math.min(w.fog,0.05);w.rain=0;setupEnv();
+  m.limit=Math.round(m.limit*1.35);toast('Nočna plovba: sledite lučem in smernikom – brez vidljivosti obale',3.6);
+}
+
+/* ---------------- 5) Trajekt po urniku (poseben primer regate) ---------------- */
+function ferryInit(m,W,P){
+  const sp=W.spawn,all=m.marks||[];
+  if(all.length>3){const last=all[all.length-1];m.marks=[all[0],all[Math.floor(all.length/2)],last];}
+  m.marks.forEach((k,i)=>{k.name=i===m.marks.length-1?'Končna postaja':'Postaja '+(i+1);k.r=Math.max(40,P.len*2);k.fin=i===m.marks.length-1;});
+  let L=0,px=sp.x,py=sp.y;for(const k of m.marks){L+=Math.hypot(k.x-px,k.y-py);px=k.x;py=k.y;}
+  const vc=Math.max(2.2,P.vkt?P.vkt*KT*0.6:(P.vtop||6)*0.62);
+  m.sched=Math.round(L/vc+25*m.marks.length);m.limit=Math.round(m.sched*1.8);m.cf={bad:0,t:0,mx:0};m.cmf=100;
+  toast('Trajekt: pridite po urniku ('+fmtTime(m.sched)+') in brez ostrih manevrov – potniki so občutljivi',4);
+}
+function ferryHud(m,B){
+  const k=m.marks[m.gate];if(!k)return '';
+  let rem=Math.hypot(k.x-B.x,k.y-B.y);for(let i=m.gate+1;i<m.marks.length;i++)rem+=Math.hypot(m.marks[i].x-m.marks[i-1].x,m.marks[i].y-m.marks[i-1].y);
+  const eta=rem/Math.max(1,ms2Spd(B)),late=m.time+eta-m.sched;
+  return ' · urnik '+(Math.abs(late)<8?'OK':(late>0?'+':'−')+Math.round(Math.abs(late))+' s')+' · udobje '+Math.round(m.cmf==null?100:m.cmf)+' %';
+}
+function ferryTick(m,dt){
+  const B=GS.B;if(m.gate>=m.marks.length)return;
+  const ay=Math.abs(B.w*B.vx),roll=Math.abs(B.heel),acc=Math.abs((B.vx-(m.pv||B.vx))/Math.max(dt,1e-3));m.pv=B.vx;
+  const bad=ay>0.35||roll>7*D2R||acc>0.55;
+  m.cf.t+=dt;if(bad)m.cf.bad+=dt;m.cf.mx=Math.max(m.cf.mx,ay);
+  m.cmf=100*(1-clamp(m.cf.bad/Math.max(m.cf.t,1)*2.2,0,1));
+}
+function ferryResult(m,rows){
+  const late=m.time-m.sched,cmf=m.cmf==null?100:m.cmf;
+  rows.push(['Urnik',fmtTime(m.sched)],['Zamuda',(late>=0?'+':'−')+Math.abs(late).toFixed(0)+' s'],['Udobje potnikov',Math.round(cmf)+' %'],['Največji bočni pospešek',m.cf.mx.toFixed(2)+' m/s²']);
+  const rel=Math.abs(late)/m.sched;let s=rel<0.08&&cmf>85?3:rel<0.2&&cmf>65?2:1;return s;
+}
+
+/* ---------------- gonilnik ---------------- */
+function ms2Init(m,W,P){const d=MS2[m.kind];m.mk=m.mk||[];d.init(m,W,P);if(m.type==='scr'){m.time=0;}}
+function ms2Tick(m,dt){const d=MS2[m.kind];if(!d)return;d.tick(m,dt);if(GS.m===m&&m.mk)G.setMarkers(m.mk);}
+function ms2Hud(m,B){const d=MS2[m.kind];return d?d.hud(m,B):{t:'',s:''};}
+
+/* ===== ADRIA – kariera: čini, dnevnik, dosežki, rekordi ===== */
+const CAR_RANKS=[
+  ['Novinec',0],['Mornar',150],['Krmar',420],['Krmar 1. razreda',850],['Poveljnik čolna',1450],
+  ['Kapitan jadrnice',2300],['Kapitan obalne plovbe',3400],['Kapitan dolge plovbe',4900],['Poveljnik ladje',6900],['Komodor',9500],['Veliki kapitan',13000]
+];
+const CAR_BASE={free:0,regatta:70,slalom:60,rescue:75,tour:65,sidro:50,iala:70,berth:70,kanal:85,fog:110,tugb:95,tugdrive:95,tugtow:115,imo:150,basin:90,blackout:100,storm:130,ferry:95,mob:110,night:85};
+const CAR_MIS={regatta:'Regata',slalom:'Slalom',rescue:'Reševanje',tour:'Obalna tura',sidro:'Sidranje',iala:'IALA bojne',berth:'Privez',kanal:'Plovni kanal',fog:'Megla',tugb:'Privez z remorkerji',tugdrive:'Pomoč ladji',tugtow:'Vleka',imo:'IMO testi',basin:'Obračalni bazen',blackout:'Izpad motorja',storm:'Vihar na sidru',ferry:'Trajekt po urniku',mob:'Človek čez krov',night:'Nočna plovba'};
+const CAR_ACH=[
+  ['prva','Prvi privez','Končajte prvo nalogo.',c=>c.runs>=1],
+  ['zvezda3','Brezhibno','Dosezite 3 zvezdice v kateri koli nalogi.',c=>c.stars3>=1],
+  ['pet3','Mojster','Dosezite 3 zvezdice v 5 nalogah.',c=>c.stars3>=5],
+  ['dvajset','Veteran','Opravite 20 nalog.',c=>c.runs>=20],
+  ['imo3','Po IMO predpisih','Izpolnite vse tri IMO kriterije.',c=>!!c.ach.imo3flag],
+  ['vihar','Vihar preživet','Preživite vihar na sidru.',c=>(c.best.storm||0)>=1],
+  ['izpad','Hladna glava','Rešite plovilo po izpadu motorja ali krmila.',c=>(c.best.blackout||0)>=1],
+  ['trajekt','Točen kot ura','Pripeljite trajekt z 3 zvezdicami.',c=>(c.best.ferry||0)>=3],
+  ['bazen','Natančen manever','Obrnite plovilo v bazenu brez dotika roba.',c=>(c.best.basin||0)>=3],
+  ['ladja','Veliki stroji','Opravite nalogo s tovorno ladjo.',c=>!!c.ach.shipflag],
+  ['vsi','Vsestranski','Opravite 10 različnih vrst nalog.',c=>Object.keys(c.best).length>=10],
+  ['mob','Rešilec','Rešite človeka, ki je padel čez krov.',c=>(c.best.mob||0)>=1],
+  ['serija3','Redni obiskovalec','Opravite dnevni izziv 3 dni zapored.',c=>(c.streak||0)>=3],
+  ['rank5','Kapitan','Dosezite čin Kapitan jadrnice.',c=>c.xp>=CAR_RANKS[5][1]]
+];
+function carGet(){
+  const c=store.get('career',null)||{};
+  return Object.assign({xp:0,runs:0,stars3:0,secs:0,best:{},ach:{},log:[],vessels:{}},c);
+}
+function carRank(xp){let i=0;for(let k=0;k<CAR_RANKS.length;k++)if(xp>=CAR_RANKS[k][1])i=k;return i;}
+function carAward(m,stars){
+  const c=carGet(),kind=m.kind||m.type||GS.mission,mk=GS.mission||kind,P=GS.B&&GS.B.p;
+  const rank0=carRank(c.xp),ach0=Object.assign({},c.ach);
+  let xp=0;
+  if(mk!=='free'){
+    const base=CAR_BASE[mk]!=null?CAR_BASE[mk]:60;
+    const vm=P&&P.ship?1.35:P&&P.sail?1.1:1;
+    const sf=m.ok?[0,0.4,0.72,1][clamp(stars,1,3)]:0.1;
+    xp=Math.round(base*vm*sf);
+    // bonus za težje vreme
+    const wd=(GS.wx&&GS.wx.wind||0);if(m.ok&&wd>14)xp=Math.round(xp*1.12);
+    if(m.ok&&GS.set&&GS.set.diff==='real')xp=Math.round(xp*1.25);
+  }
+  let dailyTxt='';
+  if(GS.daily&&m.ok&&mk!=='free'&&c.dailyDone!==GS.daily){
+    const bonus=Math.round(xp*0.5)+40;xp+=bonus;dailyTxt='dnevni izziv +'+bonus;
+    c.streak=(c.dailyLast===carDayKey(-1))?(c.streak||0)+1:1;c.dailyLast=carDayKey(0);c.dailyDone=GS.daily;
+  }
+  c.xp+=xp;c.runs+=m.ok&&mk!=='free'?1:0;c.secs+=Math.round(m.time||0);
+  if(m.ok&&mk!=='free'){
+    c.best[mk]=Math.max(c.best[mk]||0,stars);if(stars>=3)c.stars3++;
+    if(P&&P.ship)c.ach.shipflag=1;
+    if(mk==='imo'&&m.res&&m.res.stars>=3)c.ach.imo3flag=1;
+    if(P)c.vessels[P.id]=(c.vessels[P.id]||0)+1;
+    c.log.unshift({t:Date.now(),mis:CAR_MIS[mk]||mk,v:P?P.name:'',map:GS.map,st:stars,xp,tm:Math.round(m.time||0)});c.log.length=Math.min(c.log.length,40);
+  }
+  const newA=[];for(const a of CAR_ACH){if(!c.ach[a[0]]&&a[3](c)){c.ach[a[0]]=Date.now();newA.push(a[1]);}}
+  store.set('career',c);
+  const rank1=carRank(c.xp);
+  return {xp,rank0,rank1,up:rank1>rank0,newA,c,dailyTxt};
+}
+function carBar(c){
+  const r=carRank(c.xp),a=CAR_RANKS[r][1],b=r+1<CAR_RANKS.length?CAR_RANKS[r+1][1]:a;
+  return {r,pct:b>a?clamp((c.xp-a)/(b-a),0,1):1,a,b};
+}
+function carCard(){
+  const c=carGet(),k=carBar(c);
+  return '<div class="car"><div class="car-h"><div class="car-r">'+CAR_RANKS[k.r][0]+'</div><div class="car-x">'+c.xp+' XP'+(k.b>k.a?' · naslednji čin pri '+k.b:'')+'</div></div>'
+   +'<div class="car-b"><i style="width:'+Math.round(k.pct*100)+'%"></i></div>'
+   +'<div class="car-s"><span><b>'+c.runs+'</b> nalog</span><span><b>'+c.stars3+'</b> ★★★</span><span><b>'+Object.keys(c.ach).filter(x=>CAR_ACH.some(a=>a[0]===x)).length+'/'+CAR_ACH.length+'</b> dosežkov</span><span><b>'+Math.round(c.secs/60)+'</b> min</span></div>'
+   +carDailyRow(c)+'<button class="pill" id="car-more">Dnevnik in dosežki</button></div>';
+}
+function carPanel(){
+  const c=carGet(),k=carBar(c);
+  const ach=CAR_ACH.map(a=>{const ok=!!c.ach[a[0]];return '<div class="ach'+(ok?' on':'')+'"><b>'+(ok?'★ ':'☆ ')+a[1]+'</b><span>'+a[2]+'</span></div>';}).join('');
+  const rec=Object.keys(CAR_MIS).map(q=>'<tr><td>'+CAR_MIS[q]+'</td><td>'+(c.best[q]?'★'.repeat(c.best[q])+'☆'.repeat(3-c.best[q]):'–')+'</td></tr>').join('');
+  const lg=c.log.slice(0,12).map(e=>'<tr><td>'+new Date(e.t).toLocaleDateString('sl-SI',{day:'numeric',month:'numeric'})+'</td><td>'+e.mis+' · '+e.v+'</td><td>'+'★'.repeat(e.st)+'</td><td>+'+e.xp+'</td></tr>').join('')||'<tr><td colspan="4">Še ni vnosov – opravite prvo nalogo.</td></tr>';
+  return '<div class="box glass carp"><h2>'+CAR_RANKS[k.r][0]+'</h2><div class="note">'+c.xp+' XP · '+c.runs+' opravljenih nalog · '+Math.round(c.secs/60)+' min na vodi</div>'
+   +'<div class="sec">Dosežki</div><div class="achs">'+ach+'</div>'
+   +'<div class="sec">Rekordi po nalogah</div><table class="rec">'+rec+'</table>'
+   +'<div class="sec">Ladijski dnevnik</div><table class="rec">'+lg+'</table>'
+   +'<div class="bt"><button id="car-close" class="p">Zapri</button></div></div>';
+}
+function carRender(){
+  const el=document.getElementById('m-career');if(!el)return;
+  el.innerHTML=carCard();
+  const bd=document.getElementById('car-daily');if(bd)bd.onclick=()=>carStartDaily();
+  const b=document.getElementById('car-more');
+  if(b)b.onclick=()=>{const p=document.getElementById('carpanel');p.innerHTML=carPanel();p.classList.remove('hide');document.getElementById('car-close').onclick=()=>p.classList.add('hide');};
+}
+
+function carDayKey(off){const d=new Date(Date.now()+(off||0)*86400000);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+function carDaily(k){
+  const key=k||carDayKey(0),rg=rndf(key*7+13);
+  const ships=(typeof SHIPS_OK!=='undefined'&&SHIPS_OK&&SHIP_LIST.length)?SHIP_LIST:[];
+  const useShip=ships.length&&rg()<0.3;
+  const vessel=useShip?ships[Math.floor(rg()*ships.length)]:SMALL_LIST[Math.floor(rg()*SMALL_LIST.length)];
+  const P=VESSELS[vessel],okM=['regatta','slalom','rescue','tour','sidro','iala','ferry','night','storm','basin','blackout','mob','imo','kanal','berth','fog'];
+  const maps=MAPS.map(x=>x.id).filter(id=>mapOK(vessel,id)&&missionsFor(id).some(q=>okM.indexOf(q)>=0));
+  const map=maps[Math.floor(rg()*maps.length)]||'zaliv';
+  let ms=missionsFor(map).filter(q=>okM.indexOf(q)>=0&&!(q==='imo'&&P.sail)&&!(q==='mob'&&P.ship)&&!((q==='regatta'||q==='slalom'||q==='iala')&&P.ship));
+  if(!ms.length)ms=['tour'];
+  const mission=ms[Math.floor(rg()*ms.length)];
+  const wind=Math.round(3+rg()*16);
+  const wx={wind,hs:Math.round((0.15+wind*0.055*(0.6+rg()*0.8))*10)/10,tod:Math.round((7+rg()*12)*2)/2,cloud:Math.round(rg()*10)/10,fog:rg()<0.18?0.3:0.04,rain:rg()<0.15?0.6:0,dir:Math.round(rg()*360)};
+  return {key,vessel,map,mission,wx};
+}
+function carStartDaily(){
+  const d=carDaily();GS.vessel=d.vessel;GS.map=d.map;GS.mission=d.mission;Object.assign(GS.wx,d.wx);
+  GS.cat=(typeof SHIP_LIST!=='undefined'&&SHIP_LIST.indexOf(d.vessel)>=0)?'ships':'small';GS.daily=d.key;
+  const mm=typeof MAPS!=='undefined'?MAPS.find(x=>x.id===GS.map):null;
+  try{saveState();}catch(e){}
+  AU.init();startRun();
+}
+
+function carDailyRow(c){
+  let d;try{d=carDaily();}catch(e){return '';}
+  const done=c.dailyDone===d.key,P=VESSELS[d.vessel],mp=MAPS.find(x=>x.id===d.map);
+  return '<div class="car-d"><div><b>Dnevni izziv</b> '+(done?'<span class="ok">✓ opravljen</span>':'<span>+50 % XP</span>')+(c.streak>1?' · serija '+c.streak+' dni':'')+'<br><small>'+(CAR_MIS[d.mission]||d.mission)+' · '+P.name+' · '+(mp?mp.name:d.map)+' · veter '+d.wx.wind+' vz</small></div><button class="pill sel" id="car-daily">'+(done?'Ponovi':'Začni')+'</button></div>';
 }
 
 /* ===== Grafika: Three.js r128 – voda, nebo, teren, objekti, učinki ===== */
@@ -5513,8 +6028,8 @@ G.loadWorld=function(W){
   const WT={zaliv:[[0.12,0.46,0.46],[0.025,0.19,0.29]],marina:[[0.14,0.42,0.38],[0.04,0.19,0.25]],kanal:[[0.16,0.40,0.32],[0.05,0.19,0.23]],
     luka:[[0.13,0.41,0.40],[0.03,0.18,0.26]],koper:[[0.12,0.44,0.46],[0.03,0.20,0.29]],trst:[[0.12,0.42,0.46],[0.03,0.19,0.28]],rijeka:[[0.10,0.40,0.50],[0.02,0.18,0.30]],slo:[[0.11,0.42,0.47],[0.03,0.19,0.28]],odprto:[[0.05,0.32,0.52],[0.004,0.07,0.25]]};
   const wt=WT[W.id]||WT.zaliv;
-  G.wu.uShallow.value.setRGB(wt[0][0],wt[0][1],wt[0][2]);
-  G.wu.uDeep.value.setRGB(wt[1][0],wt[1][1],wt[1][2]);
+  G.wu.uShallow.value.setRGB(wt[0][0]*0.78,wt[0][1]*0.86,wt[0][2]*0.9);
+  G.wu.uDeep.value.setRGB(wt[1][0]*0.9,wt[1][1]*0.92,wt[1][2]*0.95);
 };
 
 function terrainColor(W,x,y,z,sl,out){
@@ -5939,7 +6454,7 @@ G.setMarkers=function(list){
       vertexShader:'varying float vY;void main(){vY=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'varying float vY;uniform vec3 uC;uniform float uA,uT;void main(){float a=(1.-vY)*0.5*uA*(0.75+0.25*sin(uT*3.-vY*8.));gl_FragColor=vec4(uC*a,1.);}'});
     if(k.beam!==false){const cyl=new THREE.Mesh(new THREE.CylinderGeometry(k.r,k.r,60,24,1,true),bm);cyl.position.y=30;cyl.renderOrder=6;g.add(cyl);}
-    const rg=new THREE.Mesh(new THREE.RingGeometry(k.r*0.9,k.r,48),bm);rg.rotation.x=-Math.PI/2;rg.position.y=0.15;rg.renderOrder=6;g.add(rg);
+    const rg=new THREE.Mesh(new THREE.RingGeometry(k.r*(1-(k.rw||0.1)),k.r,k.seg||48),bm);rg.rotation.x=-Math.PI/2;rg.position.y=0.15;rg.renderOrder=6;g.add(rg);
     g.position.set(k.x,0,-k.y);G.S.add(g);G.markers.push({g,k,mat:bm});
   }
 };
@@ -6406,7 +6921,7 @@ ENG.aiHorns=function(dt,B,on){
    radar (PPI z obalo, ladjami in bojami), ECDIS/plotter (karta z okolico), conning (smer, hitrost, krmilo, globina, veter),
    AIS seznam (ime, smer, razdalja, CPA), motor/telegraf/krmilo, vetromer, kompas, VHF in alarmni pas. */
 const BRD={tiles:{}};
-const BR_C={bg:'#04121a',cy:'#35e0ff',gr:'#8cff9a',am:'#ffb000',rd:'#ff5a4a',wh:'#e9f2f7',dim:'rgba(233,242,247,.5)',ln:'rgba(53,224,255,.35)'};
+const BR_C={bg:'#04121a',cy:'#35e0ff',gr:'#8cff9a',am:'#ffb454',rd:'#ff5a4a',wh:'#e9f2f7',dim:'rgba(233,242,247,.5)',ln:'rgba(53,224,255,.35)'};
 const brHd=B=>((B.h/D2R)%360+360)%360;
 const brCog=B=>((B.cog/D2R)%360+360)%360;
 const brSog=B=>(B.sog!=null?B.sog:Math.hypot(B.gx||0,B.gy||0)||Math.hypot(B.vx,B.vy))/KT;
@@ -8615,6 +9130,9 @@ function missionInit(){
   }else if(mt==='berth'){
     const b=W.berthFor?W.berthFor(P):Object.assign({},W.berth);b.len=P.len;b.beam=P.beam;m.berth=b;m.stage=1;
   }
+  else if(typeof MS2!=='undefined'&&MS2[mt]){m.type='scr';m.kind=mt;ms2Init(m,W,P);}
+  else if(mt==='night'){m.type='regatta';m.kind='night';specialMarks(m,W,P,'tour');nightInit(m,W,P);}
+  else if(mt==='ferry'){m.type='regatta';m.kind='ferry';specialMarks(m,W,P,'tour');ferryInit(m,W,P);}
   else if(mt==='slalom'||mt==='rescue'||mt==='tour'||mt==='sidro'||mt==='iala'){
     m.type='regatta';m.kind=mt;specialMarks(m,W,P,mt);
   }else if(mt==='fog'){
@@ -8689,6 +9207,7 @@ function specialMarks(m,W,P,mt){
 }
 function missionMarkers(){
   const m=GS.m;if(!m)return;
+  if(m.type==='scr'){m.mkV=m.mk;G.setMarkers(m.mk||[]);G.setBerth(null);return;}
   const list=[];
   if(m.type==='regatta'||m.type==='kanal'){
     m.marks.forEach((k,i)=>{
@@ -8705,6 +9224,8 @@ function missionTick(dt){
   const m=GS.m;if(!m||m.done)return;
   const B=GS.B,P=B.p;m.time=GS.t-m.t0;
   if(m.type==='tugd'){tugMissionTick(m,dt);return;}
+  if(m.type==='scr'){ms2Tick(m,dt);return;}
+  if(m.kind==='ferry')ferryTick(m,dt);
   if(m.limit&&m.time>m.limit&&!m.done){toast('Čas je potekel',2);finishMission(false);return;}
   if(m.type==='regatta'||m.type==='kanal'){
     if(m.gate<m.marks.length){
@@ -8733,7 +9254,7 @@ function missionTick(dt){
 function finishMission(ok){
   const m=GS.m;m.done=true;m.ok=ok;
   GS.B.moored=ok&&!!m.berth;GS.B.vx=GS.B.vy=GS.B.w=0;GS.inp.throttle=0;
-  setTimeout(()=>showResult(),700);AU.chime(ok);
+  setTimeout(()=>{if(GS.m===m)showResult();},700);AU.chime(ok);
 }
 function showResult(){
   const m=GS.m;if(!m)return;
@@ -8741,12 +9262,17 @@ function showResult(){
   const rows=[['Čas',fmtTime(m.time)],['Trki',String(m.hits)]];
   if(m.fin){const e=m.fin;rows.push(['Odmik od sredine',Math.abs(e.lat).toFixed(2)+' m'],['Kot',Math.abs(e.dh/D2R).toFixed(1)+'°']);if(Math.abs(e.lat)>0.7||Math.abs(e.dh)>8*D2R)stars=Math.min(stars,2);}
   rows.push(['Poškodbe',Math.round(GS.dmg)+' %']);
+  if(m.kind==='ferry'&&m.ok)stars=Math.min(stars,ferryResult(m,rows));
+  if(m.res){rows.length=0;m.res.rows.forEach(r=>rows.push(r));stars=m.res.stars;}
   if(!m.ok)stars=1;
   stars=clamp(stars,1,3);
   const KT2={tugdrive:'Ladja privezana!',tugtow:'Vleka uspešna!',slalom:'Slalom končan',rescue:'Brodolomec rešen',tour:'Ruta opravljena',sidro:'Sidro drži!'};
-  const title=m.sunk?'Plovilo se je potopilo':!m.ok?'Čas je potekel':(KT2[m.kind]||(m.type==='regatta'?'Regata končana':'Privezani!'));
-  $('result').innerHTML='<div class="box glass"><h2>'+title+'</h2><div class="stars">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div><table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table><div class="bt"><button id="rs-menu">Meni</button><button class="p" id="rs-again">Ponovi</button></div></div>';
-  $('result').classList.remove('hide');
+  KT2.ferry='Trajekt je prispel';KT2.night='Nočna plovba končana';
+  const title=m.res?m.res.title:m.sunk?'Plovilo se je potopilo':!m.ok?'Čas je potekel':(KT2[m.kind]||(m.type==='regatta'?'Regata končana':'Privezani!'));
+  let aw=null;if(!m.awarded&&typeof carAward==='function'){try{aw=m.awarded=carAward(m,stars);}catch(e){aw=null;}}
+  const awH=aw&&GS.mission!=='free'?'<div class="xpl">'+(aw.xp>0?'+'+aw.xp+' XP':'brez XP')+(aw.dailyTxt?' · '+aw.dailyTxt:'')+(aw.up?' · <b>NOV ČIN: '+CAR_RANKS[aw.rank1][0]+'</b>':'')+'</div>'+(aw.newA.length?'<div class="xpa">★ Dosežek: '+aw.newA.join(', ')+'</div>':''):'';
+  $('result').innerHTML='<div class="box glass"><h2>'+title+'</h2><div class="stars">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div>'+awH+'<table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table><div class="bt"><button id="rs-menu">Meni</button><button class="p" id="rs-again">Ponovi</button></div></div>';
+  $('result').classList.remove('hide');m.resShown=true;if(GS.B&&GS.mission!=='tugdrive'){G.camS.mode='orbit';G.camS.orb=Math.PI+GS.B.h*0+0.6;}
   $('rs-again').onclick=()=>{$('result').classList.add('hide');startRun();};
   $('rs-menu').onclick=()=>{$('result').classList.add('hide');openMenu();};
 }
@@ -8782,7 +9308,7 @@ function doStart(){
   makeAI(W);
   if(typeof tugReset==='function')tugReset();
   if(typeof towReset==='function')towReset();
-  GS.ap=null;UI.apTxt=null;
+  GS.ap=null;UI.apTxt=null;GS.fail=null;
   GS.t=0;env.t=0;GS.track=[];GS.depthHist=[];GS.hits=0;GS.dmg=0;GS.capT=0;GS.groundT=0;
   GS.inp={rudder:0,throttle:0,sheet:0.45,thruster:0,bowT:0,sternT:0,sailsUp:true};GS.sheetAuto=0.5;GS.ts=1;
   // začetek: jadrnice z malo hitrosti naprej
@@ -8815,6 +9341,15 @@ function physStep(dt0){
   if(typeof towPre==='function')towPre(B,dt);
   const nt=GS.m&&GS.m.noThr;
   const di=dmgInputs({rudder:inp.rudder,throttle:inp.throttle,thruster:nt?0:inp.thruster,bowT:nt?0:inp.bowT,sternT:nt?0:inp.sternT});
+  {const B0=GS.B,P0=B0.p;if(P0.tmax>0&&!B0.moored){
+    const en=P0.endur||(P0.ship?40:P0.plane>0.5?3:P0.sail?16:8),a=Math.abs(B0.eng);
+    if(B0.fuel==null)B0.fuel=1;
+    B0.fuel=Math.max(0,B0.fuel-(0.03+0.97*Math.pow(a,2.4))/(en*3600)*dt);
+    if(B0.fuel<0.1&&!B0.fuelW1){B0.fuelW1=1;toast('Gorivo pod 10 %',2.4);}
+    if(B0.fuel<=0&&!B0.fuelW2){B0.fuelW2=1;toast('GORIVA JE ZMANJKALO – motor je odpovedal',3.5);}
+  }else if(P0.tmax>0&&B0.moored){B0.fuel=Math.min(1,(B0.fuel==null?1:B0.fuel)+dt*0.008);if(B0.fuel>0.3){B0.fuelW1=0;B0.fuelW2=0;}}}
+  if(GS.B.fuel!=null&&GS.B.fuel<=0){di.throttle=0;di.thruster=0;di.bowT=0;di.sternT=0;}
+  if(GS.fail){if(GS.fail.eng){di.throttle=0;di.thruster=0;di.bowT=0;di.sternT=0;}if(GS.fail.rudLock!=null)di.rudder=GS.fail.rudLock;}
   // podkoraki: pri veliki hitrosti ali časovnem pospešku trup ne sme preskočiti tankih ovir (pomoli, valobrani)
   const spd=Math.hypot(B.gx||0,B.gy||0)+Math.abs(B.w||0)*B.p.len*0.5,nSub=clamp(Math.ceil(spd*dt/0.9),1,10),sdt=dt/nSub;
   let imp=0,hitP=null,hitK=null;
@@ -8910,7 +9445,7 @@ function setupWheel(){
     const rud=B?B.rud:0,rm=B?Math.max(0.2,B.p.rmax):0.6;
     ctx.save();ctx.translate(w/2,h/2);
     ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='rgba(7,11,16,.8)';ctx.fill();
-    ctx.lineWidth=1.5*d;ctx.strokeStyle='rgba(111,227,255,.5)';ctx.stroke();
+    ctx.lineWidth=1.5*d;ctx.strokeStyle='rgba(143,196,212,.5)';ctx.stroke();
     // lok dejanskega položaja krmila (levo rdeče, desno zeleno)
     const sw=clamp(rud/rm,-1,1)*1.7;
     ctx.lineCap='butt';ctx.lineWidth=r*0.06;
@@ -8919,13 +9454,13 @@ function setupWheel(){
     // kolo
     ctx.rotate(UI.wheelAng);
     ctx.lineWidth=r*0.13;ctx.strokeStyle='#1b2530';ctx.beginPath();ctx.arc(0,0,r*0.74,0,TAU);ctx.stroke();
-    ctx.lineWidth=1.2*d;ctx.strokeStyle='rgba(111,227,255,.55)';ctx.beginPath();ctx.arc(0,0,r*0.80,0,TAU);ctx.stroke();ctx.beginPath();ctx.arc(0,0,r*0.67,0,TAU);ctx.stroke();
+    ctx.lineWidth=1.2*d;ctx.strokeStyle='rgba(143,196,212,.55)';ctx.beginPath();ctx.arc(0,0,r*0.80,0,TAU);ctx.stroke();ctx.beginPath();ctx.arc(0,0,r*0.67,0,TAU);ctx.stroke();
     for(let i=0;i<24;i++){const a=i*TAU/24,L=i%2?0.04:0.07;ctx.beginPath();ctx.moveTo(Math.sin(a)*r*0.67,-Math.cos(a)*r*0.67);ctx.lineTo(Math.sin(a)*r*(0.67-L),-Math.cos(a)*r*(0.67-L));ctx.strokeStyle='rgba(233,242,247,.55)';ctx.stroke();}
     for(let i=0;i<3;i++){ctx.save();ctx.rotate(i*TAU/3);ctx.lineWidth=r*0.11;ctx.lineCap='round';ctx.strokeStyle='#243241';ctx.beginPath();ctx.moveTo(0,r*0.1);ctx.lineTo(0,-r*0.66);ctx.stroke();ctx.lineWidth=1.2*d;ctx.strokeStyle='rgba(111,227,255,.6)';ctx.beginPath();ctx.moveTo(0,-r*0.14);ctx.lineTo(0,-r*0.64);ctx.stroke();ctx.restore();}
-    ctx.fillStyle='#10171f';ctx.beginPath();ctx.arc(0,0,r*0.22,0,TAU);ctx.fill();ctx.lineWidth=2*d;ctx.strokeStyle='#ffb000';ctx.stroke();
-    ctx.fillStyle='#ffb000';ctx.fillRect(-r*0.035,-r*0.80,r*0.07,r*0.2);   // oznaka sredine na kolesu
+    ctx.fillStyle='#10171f';ctx.beginPath();ctx.arc(0,0,r*0.22,0,TAU);ctx.fill();ctx.lineWidth=2*d;ctx.strokeStyle='#34e3d0';ctx.stroke();
+    ctx.fillStyle='#34e3d0';ctx.fillRect(-r*0.035,-r*0.80,r*0.07,r*0.2);   // oznaka sredine na kolesu
     ctx.restore();
-    ctx.fillStyle='#6fe3ff';ctx.beginPath();ctx.moveTo(w/2,2*d);ctx.lineTo(w/2-5*d,11*d);ctx.lineTo(w/2+5*d,11*d);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#8fc4d4';ctx.beginPath();ctx.moveTo(w/2,2*d);ctx.lineTo(w/2-5*d,11*d);ctx.lineTo(w/2+5*d,11*d);ctx.closePath();ctx.fill();
   };
 }
 function mkSlider(id,min,max,onchg,opts){
@@ -9218,8 +9753,8 @@ function drawDials(){if(!$('dials').clientWidth)return;
   const row=(k,v,col)=>{ctx.fillStyle='rgba(238,246,243,.55)';ctx.font=(8*d)+'px '+ff;ctx.fillText(k,tx,ty);ctx.fillStyle=col||'#eef6f3';ctx.font='700 '+(12*d)+'px '+ff;ctx.textAlign='right';ctx.fillText(v,w-8*d,ty);ctx.textAlign='left';ty+=ln;};
   row('NAV.',(B.aws/KT).toFixed(0)+' vz','#ffb400');
   row('KOT',Math.abs(Math.round(awa))+'°'+(awa>=0?' D':' L'));
-  row('PRAVI',(env.ws/KT).toFixed(0)+' vz','#6fe3ff');
-  row('IZ',pad3(deg(env.W))+'°','#6fe3ff');ctx.textBaseline='alphabetic';
+  row('PRAVI',(env.ws/KT).toFixed(0)+' vz','#8fc4d4');
+  row('IZ',pad3(deg(env.W))+'°','#8fc4d4');ctx.textBaseline='alphabetic';
 }
 
 /* ---------- osveževanje HUD ---------- */
@@ -9277,10 +9812,10 @@ function drawTape(B){
   const a0=Math.floor((hd-span/2)/step)*step;
   for(let a=a0;a<=hd+span/2+step;a+=step){
     const X=w/2+(a-hd)*ppd,an=((a%360)+360)%360,mj=an%10===0,cd=an%45===0;
-    x.strokeStyle=an%90===0?'#ffb000':'rgba(233,242,247,'+(mj?.85:.4)+')';x.lineWidth=(an%90===0?2:1)*d;
+    x.strokeStyle=an%90===0?'#34e3d0':'rgba(233,242,247,'+(mj?.85:.4)+')';x.lineWidth=(an%90===0?2:1)*d;
     x.beginPath();x.moveTo(X,by);x.lineTo(X,by+h*(cd?0.27:mj?0.19:0.11));x.stroke();
     if(an%lab===0){const nm={0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW'}[an];
-      x.fillStyle=an%90===0?'#ffb000':nm?'rgba(255,205,120,.95)':'rgba(233,242,247,.92)';
+      x.fillStyle=an%90===0?'#34e3d0':nm?'rgba(255,205,120,.95)':'rgba(233,242,247,.92)';
       x.fillText(nm||String(an).padStart(3,'0'),X,by+h*0.29);}
   }
   const mark=(brg,col,shape)=>{if(brg==null)return;let dl=((brg/D2R-hd+540)%360)-180;const off=Math.abs(dl)>span/2-3;
@@ -9289,15 +9824,15 @@ function drawTape(B){
     else if(shape==='w'){x.moveTo(X-s,Y-s);x.lineTo(X+s,Y-s);x.lineTo(X,Y+s*0.8);}
     else{x.moveTo(X,Y-s);x.lineTo(X+s*0.8,Y+s*0.7);x.lineTo(X-s*0.8,Y+s*0.7);}
     x.closePath();off?x.stroke():x.fill();};
-  mark(env.W,'#6fe3ff','w');                       // od kod piha veter
+  mark(env.W,'#8fc4d4','w');                       // od kod piha veter
   mark(B.cog,'#ffffff','t');                       // smer gibanja (COG)
   if(UI.tgtBrg!=null)mark(UI.tgtBrg,'#35e08a','d'); // cilj misije
   if(GS.ap){ // kurzor avtopilota
     let dl=((GS.ap.h/D2R-hd+540)%360)-180;const off=Math.abs(dl)>span/2-4;dl=clamp(dl,-span/2+5,span/2-5);const X=w/2+dl*ppd,s=h*0.17;
     x.fillStyle='#4ad8ff';x.strokeStyle='#4ad8ff';x.lineWidth=2*d;x.beginPath();x.moveTo(X-s,0);x.lineTo(X+s,0);x.lineTo(X+s,by*0.55);x.lineTo(X,by+s*0.9);x.lineTo(X-s,by*0.55);x.closePath();off?x.stroke():x.fill();
     x.globalAlpha=0.45;x.setLineDash([3*d,3*d]);x.beginPath();x.moveTo(X,by+s);x.lineTo(X,h);x.stroke();x.setLineDash([]);x.globalAlpha=1;}
-  x.fillStyle='#ffb000';x.beginPath();x.moveTo(w/2-5*d,0);x.lineTo(w/2+5*d,0);x.lineTo(w/2,by*0.82);x.closePath();x.fill();
-  x.strokeStyle='rgba(255,176,0,.9)';x.lineWidth=2*d;x.beginPath();x.moveTo(w/2,by*0.8);x.lineTo(w/2,by+h*0.2);x.stroke();
+  x.fillStyle='#34e3d0';x.beginPath();x.moveTo(w/2-5*d,0);x.lineTo(w/2+5*d,0);x.lineTo(w/2,by*0.82);x.closePath();x.fill();
+  x.strokeStyle='rgba(52,227,208,.9)';x.lineWidth=2*d;x.beginPath();x.moveTo(w/2,by*0.8);x.lineTo(w/2,by+h*0.2);x.stroke();
   const rot=clamp((B.w/D2R)/(B.p.len>60?2:12),-1,1),bw=Math.abs(rot)*w*0.4;
   x.fillStyle=rot>=0?'#35e08a':'#ff5a4a';x.fillRect(rot>=0?w/2:w/2-bw,h-3.5*d,bw,3*d);
   x.fillStyle='rgba(255,255,255,.35)';x.fillRect(w/2-d*0.5,h-5*d,d,5*d);
@@ -9351,7 +9886,8 @@ function hudUpdate(dt){
   const cu=B.cur||[0,0],cs=Math.hypot(cu[0],cu[1])/KT;$('x-cur').textContent=cs.toFixed(2)+' vz '+pad3(deg(Math.atan2(cu[0],cu[1])))+'°';
   $('x-hs').textContent=GS.Hs.toFixed(1)+' m';$('x-gps').textContent=latlon(B.x,B.y);
   const tod=GS.wx.tod;$('x-tod').textContent=String(Math.floor(tod)).padStart(2,'0')+':'+String(Math.floor((tod%1)*60)).padStart(2,'0');
-  $('x-thr').textContent=Math.round(B.eng*100)+' %';
+  {const P=B.p,el=$('x-thr');if(P.ship){el.textContent=telegraph(GS.inp.throttle)+' · '+Math.round(B.eng*100)+'%';el.style.fontSize='14px';}else{el.textContent=Math.round(B.eng*100)+' %';el.style.fontSize='';}
+   const fu=$('x-fuel'),fc=fu.parentNode.parentNode;fc.style.display=P.tmax>0?'':'none';if(P.tmax>0){const f=B.fuel==null?1:B.fuel;fu.textContent=Math.round(f*100)+' %';fu.style.color=f<0.1?'#ff6a5a':f<0.25?'#ffb454':'';}}
   // slider sinhronizacija (samodejna škota)
   if(GS.set.autoSheet&&B.p.sail)UI.sheet.set(GS.sheetAuto,false);
   UI.thr.set(GS.inp.throttle,false);
@@ -9361,15 +9897,17 @@ function hudUpdate(dt){
   if(B.capsized>0){wm='PREVRNITEV!';bl=true;}else if(GS.groundT>1.2){wm='NASEDLI STE';bl=true;}else if(B.gnd>0.2){wm='NASEDANJE!';bl=true;}else if(B.depth<B.p.draft*(B.p.ship?1.1:1.5)){wm='PLITVO';bl=true;}
   else if(GS.out){wm='VRNITE SE NA PODROČJE';bl=true;}
   else if(B.luff&&B.p.sail&&GS.inp.sailsUp&&Math.hypot(B.vx,B.vy)<1.5){wm='JADRA FRFOTAJO';}
+  if(!wm&&GS.m&&GS.m.warn&&!GS.m.done){wm=GS.m.warn;bl=true;}
   const wel=$('warn');wel.textContent=wm;wel.classList.toggle('blink',bl);
   // misija
   const m=GS.m;
   if(m&&m.type!=='free'&&!m.done){
     let t='',s='',target=null;
-    if((m.type==='regatta'||m.type==='kanal')&&m.gate<m.marks.length){const k=m.marks[m.gate],dd=Math.hypot(k.x-B.x,k.y-B.y);t=(k.name||'Prehod')+' · '+(m.gate+1)+'/'+m.marks.length;s=(dd>=1000?(dd/1000).toFixed(2)+' km':Math.round(dd)+' m')+' · '+pad3(deg(bearingTo(k.x,k.y)))+'° · '+(m.limit?'ostane '+fmtTime(Math.max(0,m.limit-m.time)):fmtTime(m.time));target=bearingTo(k.x,k.y);}
+    if((m.type==='regatta'||m.type==='kanal')&&m.gate<m.marks.length){const k=m.marks[m.gate],dd=Math.hypot(k.x-B.x,k.y-B.y);t=(k.name||'Prehod')+' · '+(m.gate+1)+'/'+m.marks.length;s=(dd>=1000?(dd/1000).toFixed(2)+' km':Math.round(dd)+' m')+' · '+pad3(deg(bearingTo(k.x,k.y)))+'° · '+(m.limit&&m.kind!=='ferry'?'ostane '+fmtTime(Math.max(0,m.limit-m.time)):fmtTime(m.time))+(m.kind==='ferry'?ferryHud(m,B):'');target=bearingTo(k.x,k.y);}
     else if(m.type==='tugd'&&m.ship&&m.bm){const bm=m.bm,S=m.ship.B,dsh=Math.hypot(S.x-B.x,S.y-B.y);t=m.tugtow?({dock:'Vleka ladje brez pogona',out:'Odvlecite ladjo na označeno mesto',boat:'Vleka plovila v okvari'})[m.variant]+(TOW.on?' · vrv zavezana':' · zavežite vrv (G)'):'Pomoč ladji · remorker';
       s=(dsh>120?'ladja '+Math.round(dsh)+' m · ':'')+'do keja '+Math.round(bm.dist)+' m · odmik '+bm.lat.toFixed(1)+' m · kot '+(deg(bm.dh)>=0?'+':'')+Math.round(deg(bm.dh))+'° · '+(bm.sp/KT).toFixed(1)+' vz'+(m.push>0?' · POTISK':'');
       target=dsh>120?bearingTo(S.x,S.y):bearingTo(m.sb.x,m.sb.y);if(m.hold>0)s='DRŽITE… '+(m.hold/2.2*100|0)+' %';}
+    else if(m.type==='scr'){const h=ms2Hud(m,B);t=h.t;s=h.s;target=h.tgt==null?null:h.tgt;}
     else if(m.berth){const bm=m.bm||berthMetrics(m.berth);t='Privez – '+({bocno:'bočno',premcno:'s premcem',krmno:'s krmo'})[GS.mooring||'bocno'];
       s=Math.round(bm.dist)+' m · odmik '+bm.lat.toFixed(1)+' m · kot '+(deg(bm.dh)>=0?'+':'')+Math.round(deg(bm.dh))+'° · '+fmtTime(m.time);target=bearingTo(m.berth.x,m.berth.y);
       if(m.hold>0)s='DRŽITE POLOŽAJ… '+(m.hold/1.6*100|0)+' %';}
@@ -9469,9 +10007,10 @@ function setupKeys(){
       case'KeyR':G.camS.yaw=0;G.camS.pitch=0.22;G.camS.dist=1;break;
       case'KeyP':case'Escape':openMenu();break;
       case'KeyN':toggleAnchor();break;
+      case'KeyF':$('hud').classList.toggle('hide');if(!$('hud').classList.contains('hide'))hudUpdate(0.016);break;
       case'KeyG':if(typeof towToggle==='function')towToggle();break;
-      case'BracketLeft':if(typeof towLen==='function')towLen(-6);break;
-      case'BracketRight':if(typeof towLen==='function')towLen(6);break;
+      case'BracketLeft':if(B&&B.anchor&&!(typeof TOW!=='undefined'&&TOW.on)){anchorChain(-1);anchorBtnTxt();}else if(typeof towLen==='function')towLen(-6);break;
+      case'BracketRight':if(B&&B.anchor&&!(typeof TOW!=='undefined'&&TOW.on)){anchorChain(1);anchorBtnTxt();}else if(typeof towLen==='function')towLen(6);break;
       case'Backslash':if(typeof towCalm==='function')towCalm();break;
       case'KeyH':hornPress(true);break;
       case'KeyB':if(typeof vhfToggle==='function')vhfToggle();break;
@@ -9493,7 +10032,11 @@ function zoomCam(s){
   else if(GS.cam==='chase'||GS.cam==='sub')G.camS.dist=clamp(G.camS.dist*(s>0?1.12:0.89),0.35,3);
   if(UI.panelBig==='chart')UI.chartMpp=clamp(UI.chartMpp*(s>0?1.25:0.8),0.2,40);
 }
-function toggleAnchor(){const B=GS.B;if(B.anchor){B.anchor=null;toast('Sidro dvignjeno',1.2);$('b-anchor').classList.remove('on');}else{B.anchor={x:B.x,y:B.y,L:Math.max(12,B.depth*4+8)};toast('Sidro spuščeno',1.2);$('b-anchor').classList.add('on');}}
+function anchorNew(B){const q=0.85+0.3*((Math.sin(B.x*0.013+B.y*0.017)*43758.5453)%1+1)%1;return {x:B.x,y:B.y,L:Math.max(12,(B.depth+2)*4),q,drag:false};}
+function anchorChain(dir){const B=GS.B;if(!B||!B.anchor)return;const a=B.anchor,d=Math.max(3,B.depth+2),sc=a.L/d,steps=[3,4,5,6,8,10],cur=steps.reduce((bi,v,i)=>Math.abs(v-sc)<Math.abs(steps[bi]-sc)?i:bi,0);let ni=dir>0?Math.min(steps.length-1,cur+1):dir<0?Math.max(0,cur-1):(cur>=steps.length-1?1:cur+1);const nx=steps[ni];a.L=Math.max(10,d*nx);toast('Veriga '+nx+':1 · '+Math.round(a.L)+' m',1.6);}
+function anchorBtnTxt(){const b=$('b-anchor'),B=GS.B;if(!b||!B)return;b.textContent=B.anchor?('Sidro '+Math.round(B.anchor.L/Math.max(3,B.depth+2))+':1'):'Sidro';}
+function telegraph(v){const a=Math.abs(v);if(a<0.06)return 'STOP';const w=a>0.8?'POLNA':a>0.52?'POL':a>0.25?'POČASI':'ZELO POČ.';return w+(v>0?' NAPREJ':' NAZAJ');}
+function toggleAnchor(){const B=GS.B;if(B.anchor){B.anchor=null;toast('Sidro dvignjeno',1.2);$('b-anchor').classList.remove('on');}else{B.anchor=anchorNew(B);toast('Sidro spuščeno · veriga '+Math.round(B.anchor.L)+' m (dolg pritisk na SIDRO ali tipki [ ] = dolžina verige)',2.2);$('b-anchor').classList.add('on');}anchorBtnTxt();}
 function toggleAuto(){if(!GS.B.p.sail)return;GS.set.autoSheet=!GS.set.autoSheet;GS.sheetAuto=GS.inp.sheet;$('b-auto').classList.toggle('on',GS.set.autoSheet);toast(GS.set.autoSheet?'Samodejna škota':'Ročna škota',1.1);}
 function toggleSails(){if(!GS.B.p.sail)return;GS.inp.sailsUp=!GS.inp.sailsUp;$('b-sail').classList.toggle('on',!GS.inp.sailsUp);toast(GS.inp.sailsUp?'Jadra dvignjena':'Jadra spuščena',1.2);}
 function togglePanel(id){
@@ -9541,7 +10084,7 @@ function setupHud(){
   $('b-cam').onclick=()=>cycleCam();
   $('b-snd').onclick=()=>{GS.set.sound=!GS.set.sound;AU.init();$('b-snd').classList.toggle('on',GS.set.sound);saveState();};
   $('b-snd').classList.toggle('on',GS.set.sound);
-  $('b-ts').onclick=()=>{GS.ts=GS.ts>=4?1:GS.ts*2;$('b-ts').textContent='×'+GS.ts;$('b-ts').classList.toggle('on',GS.ts>1);toast('Hitrost simulacije ×'+GS.ts,1.1);};$('b-anchor').onclick=()=>toggleAnchor();$('b-sx').onclick=()=>{UI.sailShow=!UI.sailShow;syncSailCtl();};$('b-tow').onclick=()=>towToggle();$('b-auto').onclick=()=>toggleAuto();$('b-sail').onclick=()=>toggleSails();
+  $('b-ts').onclick=()=>{GS.ts=GS.ts>=4?1:GS.ts*2;$('b-ts').textContent='×'+GS.ts;$('b-ts').classList.toggle('on',GS.ts>1);toast('Hitrost simulacije ×'+GS.ts,1.1);};(()=>{const b=$('b-anchor');let tm=0,lp=false;b.addEventListener('pointerdown',()=>{lp=false;clearTimeout(tm);tm=setTimeout(()=>{if(GS.B&&GS.B.anchor){lp=true;anchorChain();anchorBtnTxt();}},520);});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(tm)));b.onclick=()=>{if(lp){lp=false;return;}toggleAnchor();};})();$('b-sx').onclick=()=>{UI.sailShow=!UI.sailShow;syncSailCtl();};$('b-tow').onclick=()=>towToggle();$('b-auto').onclick=()=>toggleAuto();$('b-sail').onclick=()=>toggleSails();
   {const hb=$('b-horn');const dn=e=>{e.preventDefault();hornPress(true);try{hb.setPointerCapture(e.pointerId);}catch(_){}},up=()=>hornPress(false);hb.addEventListener('pointerdown',dn);hb.addEventListener('pointerup',up);hb.addEventListener('pointercancel',up);hb.addEventListener('lostpointercapture',up);}
   $('b-vhf').onclick=()=>{AU.init();if(typeof vhfToggle==='function')vhfToggle();};$('b-hull').onclick=()=>{if(typeof hullToggle==='function')hullToggle();};
   $('b-ctr').onclick=()=>{apOff();G.camS.yaw=0;G.camS.pitch=0.22;G.camS.dist=1;GS.inp.rudder=0;UI.wheelAng=0;GS.inp.throttle=0;};
@@ -9606,22 +10149,23 @@ function previewSetup(){
 }
 function buildMenu(){
   const m=$('menu');
-  m.innerHTML='<div id="mscroll"><h1 class="logo">Krmar <em>2</em></h1><div class="sub">Simulator plovbe · jadrnice · motorni čolni · ladje</div>'
-   +'<div class="sec">Plovilo</div><div class="pills" id="m-cats"></div><div class="row" id="m-vessels"></div><div id="m-vnote"></div><div id="m-load"></div>'
+  m.innerHTML='<div id="mscroll"><h1 class="logo"><svg class="lm" viewBox="0 0 64 64"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9c9d1"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#a9bcc6"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bf0e2"/><stop offset="1" stop-color="#6bf0e2" stop-opacity="0"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="#07222d" stroke="#34e3d0" stroke-opacity=".55" stroke-width="1.6"/><path d="M32 3.5l3 5h-6z" fill="#ffb454"/><path d="M26 46Q22 54 17 60M38 46Q42 54 47 60M32 46V62" stroke="url(#lg2)" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M32 12C36 19 39 27 38.8 36L38.3 47Q32 49.2 25.7 47L25.2 36C25 27 28 19 32 12Z" fill="url(#lg1)"/><rect x="28.4" y="39" width="7.2" height="5.4" rx="1.2" fill="#0e2f3d"/></svg><span class="lt">ADRIA<small>POMORSKI SIMULATOR</small></span></h1><div class="sub">Jadrnice · motorni čolni · tovorne ladje · pristanišča</div>'
+   +'<div id="m-career"></div><div class="sec">Plovilo</div><div class="pills" id="m-cats"></div><div class="row" id="m-vessels"></div><div id="m-vnote"></div><div id="m-load"></div>'
    +'<div class="sec">Zemljevid</div><div class="row" id="m-maps"></div>'
    +'<div class="sec">Naloga</div><div class="pills" id="m-missions"></div><div class="pills" id="m-moor"></div><div class="note" id="m-note"></div>'
    +'<div class="sec">Vreme in čas</div><div class="pills" id="m-presets"></div><div id="m-wx"></div>'
-   +'<div class="sec">Nastavitve</div><div id="m-set"></div><div class="note">Upravljanje: kolo ali A/D · plin ↑/↓ · škota W/S · kamera C · karta M · sidro N · jadra U · pavza P.</div><div style="height:24px"></div></div>'
+   +'<div class="sec">Nastavitve</div><div id="m-set"></div><div class="note">Upravljanje: kolo ali A/D · plin ↑/↓ · škota W/S · kamera C · karta M · sidro N · dolžina verige [ ] · jadra U · fotografski način F · pavza P.</div><div style="height:24px"></div></div>'
    +'<div id="mbar"><button class="go2 hide" id="m-resume">Nadaljuj</button><button class="go" id="m-go">Vozi</button></div>';
-  $('m-go').onclick=()=>{AU.init();startRun();};
+  $('m-go').onclick=()=>{GS.daily=null;AU.init();startRun();};
   $('m-resume').onclick=()=>{AU.init();GS.screen='play';GS.paused=false;closeMenuUI();$('hud').classList.remove('hide');G.camS.mode=GS.cam;G.camS.init=false;};
   buildMenuState();
 }
-const MIS_DEF={free:'Prosta plovba',regatta:'Regata',berth:'Privezovanje',kanal:'Kanal in privez',slalom:'Slalom',rescue:'Človek čez krov',tour:'Obalna ruta (čas)',sidro:'Sidranje',iala:'Oznake IALA',fog:'Kanal v megli',tugb:'Privez z remorkerji',tugdrive:'Remorker: pomoč ladji',tugtow:'Remorker: vleka na vrv'};
+const MIS_DEF={free:'Prosta plovba',regatta:'Regata',berth:'Privezovanje',kanal:'Kanal in privez',slalom:'Slalom',rescue:'Reševanje brodolomca',tour:'Obalna ruta (čas)',sidro:'Sidranje',iala:'Oznake IALA',fog:'Kanal v megli',tugb:'Privez z remorkerji',imo:'IMO manevrski testi',mob:'Človek čez krov (MOB)',night:'Nočna plovba',basin:'Obračalni bazen',blackout:'Izpad motorja',storm:'Nevihtno sidranje',ferry:'Trajekt po urniku',tugdrive:'Remorker: pomoč ladji',tugtow:'Remorker: vleka na vrv'};
 function misName(k){return (PORT_MAPS.indexOf(GS.map)>=0)&&k==='kanal'?'Vplutje v luko':MIS_DEF[k];}
-function missionsFor(map){return({zaliv:['free','iala','regatta','slalom','rescue','tour','sidro'],marina:['berth','free'],kanal:['kanal','fog','free'],odprto:['free','iala','regatta','slalom','rescue','tour','sidro'],luka:['kanal','berth','tugb','tugdrive','tugtow','fog','free'],koper:['kanal','berth','tugb','tugdrive','tugtow','fog','free'],trst:['kanal','berth','tugb','tugdrive','tugtow','fog','free'],rijeka:['kanal','berth','tugb','tugdrive','tugtow','fog','free'],slo:['free','tour','berth','iala','regatta','slalom','rescue','sidro']})[map]||['free'];}
+function missionsFor(map){return({zaliv:['free','iala','regatta','slalom','rescue','tour','ferry','night','sidro','storm','basin','blackout','mob','imo'],marina:['berth','free'],kanal:['kanal','fog','blackout','free'],odprto:['free','iala','regatta','slalom','rescue','tour','ferry','night','sidro','storm','basin','blackout','mob','imo'],luka:['kanal','berth','tugb','tugdrive','tugtow','fog','blackout','storm','free'],koper:['kanal','berth','tugb','tugdrive','tugtow','fog','blackout','storm','free'],trst:['kanal','berth','tugb','tugdrive','tugtow','fog','blackout','storm','free'],rijeka:['kanal','berth','tugb','tugdrive','tugtow','fog','blackout','storm','free'],slo:['free','tour','ferry','berth','iala','regatta','slalom','rescue','sidro','storm','basin','blackout','imo']})[map]||['free'];}
 function specLine(id){const P=VESSELS[id];const vt=(P.vspec||P.vtop*1)/KT;return '<div class="sp"><span>'+P.len+' m</span><span>'+Math.round((P.vkt||(P.sail?9:P.vtop/KT)))+' vz</span></div>';}
 function buildMenuState(){
+  if(typeof carRender==='function')carRender();
   if(!$('m-vessels'))return;
   const cats=[{id:'small',n:'Čolni in jadrnice',ids:SMALL_LIST}];if(SHIPS_OK&&SHIP_LIST.length)cats.push({id:'ships',n:'Ladje',ids:SHIP_LIST});
   if(!GS.cat)GS.cat=SHIPS_OK&&SHIP_LIST.indexOf(GS.vessel)>=0?'ships':'small';
@@ -9643,7 +10187,7 @@ function buildMenuState(){
   $('m-missions').querySelectorAll('.pill').forEach(b=>b.onclick=()=>{GS.mission=b.dataset.k;GS.dirty=true;buildMenuState();saveState();});
   $('m-moor').innerHTML=(GS.map==='marina'&&GS.mission==='berth')?[['bocno','Bočno'],['premcno','S premcem'],['krmno','S krmo']].map(a=>'<button class="pill'+(GS.mooring===a[0]?' sel':'')+'" data-o="'+a[0]+'">'+a[1]+'</button>').join(''):'';
   $('m-moor').querySelectorAll('.pill').forEach(b=>b.onclick=()=>{GS.mooring=b.dataset.o;GS.dirty=true;reloadPreview();});
-  const notes2={iala:'Plovba po pomorskih oznakah: kardinalne oznake obplujte po strani, ki jo pove ime (severna: po severni strani), nato osamljeno nevarnost in novo nevarnost (Racon D). Poglejte karto in luči.',slalom:'Osem vrat v siku. Vsaka vrata prepluti v pravi smeri, čim hitreje in brez trkov.',rescue:'Oseba v vodi! Plujte do oznake, ustavite ob njej (pod 2,5 vozla) in se vrnite domov.',tour:'Pet točk okoli zaliva na čas. Načrtujte pot po vetru in tokovih ter se vrnite v izhodišče.',sidro:'Priplujte na označeno sidrišče in spustite sidro. Plovilo mora obstati znotraj kroga.',fog:'Plovni kanal v gosti megli. Vidljivost je zelo majhna: uporabljajte radar, karto in kompas.',tugdrive:'Vi ste kapitan remorkerja. Ladja brez krmila drsi proti keju; AI remorkerji pomagajo le delno. Z nosom potiskajte njen bok (plin naprej, ob trupu) in jo pripeljite v označeno mesto.',tugb:'Ladja nima delujočih potisnikov. Privez opravite le z remorkerji (gumbi REMORKERJI, tipke 1–6).'};
+  const notes2={mob:'Plujete, ko nekdo pade v morje. Obrnite, vrnite se k njemu in se ustavite ob njem (skoraj brez hitrosti glede nanj, v oranžnem krogu). Veter ga nosi stran – manever po Williamsonu ali ustavitev proti vetru.',night:'Obalna tura ponoči: orientacija z lučmi, radarjem in zemljevidom. Vidljivost je omejena.',imo:'Standardni IMO preizkusi (MSC.137): krožnica s krmilom do konca (napredek ≤4,5 L, taktični premer ≤5 L), cik-cak 10°/10° (prekoračitvi kota) in nujna ustavitev (pot ≤15 L). Mirno vreme, brez toka. Za motorna plovila in ladje.',basin:'Obrnite plovilo za 180° v krogu, ki je le malo večji od njega – potisniki, vzvratni plin in krmilo. Rob kroga ne sme biti prekoračen.',blackout:'Med plovbo odpove motor ali se zaklene krmilo. Pomislite na sidro, globino in promet – plovilo mora obstati na sidru, ne da bi nasedlo.',storm:'Priplujte na sidrišče, spustite sidro in zdržite 4 minute v viharnem vetru. Daljša veriga drži bolje: dolg pritisk na gumb SIDRO ali tipka ] podaljša verigo (razmerje 4:1 → 5:1 → 6:1 → 8:1).',ferry:'Obalna proga po urniku: pridite pravočasno in brez ostrih zasukov, da potniki ne bodo imeli težav.',iala:'Plovba po pomorskih oznakah: kardinalne oznake obplujte po strani, ki jo pove ime (severna: po severni strani), nato osamljeno nevarnost in novo nevarnost (Racon D). Poglejte karto in luči.',slalom:'Osem vrat v siku. Vsaka vrata prepluti v pravi smeri, čim hitreje in brez trkov.',rescue:'Oseba v vodi! Plujte do oznake, ustavite ob njej (pod 2,5 vozla) in se vrnite domov.',tour:'Pet točk okoli zaliva na čas. Načrtujte pot po vetru in tokovih ter se vrnite v izhodišče.',sidro:'Priplujte na označeno sidrišče in spustite sidro. Plovilo mora obstati znotraj kroga.',fog:'Plovni kanal v gosti megli. Vidljivost je zelo majhna: uporabljajte radar, karto in kompas.',tugdrive:'Vi ste kapitan remorkerja. Ladja brez krmila drsi proti keju; AI remorkerji pomagajo le delno. Z nosom potiskajte njen bok (plin naprej, ob trupu) in jo pripeljite v označeno mesto.',tugb:'Ladja nima delujočih potisnikov. Privez opravite le z remorkerji (gumbi REMORKERJI, tipke 1–6).'};
   const notes={free:'Brez cilja. Raziskujte, preizkusite vreme in plovilo.',regatta:'Obpluti tri boje glede na smer vetra in nazaj v cilj.',berth:((PORT_MAPS.indexOf(GS.map)>=0)?{bocno:'Privežite ladjo ob označeno mesto ob keju. Zavirajte zgodaj (ladja potrebuje stotine metrov), bočni potisnik deluje le pod ~3 vozli.'}:{bocno:'Privežite vzporedno z obalo v označeno vrzel.',premcno:'Privežite s premcem proti pomolu v označeno vrzel.',krmno:'Privežite s krmo proti obali (krmno) – vzvratno!'})[GS.mooring]||'',kanal:(GS.map==='koper'?'Skozi 6 prehodov po plovnem kanalu v bazen starega Kopra in privez ob kej. Remorkerji vam pomagajo, pazite na promet.':GS.map==='luka'?'Skozi 5 prehodov po plovnem kanalu, mimo valobrana v bazen in privez ob kej. Pazite na promet.':'Skozi 7 prehodov v kanalu (tok!) do pristanišča in privez ob pomol.')};
   $('m-note').textContent=notes2[GS.mission]||notes[GS.mission]||'';
   $('m-presets').innerHTML=Object.keys(PRESETS).map(k=>'<button class="pill" data-p="'+k+'">'+PRESETS[k].n+'</button>').join('')+'<button class="pill rnd" id="m-rnd">Naključna napoved</button>';
@@ -9704,7 +10248,7 @@ function buildSet(){
    +'<label class="chk"><input type="checkbox" id="s-crew"'+(s.crew!==false?' checked':'')+'> Animirana posadka na ladjah</label>'
    +'<label class="chk"><input type="checkbox" id="s-dmgp"'+(s.dmgP!==0?' checked':'')+'> Trajne poškodbe v prosti vožnji (shrani se po zaprtju)</label>'
    +'<div class="pills"><button class="pill" id="s-svc">Servis: popravi vsa plovila</button></div>'
-   +(typeof GTA!=='undefined'?'<label class="chk"><input type="checkbox" id="s-gta"'+(s.gta?' checked':'')+'> Filmski slog (GTA IV)</label>':'');
+   +(typeof GTA!=='undefined'?'<label class="chk"><input type="checkbox" id="s-gta"'+(s.gta?' checked':'')+'> Filmski slog (HDR · bloom · ACES)</label>':'');
   const dn={easy:'Šibkejši veter in tok, milejši trki. Za učenje.',norm:'Poln vpliv vetra, tokov in valov.',real:'Močnejši vpliv vetra in tokov, trki bolj poškodujejo plovilo.'};
   $('m-dfn').textContent=dn[s.diff||'norm'];
   el.querySelectorAll('#m-df .pill').forEach(b=>b.onclick=()=>{s.diff=b.dataset.d;buildSet();saveState();});
@@ -9784,6 +10328,7 @@ function frame(ts){
       G.update(dt,{t:env.t,wv:GS.wv,sailsUp:true,shake:0,menuShift:0.2});
     }else{
       if(!GS.paused){acc+=dt;let n=0;while(acc>=1/60&&n<12){physStep(1/60);acc-=1/60;n++;}if(n>=12)acc=Math.min(acc,1/60);updateInputs(dt);}
+      if(GS.m&&GS.m.resShown&&!GS.m.noOrbit)G.camS.orb=(G.camS.orb||0)+dt*0.16;
       BR.update(dt);VHF.update(dt);
       G.update(dt,{t:env.t,wv:GS.wv,sailsUp:GS.inp.sailsUp,shake:shakeT>0?shakeA*shakeT*2:0});
       hudUpdate(dt);AU.update(dt);
