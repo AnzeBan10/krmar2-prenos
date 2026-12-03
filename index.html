@@ -492,7 +492,7 @@ body.sailhide #b-sail,body.sailhide #b-auto,body.sailhide #sl-sheet{display:none
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v10.20';window.APP_BUILD="29937381";
+window.APP_VER='v10.21';window.APP_BUILD="29938163";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -4453,6 +4453,7 @@ function dmgRecalc(B){let h=B.hullG||0;for(const d of B.dm)h+=d.hd;B.hullD=Math.
    Za negibne ovire (kopno, pomol, skala) je faktor 1, torej enako kot prej. Premec (trkalna pregrada) je trdnejši od boka. */
 function dmgImpact(v,hp,kind,other){
   const B=GS.B;if(!B||B.sunk)return;if(!B.dmgInit)dmgInit(B);
+  if(kind==='boat'&&other&&hp&&typeof dmgfxOther==='function'){try{dmgfxOther(other,hp,v,B);}catch(er){}}
   const P=B.p,M=DMAT[B.mat]||DMAT.steel,L=P.len,tg=P.id==='tug';
   const vf=(tg?1.9:P.ship?0.83:1)*(1-0.004*Math.min(60,B.hullD))*(kind==='rock'?0.85:1);
   const loc=dmgHitLoc(B,hp,kind);
@@ -4463,7 +4464,7 @@ function dmgImpact(v,hp,kind,other){
   }
   const fk={bow:0.82,side:1.08,stern:0.95,bottom:1}[loc.face]||1;
   const ve=v*mk*fk,x=ve/vf,dd=dmgDiff();
-  if(x<M.sc*0.75)return;
+  if(x<M.sc*0.45)return;
   const v0=tg?2.6:P.ship?1.1:1.3,v1=tg?5.5:P.ship?3.0:3.6;
   const s=clamp((ve-v0)/(v1-v0),0,1.6)*dd,rd=clamp(0.12+0.02*L,0.18,3.5);
   const dent=M.k;
@@ -5131,7 +5132,39 @@ function waterGeo(){
   for(let j=0;j<NR;j++)for(let i=0;i<NA;i++){const a=j*(NA+1)+i,b=a+1,c=a+NA+1,d=c+1;idx.push(a,b,c,b,d,c);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);return g;
 }
-const WATER_VS=`
+const WK_GLSL=`
+uniform vec4 uK[4],uKP[4];uniform float uKN;
+float wkq(float x){return x*x;}
+vec2 wk1(vec2 w,vec4 a,vec4 p){
+  float L=p.x,Bm=p.y,U=p.z,Ab=p.w;
+  vec2 d=w-a.xy;float f=dot(d,a.zw),v=d.x*a.w-d.y*a.z;
+  float s=0.5*L-f,av=abs(v),sc=max(s,0.);
+  if(s>14.*L+150.||s<-0.45*L-8.||av>0.45*sc+1.4*Bm+0.5*L)return vec2(0.);
+  // 1) premčni val: grba vode tik pred in ob premcu (voda, ki jo trup riva pred seboj)
+  float hb=Ab*exp(-wkq((s+0.03*L)/(0.085*L+1.5)))*exp(-wkq(v/(0.42*Bm+1.5)));
+  // 2) udor ob bokih trupa (vodni stolp se spusti ob ladji)
+  float tr=-0.30*Ab*smoothstep(0.04*L,0.22*L,s)*(1.-smoothstep(0.75*L,1.2*L,s))*exp(-wkq((av-0.62*Bm)/(0.5*Bm+1.5)));
+  // 3) Kelvinov klin: razhajajoči se valovi vzdolž roba klina (kot 19,5°), izhajajo iz premca
+  float lamC=clamp(3.14*U*U/9.81,5.,70.);
+  float wedge=0.5*Bm+0.3536*sc;
+  float ridge=exp(-wkq((av-wedge)/(0.09*sc+0.30*Bm+1.2)));
+  float envC=smoothstep(0.02*L,0.35*L,s)*exp(-s/(8.*L+70.));
+  float hc=0.62*Ab*ridge*envC*(0.55+0.45*cos(6.2832*sc/lamC));
+  // 4) prečni valovi med robovoma klina za krmo (dolžina vala 2πU²/g)
+  float lamT=clamp(6.2832*U*U/9.81,6.,90.);
+  float inside=1.-smoothstep(0.35*wedge,0.95*wedge,av);
+  float envT=smoothstep(0.55*L,1.5*L,s)*exp(-s/(5.*L+50.));
+  float ht=0.40*Ab*inside*envT*cos(6.2832*(sc-L)/lamT);
+  float fo=clamp(hb/Ab*1.1,0.,1.)+0.5*ridge*smoothstep(0.02*L,0.10*L,s)*(1.-smoothstep(0.22*L,0.6*L,s))+0.42*ridge*smoothstep(0.15*L,0.45*L,s)*(1.-smoothstep(0.9*L,2.2*L,s));
+  return vec2(hb+tr+hc+ht,clamp(fo,0.,1.));
+}
+vec2 wkAll(vec2 w){
+  vec2 r=vec2(0.);
+  for(int i=0;i<4;i++){if(float(i)<uKN){r+=wk1(w,uK[i],uKP[i]);}}
+  return vec2(r.x,min(r.y,1.));
+}
+`;
+const WATER_VS=WK_GLSL+`
 uniform vec4 uW[6];uniform float uWL[6];uniform vec3 uCenter,uCam;varying vec3 vWorld;
 uniform sampler2D uShl;uniform vec4 uShI;uniform vec2 uShS;
 float shlF(vec2 w){if(uShI.w<0.5)return 1.;vec2 uv=(vec2(w.x-uShI.x,w.y-uShI.y)/uShI.z+0.5)/uShS;return texture2D(uShl,clamp(uv,vec2(0.002),vec2(0.998))).r;}
@@ -5140,9 +5173,10 @@ void main(){
   float wx=p.x,wy=-p.z,dist=distance(p.xz,uCam.xz),h=0.;
   for(int i=0;i<6;i++){float fade=1.-smoothstep(uWL[i]*14.,uWL[i]*45.,dist);float s=0.5+0.5*sin(uW[i].x*wx+uW[i].y*wy+uW[i].w);h+=uW[i].z*fade*2.*(s*s-0.375);}   // ostrejši grebeni (enako kot waveH v phys2.js)
   h*=shlF(vec2(wx,wy));
+  if(uKN>0.5)h+=wkAll(vec2(wx,wy)).x*(1.-smoothstep(160.,650.,length(vec2(wx-uCam.x,-wy-uCam.z))));
   p.y=h;vWorld=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
 }`;
-const WATER_FS=GLSL_COMMON+`
+const WATER_FS=GLSL_COMMON+WK_GLSL+`
 uniform vec4 uW[6];uniform float uWL[6];uniform vec3 uCam,uDeep,uShallow,uBodyLight,uFogCol;
 uniform float uRip,uWhite,uHs,uHo,uFogD,uQ,uUnder,uPxA;
 uniform sampler2D uDepth;uniform vec4 uDInfo;uniform vec2 uDSize;
@@ -5175,6 +5209,13 @@ void main(){
   vec2 r3=vec2(vn(Pw.xz*0.23+uTime*vec2(0.11,0.05)),vn(Pw.xz*0.29+vec2(3.,7.)-uTime*vec2(0.07,0.12)))-0.5;
   vec2 r4=vec2(vn(Pw.xz*0.55-uTime*vec2(0.15,-0.08)+vec2(5.,1.)),vn(Pw.xz*0.61+uTime*vec2(0.06,0.17)+vec2(2.,9.)))-0.5;
   g+=(r3*0.14+r4*0.11)*rf3*(0.55+0.45*uRip)*(0.7+0.6*gust);
+  float wkFo=0.;
+  if(uKN>0.5){
+    vec2 w0=vec2(wx,wy);vec2 wA=wkAll(w0);float ee=0.45;
+    float wdx=wkAll(w0+vec2(ee,0.)).x-wkAll(w0-vec2(ee,0.)).x,wdy=wkAll(w0+vec2(0.,ee)).x-wkAll(w0-vec2(0.,ee)).x;
+    float wf=1.-smoothstep(2.5,16.,foot);
+    g+=vec2(wdx,wdy)/(2.*ee)*wf;hh+=wA.x*wf;wkFo=wA.y*wf;
+  }
   vec3 N=normalize(vec3(-g.x,1.,g.y));
   vec2 uvd=(vec2(wx-uDInfo.x,wy-uDInfo.y)/uDInfo.z+0.5)/uDSize;
   float depth=60.;
@@ -5229,6 +5270,7 @@ void main(){
   float shore=(1.-smoothstep(0.04,1.3,depth))*smoothstep(0.,0.1,depth);
   float sw=0.5+0.5*sin(depth*10.-uTime*1.7+vn(Pw.xz*0.7)*6.);
   foam+=shore*(0.3+0.7*sw)*(0.55+0.45*vn(Pw.xz*2.1+uTime*0.1))*near;
+  if(wkFo>0.01){float wn=vn(Pw.xz*1.9+uTime*0.3)*0.55+vn(Pw.xz*5.3-uTime*0.45)*0.45;foam+=smoothstep(0.42,0.95,wkFo*(0.35+0.95*wn))*(0.7+0.3*wn);}
   foam=clamp(foam,0.,1.);
   body=mix(body,vec3(0.92,0.96,0.98)*uBodyLight*1.3,foam);
   float a2=max(a,foam),F2=F*(1.-foam*0.85);
@@ -5325,7 +5367,7 @@ G.init=function(canvas,o){
   const sc=G.sun.shadow.camera;sc.left=-60;sc.right=60;sc.top=60;sc.bottom=-60;sc.near=1;sc.far=500;G.sun.shadow.bias=-0.0006;G.sun.shadow.normalBias=0.04;
   // voda
   const wu=Object.assign({},SKYU,{
-    uW:{value:Array.from({length:6},()=>new THREE.Vector4())},uWL:{value:new Array(6).fill(20)},uCenter:{value:new THREE.Vector3()},uCam:{value:new THREE.Vector3()},
+    uK:{value:Array.from({length:4},()=>new THREE.Vector4())},uKP:{value:Array.from({length:4},()=>new THREE.Vector4())},uKN:{value:0},uW:{value:Array.from({length:6},()=>new THREE.Vector4())},uWL:{value:new Array(6).fill(20)},uCenter:{value:new THREE.Vector3()},uCam:{value:new THREE.Vector3()},
     uDeep:{value:new THREE.Color(0.008,0.05,0.09)},uShallow:{value:new THREE.Color(0.06,0.3,0.3)},uBodyLight:{value:new THREE.Color(1,1,1)},uFogCol:{value:new THREE.Color(0.6,0.7,0.8)},
     uRip:{value:0.5},uWhite:{value:0},uHs:{value:0.5},uHo:{value:0.5},uShl:{value:null},uShI:{value:new THREE.Vector4(0,0,1,0)},uShS:{value:new THREE.Vector2(1,1)},uFogD:{value:0.0004},uQ:{value:1},uUnder:{value:0},uPxA:{value:0.001},uDepth:{value:null},uDInfo:{value:new THREE.Vector4()},uDSize:{value:new THREE.Vector2(1,1)}});
   G.wu=wu;
@@ -5799,6 +5841,23 @@ G.wakeSample=function(e,B,m,dt,t){
     wk.pause=false;
   }
 };
+/* Kelvinov val: do 4 najpomembnejših plovil v premiku določa višino vode v senčilniku (premčni val, klin, prečni valovi) */
+G.wakeSetU=function(){
+  const u=G.wu;if(!u||!u.uK||!G.boats)return;
+  const cp=G.camPos||G.cam.position,cand=[];
+  for(const e of G.boats){
+    const B=e.B,m=e.m;if(!B||!m||B.sunk||B.moored)continue;
+    const U=Math.hypot(B.vx||0,B.vy||0),L=m.L;if(U<0.9||(B.vx||0)<0.5||L<6)continue;
+    const dist=Math.hypot(cp.x-B.x,-cp.z-B.y),reach=Math.min(2200,L*14+250);if(dist>reach)continue;
+    const sf=Math.pow(clamp(U/(0.45*Math.sqrt(9.81*L)),0,1),1.3)*clamp((U-0.9)/1.2,0,1),df=1-sstep(0.55*reach,reach,dist);
+    const Ab=Math.min(1.6,0.1*Math.sqrt(L))*sf*df;if(Ab<0.01)continue;
+    cand.push({B,L,Bm:m.B,U,Ab,sc:Ab*L/(40+dist)});
+  }
+  cand.sort((a,b)=>b.sc-a.sc);
+  const n=Math.min(4,cand.length);
+  for(let i=0;i<n;i++){const c=cand[i],B=c.B;u.uK.value[i].set(B.x,B.y,Math.sin(B.h),Math.cos(B.h));u.uKP.value[i].set(c.L,c.Bm,c.U,c.Ab);}
+  u.uKN.value=n;
+};
 G.wakeBuild=function(wv,t){
   const P=G.wkP,Wv=G.wkW,S=G.wkS,I=G.wkI,MAX=G.wkMax;let n=0,ni=0;
   const cam=G.cam?G.cam.position:null;
@@ -5838,7 +5897,7 @@ G.wakeBuild=function(wv,t){
       for(const sg of[-1,1]){
         const ca=Math.cos(sg*ang),sa=Math.sin(sg*ang),bx=-c.dx,by=-c.dy,dx=bx*ca-by*sa,dy=bx*sa+by*ca;
         const ox=c.x-c.sh*c.L*0.46+(c.ch*sg)*c.Bm*0.45,oy=c.y-c.ch*c.L*0.46-(c.sh*sg)*c.Bm*0.45,pts=[];
-        for(let i=0;i<=NA;i++){const d=i/NA*Lr;pts.push({x:ox+dx*d,y:oy+dy*d,hw:0.18+0.018*Math.sqrt(c.L)+0.012*d+0.002*c.L,age:i/NA,str:strA*(1-0.4*i/NA),s:d,brk:i===0});}
+        for(let i=0;i<=NA;i++){const d=i/NA*Lr;pts.push({x:ox+dx*d,y:oy+dy*d,hw:0.25+0.02*Math.sqrt(c.L)+0.028*d+0.002*c.L,age:i/NA,str:strA*0.4*(1-0.5*i/NA),s:d,brk:i===0});}
         strip(pts,1);
       }
     }
@@ -6057,7 +6116,7 @@ G.update=function(dt,E){
     }
     G.boatSpray(e,B,m,dt,t,wv,sh,ch,sp);
   }
-  G.updateFoam(dt,t,wv,null);G.updateSpray(dt,t,wv);G.wakeBuild(wv,t);
+  G.updateFoam(dt,t,wv,null);G.updateSpray(dt,t,wv);G.wakeBuild(wv,t);G.wakeSetU();
   // boje
   for(const b of G.buoys){
     const x=b.g.position.x,y=-b.g.position.z,h=waveH(wv,x,y,t);b.g.position.y=h-0.05;
@@ -7202,8 +7261,8 @@ function dfxMat(t,mat,seed){
   DFX.mats[key]=m;return m;
 }
 /* postavitev odtisa: žarek z zunanje strani proti trupu v lokalnem koordinatnem sistemu modela */
-function dfxPlace(B,d){
-  const e=GS.ent;if(!e||!e.g||typeof THREE==='undefined')return null;
+function dfxPlace(B,d,ent){
+  const e=ent||GS.ent;if(!e||!e.g||typeof THREE==='undefined')return null;
   const g=e.g,P=B.p,L=P.len,yO=(e.m&&e.m.yOff)||0,hw=0.5*P.beam*hullW(d.f/L),ly=d.dz-yO;
   g.updateMatrixWorld(true);
   let o,dir;
@@ -7227,8 +7286,8 @@ function dfxPlace(B,d){
   }else{pl.copy(o).addScaledVector(dir,hw+4+P.beam*0.3);nl.copy(dir).negate();}
   return{p:pl,n:nl};
 }
-function dfxMesh(B,d){
-  const pl=dfxPlace(B,d);if(!pl)return null;
+function dfxMesh(B,d,ent){
+  const pl=dfxPlace(B,d,ent);if(!pl)return null;
   if(!DFX.geo)DFX.geo=new THREE.PlaneGeometry(1,1);
   const mesh=new THREE.Mesh(DFX.geo,dfxMat(d.t,B.mat,d.seed));
   mesh.userData.dec=true;mesh.renderOrder=3;
@@ -7241,7 +7300,41 @@ function dfxMesh(B,d){
   mesh.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),roll));
   mesh.position.copy(pl.p).addScaledVector(n,0.02+0.004*B.p.len);
   const s=Math.max(0.2,d.r*3.4);mesh.scale.set(s,s,1);
-  GS.ent.g.add(mesh);return mesh;
+  (ent||GS.ent).g.add(mesh);return mesh;
+}
+/* poškodbe na DRUGEM plovilu (tisti, v katero trčimo): odtisi praske/udrtine/razpoke na njegovem modelu; brez simulacije vdora vode */
+function dmgfxOther(R,hp,v,B1){
+  if(!R||!R.p||typeof G==='undefined'||!G.boats)return;
+  const e=G.boats.find(q=>q.B===R);if(!e||!e.g)return;
+  const P=R.p,L=P.len,Bm=P.beam,T=P.draft,mat=dmgMatKey(P),M=DMAT[mat]||DMAT.steel;R.mat=R.mat||mat;
+  const m1=B1.p.mass,m2=P.mass,mu=m1*m2/(m1+m2),s1=Math.sqrt(m1),s2=Math.sqrt(m2);
+  const mk=clamp(Math.sqrt(mu/m2)*Math.sqrt(s1/(s1+s2)),0.1,1.15);
+  const vf=(P.id==='tug'?1.9:P.ship?0.83:1),x=v*mk/vf;
+  if(x<M.sc*0.45)return;
+  const sh=Math.sin(R.h),ch=Math.cos(R.h),dx=hp[0]-R.x,dy=hp[1]-R.y;
+  let f=clamp(dx*sh+dy*ch,-L*0.485,L*0.485),sd=dx*ch-dy*sh;
+  const hw=0.5*Bm*hullW(f/L);let face='side';
+  if(f>L*0.5-Math.max(1,L*0.07)&&Math.abs(sd)<hw*0.7)face='bow';
+  else if(f<-L*0.5+Math.max(1,L*0.05)&&Math.abs(sd)<hw*0.7)face='stern';
+  if(Math.abs(sd)>hw)sd=Math.sign(sd)*hw;
+  if(face==='side'&&Math.abs(sd)<hw*0.6)sd=(sd<0?-1:1)*hw;
+  const fb=clamp(L*0.06,0.5,8);
+  R.dseq2=R.dseq2||0;R.rs=R.rs||((L*977)|0);
+  const rnd=()=>{R.rs=(Math.imul(R.rs,1664525)+1013904223)>>>0;return R.rs/4294967296;};
+  const v0=P.id==='tug'?2.6:P.ship?1.1:1.3,v1=P.id==='tug'?5.5:P.ship?3.0:3.6;
+  const sev=clamp((v*mk-v0)/(v1-v0),0.15,1.6),rd=clamp(0.12+0.02*L,0.18,3.5);
+  const types=['scratch'];
+  if(x>=M.sc*1.6)types.push('chip');
+  if(M.dn>0&&x>=M.dn)types.push(M.k);else if(M.dn===0&&x>=M.cr*0.7)types.push(M.k);
+  if(x>=M.cr)types.push('crack');
+  if(x>=M.br)types.push('breach');
+  if(!R.dfxL)R.dfxL=[];
+  for(const t of types){
+    const dd={id:'o'+(++R.dseq2),t,f:f+(rnd()-0.5)*rd*(t==='scratch'?0:1.2),s:sd,dz:-T*0.05+rnd()*fb*0.7,face,r:rd*(0.55+0.6*Math.min(1.2,sev)),seed:(rnd()*1e6)|0};
+    const m=dfxMesh({p:P,mat},dd,e);
+    if(m){R.dfxL.push(m);while(R.dfxL.length>16){const o=R.dfxL.shift();if(o.parent)o.parent.remove(o);}}
+  }
+  try{dmgfxHit({p:P,mat,x:R.x,y:R.y,h:R.h,sinkY:R.sinkY,heave:R.heave},{f,s:sd,dz:fb*0.3,face},x,'boat');}catch(er){}
 }
 function dmgfxAdd(B,d){try{const m=dfxMesh(B,d);if(m)DFX.meshes[d.id]=m;}catch(e){}}
 function dmgfxUpdate(B,d){const m=DFX.meshes[d.id];if(m){const s=Math.max(0.2,d.r*3.4);m.scale.set(s,s,1);}}
