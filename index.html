@@ -580,6 +580,14 @@ body.pp-nowheel #wheelbox{display:none}
 #prop-pad .vsr .ppt{margin-top:4px;min-width:86px}
 #prop-pad.dock .pphint{display:none}
 
+/* v11.6: krmilni drsnik azipodov */
+#prop-pad .rudr{display:flex;align-items:center;gap:8px;margin-top:2px}
+#prop-pad .rudr label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(238,246,243,.65)}
+#prop-pad .rudr .tv{flex:1;width:auto;height:32px}
+#prop-pad .rudr s{text-decoration:none;min-width:48px;text-align:center;font-size:12px;font-weight:700;color:var(--signal);background:#0a0f14;border:1px solid var(--line);border-radius:3px;padding:3px 0}
+#prop-pad.pman .rudr .tv{opacity:.45}
+#prop-pad .rudr .tv u{opacity:.9}
+
 </style>
 </head>
 <body>
@@ -688,7 +696,7 @@ body.pp-nowheel #wheelbox{display:none}
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v11.5';window.APP_BUILD="29939755";
+window.APP_VER='v11.6';window.APP_BUILD="29939877";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -1285,6 +1293,9 @@ function fieldMarina(x,y){
   else d=4.4+(fbm(x/40,y/40)-0.5)*0.5;
   return -d;
 }
+/* v11.6: raznolika privezana plovila v marinah (prej samo jadrnica / motorni čoln) */
+function pickMoored(r,sailShare){const q=r(),s=sailShare==null?0.42:sailShare;return q<s?'sail':q<s+0.16?'motor':q<s+0.27?'cruiser':q<s+0.39?'fish':q<s+0.48?'rib':'speed';}
+function mooredLen(type,len){return type==='rib'?Math.min(len,4.8+(len*7.3%1.2)):type==='speed'?Math.min(len,6.2+(len*5.1%1.0)):type==='fish'?Math.min(len,7.4+(len*3.7%1.6)):type==='cruiser'?Math.max(len,8.6):len;}
 function makeMarina(cfg){
   const V=VESSELS[cfg.vessel]||VESSELS.jadrnica, L=V.len, Bm=V.beam;
   const box={x0:-440,y0:-360,x1:440,y1:360};
@@ -1294,7 +1305,7 @@ function makeMarina(cfg){
   const r=rndf(cfg.seed||3);
   const COLS=[0xf4f4ee,0xe9e6da,0x213a5c,0xf2f0e4,0xb03a2e,0x2f6f8f,0xf6f1e3];
   const addMoored=(x,y,h,len,type)=>{
-    const beam=Math.max(2.6,len*0.33);
+    len=mooredLen(type,len);const beam=Math.max(2.6,len*0.33)*(type==='rib'?1.05:1);
     W.S.moored.push({x,y,h,len,beam,type,col:COLS[(r()*COLS.length)|0],hull:COLS[(r()*COLS.length)|0]});
     addObst(W,x,y,len/2,beam/2,Math.PI/2-h,'boat');
   };
@@ -1311,9 +1322,9 @@ function makeMarina(cfg){
         const fy=cy+s*(1.6+4.5);addBox(W,fx,fy,0.0,0.7,0.35,4.5,0,0x8c7d65,'pier');addObst(W,fx,fy,0.35,4.5,0,'pier');
       }
       if(k<24)for(const s of[-1,1]){
-        if(r()<0.28)continue;
+        if(r()<0.46)continue;
         const len=7.2+r()*2.6, yy=cy+s*(1.6+0.5+len/2);
-        addMoored(fx+4,yy,s>0?Math.PI:0,len,r()<0.55?'sail':'motor');   // premec stran od pontona
+        addMoored(fx+4,yy,s>0?Math.PI:0,len,pickMoored(r));   // premec stran od pontona
       }
     }
     for(let k=0;k<7;k++){addLight(W,-240+k*34,cy,1.4,[1,0.85,0.55],8,'fix');addPole(W,-240+k*34,cy,0,1.4,0.08,0x666666);}
@@ -1324,14 +1335,14 @@ function makeMarina(cfg){
   const gapIv=(q)=>gap.q===q?[gap.c-gap.w/2-0.6,gap.c+gap.w/2+0.6]:null;
   // zahod: stern-to (krma ob obali, premec proti vzhodu)
   {const iv=gapIv('W'),segs=iv?[[-125,iv[0]],[iv[1],225]]:[[-125,225]];
-   for(const [a,b] of segs)fill(a,b,{size:()=>Bm*0.0+3.3+r()*1.2,put:(c)=>{const len=8+r()*3.5;addMoored(-300+0.9+len/2,c,Math.PI/2,len,r()<0.6?'sail':'motor');}});}
+   for(const [a,b] of segs)fill(a,b,{size:()=>Bm*0.0+3.3+r()*1.2+(r()<0.34?4.5+r()*5:0),put:(c)=>{const len=8+r()*3.5;addMoored(-300+0.9+len/2,c,Math.PI/2,len,pickMoored(r,0.5));}});}
   // vzhod: bow-to
   {const iv=gapIv('E'),segs=iv?[[-110,iv[0]],[iv[1],225]]:[[-110,225]];
-   for(const [a,b] of segs)fill(a,b,{size:()=>3.3+r()*1.2,put:(c)=>{const len=8+r()*3.5;addMoored(300-len/2-0.9,c,Math.PI/2,len,r()<0.6?'sail':'motor');}});}
+   for(const [a,b] of segs)fill(a,b,{size:()=>3.3+r()*1.2+(r()<0.34?4.5+r()*5:0),put:(c)=>{const len=8+r()*3.5;addMoored(300-len/2-0.9,c,Math.PI/2,len,pickMoored(r,0.5));}});}
   // sever: ob obali
   {const iv=gapIv('N'),segs=iv?[[-290,iv[0]],[iv[1],290]]:[[-290,290]];
    for(const [a,b] of segs){let p=a;while(true){const len=8+r()*5,beam=Math.max(2.8,len*0.33);if(p+len>b)break;
-     addMoored(p+len/2,240-beam/2-0.5,(r()<0.5?Math.PI/2:3*Math.PI/2),len,r()<0.5?'sail':'motor');p+=len+0.8+r()*2.2;}}}
+     if(r()<0.4){p+=len+0.8+r()*6;continue;}addMoored(p+len/2,240-beam/2-0.5,(r()<0.5?Math.PI/2:3*Math.PI/2),len,pickMoored(r));p+=len+0.8+r()*2.2;}}}
   // cilj (berth)
   let bc,bh;
   if(gap.q==='N'){bc=[gap.c,240-Bm/2-0.6];bh=90*D2R;}
@@ -2108,6 +2119,42 @@ function buildMoored(kind){
     Md.cyl([0,dy(1)+1.1,1.5],[0,dy(1)+1.1,-2.2],0.04,0.04,5,cc(0xc9ced3),false);
     Md.cyl([0,dy(1)+1.15,1.4],[0,dy(1)+1.15,-2.2],0.12,0.12,7,cc(0xd7d3c4),true);
     Md.cyl([0,13.4,1.5],[0,dy(4.6),4.8],0.008,0.008,3,cc(0xb7bcc2),false);Md.cyl([0,13.4,1.5],[0,dy(-4.8),-4.8],0.008,0.008,3,cc(0xb7bcc2),false);
+  }else if(kind==='fish'){
+    // ribiški / delovni čoln: kabina spredaj, jambor s tovorno ostrvjo, zaboji na krmi
+    const CB=cc(0x2f6f8f),OR=cc(0xe08a1e);
+    Md.bx(-1.05,1.05,dy(2.2)-0.02,dy(2.2)+1.55,1.2,3.6,W,{f1s:-0.5,ix:0.1});
+    Md.bx(-1.1,1.1,dy(2.2)+1.55,dy(2.2)+1.68,1.1,3.7,CB);
+    for(const sd of[-1,1])Md.bx(sd>0?1.04:-1.08,sd>0?1.08:-1.04,dy(2.2)+0.65,dy(2.2)+1.3,1.5,3.3,G);
+    Md.bx(-0.9,0.9,dy(2.2)+0.65,dy(2.2)+1.3,3.55,3.62,G);
+    Md.cyl([0,dy(2.2)+1.65,2.2],[0,dy(2.2)+4.3,2.2],0.07,0.05,6,cc(0xc9ced3),true);
+    Md.cyl([0,dy(2.2)+3.6,2.2],[0,dy(-3)+1.6,-3.2],0.035,0.035,4,cc(0xb7bcc2),false);
+    for(let k=0;k<4;k++)Md.bx(-0.75+(k%2)*0.75,-0.1+(k%2)*0.75,dy(-2.5)-0.02,dy(-2.5)+0.45,-2.9+Math.floor(k/2)*0.7,-2.3+Math.floor(k/2)*0.7,OR);
+  }else if(kind==='rib'){
+    // napihljivi čoln (RIB): tuba okoli, konzola, zunanji motor
+    const TB=cc(0x3a3f45),GR=cc(0xb9bfc4);
+    Md.cyl([-1.2,dy(0)+0.25,-4.4],[-1.2,dy(0)+0.25,3.6],0.34,0.34,8,TB,true);Md.cyl([1.2,dy(0)+0.25,-4.4],[1.2,dy(0)+0.25,3.6],0.34,0.34,8,TB,true);
+    Md.cyl([-1.2,dy(0)+0.25,3.6],[0,dy(0)+0.3,4.6],0.3,0.12,8,TB,true);Md.cyl([1.2,dy(0)+0.25,3.6],[0,dy(0)+0.3,4.6],0.3,0.12,8,TB,true);
+    Md.bx(-0.45,0.45,dy(0),dy(0)+0.9,0.5,1.1,GR);Md.bx(-0.4,0.4,dy(0)+0.9,dy(0)+1.25,0.55,0.62,G);
+    Md.bx(-0.9,0.9,dy(0),dy(0)+0.35,-1.6,-0.9,GR);
+    Md.bx(-0.25,0.25,dy(-4.4)-0.1,dy(-4.4)+0.95,-5.1,-4.5,cc(0x1c2126));
+  }else if(kind==='cruiser'){
+    // križarka z letečim mostom (flybridge)
+    Md.bx(-1.35,1.35,dy(0)-0.02,dy(0)+1.25,-3.0,2.2,W,{f1s:-1.1,ix:0.12});
+    for(const sd of[-1,1])Md.bx(sd>0?1.34:-1.39,sd>0?1.39:-1.34,dy(0)+0.5,dy(0)+1.1,-2.2,1.4,G);
+    Md.slab(-1.2,1.2,dy(0)+0.55,2.1,dy(0)+1.25,1.1,0.05,G);
+    Md.bx(-1.45,1.45,dy(0)+1.25,dy(0)+1.35,-3.2,1.8,W);
+    Md.bx(-1.0,1.0,dy(0)+1.35,dy(0)+2.25,-2.2,0.4,W,{f1s:-0.5,ix:0.1});
+    Md.bx(-0.98,0.98,dy(0)+1.55,dy(0)+2.1,0.38,0.46,G);
+    Md.bx(-1.05,1.05,dy(0)+2.25,dy(0)+2.33,-2.4,0.6,W);
+    Md.cyl([0,dy(0)+2.3,-1.3],[0,dy(0)+3.7,-1.3],0.04,0.03,4,cc(CHROME),false);
+    Md.cyl([-0.7,dy(0)+2.33,-1.9],[0.7,dy(0)+2.33,-1.9],0.04,0.04,4,cc(CHROME),false);
+  }else if(kind==='speed'){
+    // športni gliser: nizko vetrobransko steklo, sedeži, dvojni zunanji motor
+    const SE=cc(0xe9e6da);
+    Md.slab(-1.15,1.15,dy(0.2)+0.55,0.9,dy(0.2)+0.12,-0.1,0.04,G);
+    Md.bx(-0.6,0.6,dy(-1.4),dy(-1.4)+0.55,-2.6,-1.2,SE);Md.bx(-0.6,0.6,dy(0.6),dy(0.6)+0.45,0.7,1.3,SE);
+    Md.bx(-0.9,0.9,dy(2.4),dy(2.4)+0.1,2.4,3.6,SE);
+    Md.bx(-0.6,-0.2,dy(-4.5)-0.1,dy(-4.5)+0.85,-5.15,-4.55,cc(0x1c2126));Md.bx(0.2,0.6,dy(-4.5)-0.1,dy(-4.5)+0.85,-5.15,-4.55,cc(0x1c2126));
   }else{
     Md.bx(-1.3,1.3,dy(0)-0.02,dy(0)+1.2,-2.8,2.0,W,{f1s:-1.0,ix:0.12});
     for(const sd of[-1,1])Md.bx(sd>0?1.29:-1.34,sd>0?1.34:-1.29,dy(0)+0.5,dy(0)+1.05,-2.0,1.2,G);
@@ -3982,7 +4029,7 @@ function makeSlo(cfg){
   const sp0=sloXY(45.5085,13.5790),sp=sloFindWater(W,sp0[0],sp0[1],6);W.spawn={x:sp[0],y:sp[1],h:300*D2R};
   W.groundCol=(x,y,z,sl,n2)=>{if(z<0.1)return null;if(z<1.0&&sl<0.2)return[0.80,0.74,0.60];if(z<3.4&&sl<0.1){const c=0.36+0.05*n2;return[c,c,c*1.03];}return null;};
   const COLS=[0xf4f4ee,0xe9e6da,0x213a5c,0xf2f0e4,0xb03a2e,0x2f6f8f,0xf6f1e3,0xd9d4c4];
-  const addMoored=(x,y,h,len,type)=>{const beam=Math.max(2.5,len*0.33);P.moored.push({x,y,h,len,beam,type,col:COLS[(r()*COLS.length)|0],hull:COLS[(r()*COLS.length)|0]});addObst(W,x,y,len/2,beam/2,Math.PI/2-h,'boat');};
+  const addMoored=(x,y,h,len,type)=>{len=mooredLen(type,len);const beam=Math.max(2.5,len*0.33);P.moored.push({x,y,h,len,beam,type,col:COLS[(r()*COLS.length)|0],hull:COLS[(r()*COLS.length)|0]});addObst(W,x,y,len/2,beam/2,Math.PI/2-h,'boat');};
   const lit=(x,y,col,per,ph)=>{addPole(W,x,y,2.4,9,0.5,col[0]>0.5?0xc4332a:0x1f9a3b);addLight(W,x,y,9.5,col,24,'flash',per,ph,0.5);};
   // ---- marine ----
   for(const M of S.marinas){
@@ -4002,16 +4049,16 @@ function makeSlo(cfg){
       const c=at(s0,M.to);addBox(W,c[0],c[1],0,0.8,hx,1.5,ang+Math.PI/2*0,0x9a8b72,'pier');addObst(W,c[0],c[1],hx,1.5,ang,'pier');
       for(let f=0;f<nF;f++){const t=-hx+(f+0.5)*sp;
         for(const sg of[-1,1]){const fp=at(s0+sg*(1.5+fl/2),t+M.to);addBox(W,fp[0],fp[1],0,0.7,0.3,fl/2,ang,0x8c7d65,'pier');addObst(W,fp[0],fp[1],0.3,fl/2,ang,'pier');
-          if(f<nF-1&&r()>0.26){const len=7.2+r()*2.6,bp=at(s0+sg*(1.5+0.4+len/2),t+sp/2+M.to),h=Math.atan2(sg*M.a[0],sg*M.a[1]);addMoored(bp[0],bp[1],h+Math.PI,len,r()<0.55?'sail':'motor');}}}
+          if(f<nF-1&&r()>0.45){const len=7.2+r()*2.6,bp=at(s0+sg*(1.5+0.4+len/2),t+sp/2+M.to),h=Math.atan2(sg*M.a[0],sg*M.a[1]);addMoored(bp[0],bp[1],h+Math.PI,len,pickMoored(r));}}}
       for(let q=0;q<5;q++){const t=-hx+(q+0.5)*(2*hx/5),lp=at(s0,t+M.to);addPole(W,lp[0],lp[1],0.4,1.5,0.08,0x666666);addLight(W,lp[0],lp[1],1.6,[1,0.85,0.55],8,'fix');}
     }
     // piran: ribiški čolni ob obali pristanišča
-    if(def.id==='piran'){for(let i=0;i<9;i++){const t=-52+i*13,pp=at(-34,t);addMoored(pp[0],pp[1],Math.atan2(M.a[0],M.a[1])+(r()<0.5?0:Math.PI),7+r()*4,r()<0.5?'sail':'motor');}}
+    if(def.id==='piran'){for(let i=0;i<9;i++){const t=-52+i*13,pp=at(-34,t);addMoored(pp[0],pp[1],Math.atan2(M.a[0],M.a[1])+(r()<0.5?0:Math.PI),7+r()*4,pickMoored(r,0.45));}}
     // obodni privezi in vrzel za nalogo (samo Portorož)
     if(def.berth){
       const hb=def.Wb/2-1.2,gapC=-def.Db*0.52,gapW=27;
       for(const sg of[1]){let s=-def.Db+14;while(true){const len=8+r()*5;if(s+len>-26)break;const mid=s+len/2;if(Math.abs(mid-gapC)<gapW/2+len/2){s+=len+0.6;continue;}
-        const bp=at(mid,sg*(hb-Math.max(2.6,len*0.33)/2-0.4));addMoored(bp[0],bp[1],Math.atan2(M.a[0],M.a[1])+(r()<0.5?0:Math.PI),len,r()<0.5?'sail':'motor');s+=len+0.6+r()*1.2;}}
+        const bp=at(mid,sg*(hb-Math.max(2.6,len*0.33)/2-0.4));addMoored(bp[0],bp[1],Math.atan2(M.a[0],M.a[1])+(r()<0.5?0:Math.PI),len,pickMoored(r,0.45));s+=len+0.6+r()*1.2;}}
       W.berthMarina={M,gapC,hb};
     }
   }
@@ -6235,7 +6282,7 @@ G.setScale=function(v){v=Math.max(0.45,Math.min(1,v));if(Math.abs(v-G.scale)<0.0
 G.resize=function(){
   const c=G.R.domElement,w=c.clientWidth||window.innerWidth,h=c.clientHeight||window.innerHeight;
   G.R.setSize(w,h,false);G.cam.aspect=w/h;
-  G.cam.fov=w/h<0.85?78:w/h<1.2?66:58;G.cam.updateProjectionMatrix();
+  G.baseFov=G.cam.fov=w/h<0.85?78:w/h<1.2?66:58;G.cam.updateProjectionMatrix();
   G.px=G.R.domElement.height/(2*Math.tan(G.cam.fov*Math.PI/360));if(G.wu)G.wu.uPxA.value=1/Math.max(200,G.px);
   if(G.post)G.post.resize();
 };
@@ -6434,7 +6481,7 @@ G.buildStructures=function(grp){
   // privezana plovila
   if(S.moored.length){
     const mats=new THREE.MeshPhongMaterial({vertexColors:true,shininess:40,specular:0x222222}),detM=new THREE.MeshPhongMaterial({vertexColors:true,shininess:40,specular:0x222222});
-    for(const kind of['sail','motor']){
+    for(const kind of['sail','motor','cruiser','fish','rib','speed']){
       const list=S.moored.filter(b=>b.type===kind);if(!list.length)continue;
       const mv=buildMoored(kind);
       const ih=new THREE.InstancedMesh(mv.hull,mats,list.length),id=new THREE.InstancedMesh(mv.det,detM,list.length);
@@ -6798,7 +6845,7 @@ G.setBerth=function(b){
 };
 
 /* ---------- kamera ---------- */
-G.camReset=function(){const c=G.camS;c.yaw=0;c.pitch=0.22;c.dist=1;c.yawV=0;c.init=false;c.lag=0;};
+G.camReset=function(){const c=G.camS;c.fpz=1;c.yaw=0;c.pitch=0.22;c.dist=1;c.yawV=0;c.init=false;c.lag=0;};
 G.camUpdate=function(dt,E){
   const c=G.camS,p=G.player;if(!p)return;
   const B=p.B,m=p.m,L=m.L,cm=m.cam;
@@ -6806,25 +6853,26 @@ G.camUpdate=function(dt,E){
   const gy=p.g.position.y;
   const loc=(a)=>{const wx=B.x+a[2]*sh+a[0]*ch,wy=B.y+a[2]*ch-a[0]*sh;return new THREE.Vector3(wx,gy+a[1],-wy);};
   let pos,look;
+  if(G.baseFov&&c.mode!=='helm'&&c.mode!=='bow'&&G.cam.fov!==G.baseFov){G.cam.fov=G.baseFov;G.px=G.R.domElement.height/(2*Math.tan(G.baseFov*Math.PI/360));}
   const roll=(B.rollW-B.heel);
   if(c.mode==='helm'||c.mode==='bow'){
     // PRVI POGLED: oči na kormilu/premcu, polna rotacija plovila (nagib, valovanje), prosto razgledovanje
     const a=c.mode==='helm'?cm.helm:cm.bow;
     const T=G._fp||(G._fp=new THREE.Object3D());
     T.rotation.order='YXZ';T.position.set(B.x,(m.yOff||0)-(B.sinkY||0)+B.heave+(p.lift||0),-B.y);T.rotation.set(B.pitch+(B.flP||0),-B.h,B.rollW-B.heel+(B.flR||0));T.updateMatrixWorld(true);
-    pos=new THREE.Vector3(a[0],a[1],-a[2]).applyMatrix4(T.matrixWorld);
+    pos=new THREE.Vector3(a[0],a[1]+(c.mode==='helm'?Math.max(0.35,a[1]*0.09):0.3),-a[2]).applyMatrix4(T.matrixWorld);   // v11.6: oči malo više
     {const wl=waveH(E.wv,pos.x,-pos.z,E.t)+0.5;if(pos.y<wl)pos.y=wl;}   // oči nikoli pod valom (majhna plovila v valovih)
     const ly=c.yaw,lp=clamp(c.pitch-0.22-(c.mode==='helm'&&typeof BR!=='undefined'&&BR.g&&BR.e===p?0.11:0),-1.4,1.3),Y=B.h+ly,rollF=roll+(B.flR||0),pe=lp+(B.pitch+(B.flP||0))*0.4*Math.cos(ly)-rollF*0.25*Math.sin(ly);
     const cp=Math.cos(pe);
     look=pos.clone().add(new THREE.Vector3(Math.sin(Y)*cp,Math.sin(pe),-Math.cos(Y)*cp));
     G.cam.up.set(0,1,0);G.cam.position.copy(pos);G.cam.lookAt(look);G.cam.rotateZ(rollF*0.55*Math.cos(ly));
-    G.cam.near=0.08;G.cam.updateProjectionMatrix();
+    G.cam.near=0.08;{const fv=(G.baseFov||58)/clamp(c.fpz||1,0.8,3.5);G.cam.fov=fv;G.px=G.R.domElement.height/(2*Math.tan(fv*Math.PI/360));}G.cam.updateProjectionMatrix();
   }else if(c.mode==='orbit'){
     const a=c.orb||0,d=cm.r*0.95,hgt=cm.hgt*1.0;
     pos=new THREE.Vector3(B.x+Math.sin(a)*d*0.92,gy+hgt*1.1+d*0.12,-(B.y+Math.cos(a)*d*0.92));
     look=new THREE.Vector3(B.x,gy+hgt*0.9,-B.y);
     const wy=waveH(E.wv,pos.x,-pos.z,E.t)+0.6;if(pos.y<wy)pos.y=wy;
-    G.cam.up.set(0,1,0);G.cam.position.copy(pos);G.cam.lookAt(look);G.cam.near=0.25;G.cam.updateProjectionMatrix();
+    G.cam.up.set(0,1,0);G.cam.position.copy(pos);G.cam.lookAt(look);G.cam.near=clamp((pos.distanceTo(look)-L*0.5)*0.05,0.25,9);G.cam.updateProjectionMatrix();
   }else if(c.mode==='sub'){
     // PODVODNA KAMERA: kroži okoli plovila pod gladino
     if(!c.init){c.hs=B.h;c.init=true;}
@@ -6851,7 +6899,7 @@ G.camUpdate=function(dt,E){
     // zemlja pod kamero
     const gz=G.W.zAt(pos.x,-pos.z);if(gz>pos.y-0.8)pos.y=gz+0.8;
     const wy=waveH(E.wv,pos.x,-pos.z,E.t)+0.6;if(pos.y<wy)pos.y=wy;
-    G.cam.up.set(0,1,0);G.cam.position.copy(pos);G.cam.lookAt(look);G.cam.near=0.25;G.cam.updateProjectionMatrix();
+    G.cam.up.set(0,1,0);G.cam.position.copy(pos);G.cam.lookAt(look);G.cam.near=clamp((pos.distanceTo(look)-L*0.5)*0.05,0.25,9);G.cam.updateProjectionMatrix();
   }
   {const ms=E.menuShift||0,cw=G.canvas?G.canvas.clientWidth:innerWidth,chh=G.canvas?G.canvas.clientHeight:innerHeight;
     if(ms>0&&cw>chh*0.9){G.cam.setViewOffset(cw,chh,-cw*ms,0,cw,chh);G._vo=1;}else if(G._vo){G.cam.clearViewOffset();G._vo=0;}}
@@ -6984,7 +7032,7 @@ G.update=function(dt,E){
     const d=G.sunDirT;
     G.sun.target.position.set(p.B.x,0,-p.B.y);G.sun.position.set(p.B.x+d.x*220,d.y*220,-p.B.y+d.z*220);
     G.sun.castShadow=G.quality!=='low'&&G.shadowOn;
-    {const ext=clamp(p.m.L*0.62,60,260);if(G._shExt!==ext){G._shExt=ext;const sc=G.sun.shadow.camera;sc.left=-ext;sc.right=ext;sc.top=ext;sc.bottom=-ext;sc.far=Math.max(500,ext*5);sc.updateProjectionMatrix();}}
+    {const ext=clamp(p.m.L*0.62,60,260);if(G._shExt!==ext){G._shExt=ext;const sc=G.sun.shadow.camera;sc.left=-ext;sc.right=ext;sc.top=ext;sc.bottom=-ext;sc.far=Math.max(500,ext*5);sc.updateProjectionMatrix();{const ms=G.sun.shadow.mapSize.x||2048,tx=ext*2/ms;G.sun.shadow.normalBias=clamp(tx*1.6,0.04,0.6);G.sun.shadow.bias=-Math.min(0.0016,0.0006+tx*0.0009);}}}
   }
   G.renderRefl();
   if(G.post)G.post.render();else G.R.render(G.S,G.cam);
@@ -7408,7 +7456,7 @@ BRD.ais=function(s,B){
 };
 /* ---------- motor / telegraf / krmilo ---------- */
 BRD.engine=function(s,B){
-  const x=s.x,w=s.w,h=s.h,u=s.u,o=s.o,thr=GS.inp.throttle||0,eng=Math.abs(B.eng||0);
+  let eng,thr=GS.inp.throttle||0;const x=s.x,w=s.w,h=s.h,u=s.u,o=s.o;eng=Math.abs(B.eng||0);{const T=typeof propTelem==='function'?propTelem(B):null;if(T){eng=Math.abs(T.eng||0);thr=T.thr!=null?T.thr:thr;}}
   brFrame(s,o.kind==='boat'?'MOTOR':'POGON');
   if(o.kind==='boat'){
     const maxr=o.maxrpm||6000,rpm=800+eng*(maxr-800),R=Math.min(w*0.24,(h-20*u)*0.46);
@@ -9145,6 +9193,58 @@ function glbBridgeFor(meta,s,D){
   const f1=nv[0]*s-0.45,f0=f1-Math.max(4,Math.min(14,(D?D.len:meta.len)*0.04)),y1=nv[1]*s+1.2;
   return {hw:Math.min(Math.abs(nv[2])*s*0.82,14),y0:y0+0.05,y1,f0,f1};
 }
+
+/* v11.6: Jahta Nord – okna na steklenih nadstropjih (prej črne ploskve), heliport na premcu in dva tenderja na palubi */
+function nordDetail(res,root,meta,s,glass,lod){
+  const VS='uniform mat4 uInv;varying vec3 vLP;varying vec3 vLN;';
+  for(const o of glass){
+    const m=o.material.clone();m.userData=Object.assign({},o.material.userData);
+    const uInv={value:new THREE.Matrix4()};
+    m.onBeforeCompile=sh=>{
+      sh.uniforms.uInv=uInv;
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+VS)
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=(uInv*(modelMatrix*vec4(position,1.0))).xyz;vLN=normalize(mat3(uInv)*(mat3(modelMatrix)*normal));');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+VS+'\nfloat gPane;')
+        .replace('#include <color_fragment>',`#include <color_fragment>
+        gPane=1.0;
+        {float vert=1.0-smoothstep(0.3,0.55,abs(vLN.y));
+         if(vert>0.01){
+          float hc=abs(vLN.z)>abs(vLN.x)?vLP.x:vLP.z;
+          float py=fract((vLP.y-7.85)/3.0),px=fract(hc/2.2);
+          float pane=step(0.16,py)*step(py,0.84)*step(0.05,px)*step(px,0.95);
+          float fade=smoothstep(90.0,260.0,length(vViewPosition));
+          pane=mix(pane,0.78,fade);
+          vec3 frame=vec3(0.80,0.82,0.84);
+          vec3 gl=mix(vec3(0.23,0.37,0.48),vec3(0.07,0.12,0.18),smoothstep(0.16,0.84,py));
+          diffuseColor.rgb=mix(diffuseColor.rgb,mix(frame,gl,pane),vert);
+          gPane=mix(1.0,pane,vert);}}`)
+        .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=gPane;');
+    };
+    m.customProgramCacheKey=()=>'nordglass';
+    o.material=m;
+    o.onBeforeRender=()=>{root.updateWorldMatrix(true,false);uInv.value.copy(root.matrixWorld).invert();m.uniformsNeedUpdate=true;};
+  }
+  if(lod)return;
+  // heliport na premcu (naravnost, bela črta + H) in tendra
+  const N=meta.hb.length,x0=meta.x0,x1=meta.x1,at=(x,arr)=>arr[Math.max(0,Math.min(N-1,Math.round((x-x0)/(x1-x0)*(N-1))))];
+  const hx=Math.min(x1-22,48),r=Math.min(8.5,at(hx,meta.hb)*0.82),yd=at(hx,meta.dk)+0.06;
+  const cv=document.createElement('canvas');cv.width=cv.height=256;const c=cv.getContext('2d');
+  c.fillStyle='#4b5560';c.beginPath();c.arc(128,128,126,0,7);c.fill();
+  c.strokeStyle='#f1f3f4';c.lineWidth=9;c.beginPath();c.arc(128,128,112,0,7);c.stroke();
+  c.fillStyle='#f1f3f4';c.fillRect(82,76,18,104);c.fillRect(156,76,18,104);c.fillRect(82,118,92,16);
+  const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;
+  const hp=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshLambertMaterial({map:tx,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  hp.rotation.x=-Math.PI/2;hp.rotation.z=Math.PI/2;hp.position.set(hx,yd,0);hp.receiveShadow=false;hp.castShadow=false;root.add(hp);
+  // tendra: bela školjka, temno sedišče
+  const wm=new THREE.MeshLambertMaterial({color:0xf2f4f5}),dm=new THREE.MeshLambertMaterial({color:0x2a3038});
+  for(const sd of[-1,1]){
+    const tx0=Math.min(hx-14,30),tz=sd*Math.min(5.8,at(tx0,meta.hb)*0.55),yy=at(tx0,meta.dk)+0.06;
+    const g=new THREE.Group(),hull=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),wm);hull.scale.set(3.4,0.55,1.15);hull.position.y=0.42;g.add(hull);
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.38,1.0),dm);seat.position.set(-0.5,0.82,0);g.add(seat);
+    const ws=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.5,1.0),new THREE.MeshPhongMaterial({color:0x7fb2cc,shininess:90}));ws.position.set(0.35,0.95,0);ws.rotation.z=-0.5;g.add(ws);
+    g.position.set(tx0,yy,tz);root.add(g);
+  }
+}
 function buildGlb(id,opt){
   opt=opt||{};
   const lod=!!opt.lod,src=GLBS.cache[glbKey(id,lod)],meta=GLB_META[id];
@@ -9165,6 +9265,7 @@ function buildGlb(id,opt){
   const glass=[],sailM=[],sailJ=[],boom=[];
   root.traverse(o=>{if(!o.isMesh)return;const n=o.material.name||'';
     if(/^g_glass/.test(n))glass.push(o);else if(n==='g_sailM')sailM.push(o);else if(n==='g_sailJ')sailJ.push(o);else if(n==='g_boom')boom.push(o);});
+  if(id==='s_nord'&&glass.length&&meta.hb&&meta.dk){try{nordDetail(res,root,meta,s,glass,lod);}catch(e){console.warn('nord',e);}}
   if(glass.length){const wg=new THREE.Group();root.add(wg);for(const o of glass)wg.attach(o);res.win=wg;res.glassMeshes=glass;}
   // jadra: pivot na jamboru (glavno jadro + boom) in na prednjem koncu (flok)
   if(meta.rig&&sailM.length&&P.sail){
@@ -10328,10 +10429,10 @@ function camInertia(dt){
 }
 function syncSailCtl(){const P=GS.B&&GS.B.p,fp=GS.cam==='helm'||GS.cam==='bow',sail=!!(P&&P.sail);$('b-sx').classList.toggle('hide',!(sail&&fp));$('b-sx').classList.toggle('on',!!UI.sailShow);document.body.classList.toggle('sailhide',sail&&fp&&!UI.sailShow);}
 function setCamMode(m,silent){
-  GS.cam=m;G.camS.mode=m;G.camS.init=false;setTimeout(syncSailCtl,0);
+  GS.cam=m;G.camS.mode=m;G.camS.init=false;G.camS.fpz=1;setTimeout(syncSailCtl,0);
   if(m==='top')G.camS.topH=Math.max(60,GS.B.p.len*8);
   $('b-cam').textContent=({chase:'3D',helm:'1.O',bow:'PRE',top:'ZG',sub:'POD'})[m];
-  if(!silent)toast(({chase:'Zasledovalna kamera',helm:'Prvi pogled · vleci za razgled',bow:'Pogled s premca · vleci za razgled',top:'Pogled od zgoraj',sub:'Podvodna kamera · vleci za obhod'})[m],1.3);
+  if(!silent)toast(({chase:'Zasledovalna kamera',helm:'Prvi pogled · vleci za razgled gor/dol/levo/desno · kolešček = zoom',bow:'Pogled s premca · vleci za razgled · kolešček = zoom',top:'Pogled od zgoraj',sub:'Podvodna kamera · vleci za obhod'})[m],1.3);
 }
 function cycleCam(){const o=['chase','helm','bow','top','sub'];setCamMode(o[(o.indexOf(GS.cam)+1)%o.length]);}
 
@@ -10707,7 +10808,7 @@ function hudUpdate(dt){
   const cu=B.cur||[0,0],cs=Math.hypot(cu[0],cu[1])/KT;$('x-cur').textContent=cs.toFixed(2)+' vz '+pad3(deg(Math.atan2(cu[0],cu[1])))+'°';
   $('x-hs').textContent=GS.Hs.toFixed(1)+' m';$('x-gps').textContent=latlon(B.x,B.y);
   const tod=GS.wx.tod;$('x-tod').textContent=String(Math.floor(tod)).padStart(2,'0')+':'+String(Math.floor((tod%1)*60)).padStart(2,'0');
-  {const P=B.p,el=$('x-thr');if(P.ship){el.textContent=telegraph(GS.inp.throttle)+' · '+Math.round(B.eng*100)+'%';el.style.fontSize='14px';}else{el.textContent=Math.round(B.eng*100)+' %';el.style.fontSize='';}
+  {const P=B.p,el=$('x-thr'),T2=typeof propTelem==='function'?propTelem(B):null;if(T2){el.textContent=T2.txt+' · '+Math.round(Math.abs(T2.eng)*100)+'%';el.style.fontSize='14px';}else if(P.ship){el.textContent=telegraph(GS.inp.throttle)+' · '+Math.round(B.eng*100)+'%';el.style.fontSize='14px';}else{el.textContent=Math.round(B.eng*100)+' %';el.style.fontSize='';}
    const fu=$('x-fuel'),fc=fu.parentNode.parentNode;fc.style.display=P.tmax>0?'':'none';if(P.tmax>0){const f=B.fuel==null?1:B.fuel;fu.textContent=Math.round(f*100)+' %';fu.style.color=f<0.1?'#ff6a5a':f<0.25?'#ffb454':'';}}
   // slider sinhronizacija (samodejna škota)
   if(GS.set.autoSheet&&B.p.sail)UI.sheet.set(GS.sheetAuto,false);
@@ -10769,7 +10870,7 @@ function updateInputs(dt){
    if(TUGS.auto&&(Math.abs(T.bow)+Math.abs(T.stern)>0.05)){TUGS.auto=false;TUGS.manual=true;}}
   camInertia(dt);
   {const cy=(K.KeyL||K.Numpad6||UI.cr?1:0)-(K.KeyJ||K.Numpad4||UI.cl?1:0),cp=(K.KeyK||K.Numpad2||UI.cd?1:0)-(K.KeyI||K.Numpad8||UI.cu?1:0),cz=(UI.czo?1:0)-(UI.czi?1:0);
-   if(cy||cp||cz){const S=G.camS;S.yaw-=cy*dt*1.5;S.pitch=clamp(S.pitch+cp*dt*0.9,(GS.cam==='helm'||GS.cam==='bow')?-1.15:-0.2,1.45);if(cz){const f=1+cz*dt*0.9;if(GS.cam==='top')S.topH=clamp(S.topH*f,30,2500);else S.dist=clamp(S.dist*f,0.35,3);}}}
+   if(cy||cp||cz){const S=G.camS;S.yaw-=cy*dt*1.5;S.pitch=clamp(S.pitch+cp*dt*0.9,(GS.cam==='helm'||GS.cam==='bow')?-1.15:-0.2,1.45);if(cz){const f=1+cz*dt*0.9;if(GS.cam==='top')S.topH=clamp(S.topH*f,30,2500);else if(GS.cam==='helm'||GS.cam==='bow')S.fpz=clamp((S.fpz||1)/f,0.8,3.5);else S.dist=clamp(S.dist*f,0.35,3);}}}
   if(shakeT>0)shakeT-=dt;
 }
 function dpControl(B,P,d,dt){
@@ -10852,6 +10953,7 @@ function setupKeys(){
 function zoomCam(s){
   if(GS.cam==='top')G.camS.topH=clamp(G.camS.topH*(s>0?1.2:0.83),30,2500);
   else if(GS.cam==='chase'||GS.cam==='sub')G.camS.dist=clamp(G.camS.dist*(s>0?1.12:0.89),0.35,3);
+  else if(GS.cam==='helm'||GS.cam==='bow')G.camS.fpz=clamp((G.camS.fpz||1)*(s>0?0.9:1.11),0.8,3.5);   // 1. oseba: zoom = kot objektiva
   if(UI.panelBig==='chart')UI.chartMpp=clamp(UI.chartMpp*(s>0?1.25:0.8),0.2,40);
 }
 function anchorNew(B){const q=0.85+0.3*((Math.sin(B.x*0.013+B.y*0.017)*43758.5453)%1+1)%1,hf=B.p.len*0.44;return {x:B.x+Math.sin(B.h)*hf,y:B.y+Math.cos(B.h)*hf,L:Math.max(12,(B.depth+2)*4),q,drag:false};}
@@ -10898,16 +11000,19 @@ function bridgeInit(){
 }
 function bridgeUpdate(B,sog){
   const E=UI.br;if(!E)return;const P=B.p;
-  const rd=deg(B.rud),rm=Math.max(0.1,P.rmax||0.6),k=clamp(B.rud/rm,-1,1);
+  const T=typeof propTelem==='function'?propTelem(B):null;
+  let rd=deg(B.rud),rm=Math.max(0.1,P.rmax||0.6),k=clamp(B.rud/rm,-1,1),rl=null;
+  if(T){if(T.rl){k=T.rk;rl=T.rl;}else if(T.rr!=null){rd=deg(T.rr);k=clamp(T.rr/rm,-1,1);}}
   E['br-nd'].style.left=(50+k*50)+'%';
   const bar=E['br-nd'].parentNode,rp=bar.querySelector('.rp'),rs=bar.querySelector('.rs');
   rp.style.width=(k<0?-k*50:0)+'%';rs.style.width=(k>0?k*50:0)+'%';
-  E['br-rv'].textContent=(Math.abs(rd)<0.5?'':(rd>=0?'D ':'L '))+Math.abs(rd).toFixed(0)+'°';
+  E['br-rv'].textContent=rl!=null?rl:(Math.abs(rd)<0.5?'':(rd>=0?'D ':'L '))+Math.abs(rd).toFixed(0)+'°';
   E['br-sog'].textContent=sog.toFixed(1);
   E['br-rot'].textContent=(B.w/D2R).toFixed(1);
   E['br-dep'].textContent=B.depth<100?B.depth.toFixed(1):String(Math.round(B.depth));
   const awa=deg(B.awa);E['br-aws'].textContent=(B.aws/KT).toFixed(0);E['br-awl'].textContent='Veter vz · '+Math.abs(Math.round(awa))+'°'+(awa>=0?'D':'L');
-  if(P.ship){E['br-eng'].textContent=telegraph(GS.inp.throttle);E['br-engl'].textContent='Motor '+Math.round(B.eng*100)+' %';E['br-eng'].classList.add('tg');}
+  if(T){E['br-eng'].textContent=T.txt;E['br-engl'].textContent='Motor '+Math.round(Math.abs(T.eng)*100)+' %';E['br-eng'].classList.add('tg');}
+  else if(P.ship){E['br-eng'].textContent=telegraph(GS.inp.throttle);E['br-engl'].textContent='Motor '+Math.round(B.eng*100)+' %';E['br-eng'].classList.add('tg');}
   else{E['br-eng'].textContent=Math.round(B.eng*100);E['br-engl'].textContent='Motor · %';E['br-eng'].classList.remove('tg');}
   const fc=E['bc-fuel'];fc.style.display=P.tmax>0?'':'none';
   if(P.tmax>0){const f=B.fuel==null?1:B.fuel;E['br-fuel'].textContent=Math.round(f*100);E['br-fuel'].style.color=f<0.1?'#ff6a5a':f<0.25?'#ffb454':'';}
@@ -10984,7 +11089,7 @@ function setupHud(){
   });
   const up=e=>{ptrs.delete(e.pointerId);UI.camDrag=false;if(e.timeStamp-(UI.lastPm||0)>90){UI.cvY=UI.cvP=0;}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{zoomCam(e.deltaY>0?1:-1);e.preventDefault();},{passive:false});
-  cv.addEventListener('dblclick',()=>{G.camS.yaw=0;G.camS.pitch=0.22;});
+  cv.addEventListener('dblclick',()=>{G.camS.yaw=0;G.camS.pitch=0.22;G.camS.fpz=1;});
   setupKeys();
 }
 
@@ -11215,7 +11320,7 @@ function boot(){
   requestAnimationFrame(frame);
 }
 
-/* ---------- Pogon: kontrole za posamezne propelerje, azipode in VSP vlečnike (v11.3) ----------
+/* ---------- Pogon: kontrole za posamezne propelerje, azipode in VSP vlečnike (v11.3, krmiljenje spet kot prej v v11.6) ----------
    Plošča #prop-pad se prikaže, ko ima plovilo več propelerjev ali azipode / VSP (PRCFG v phys2.js):
    - več propelerjev: ločena ročica plina za vsak propeler (po vrsti od levega do desnega boka); gumb "Skupaj" ročice poveže (privzeto);
    - azipodi (križarke): za vsak pod okroglo številčnico smeri potiska (vleci okoli 360°) + ročica plina; "Kolo" vrne krmiljenje na volan;
@@ -11226,7 +11331,7 @@ function propSetup(){
   if(typeof hudCleanInit==='function')hudCleanInit();
   const pad=$('prop-pad');if(!pad)return;
   const B=GS.B,P=B&&B.p,PR=P&&typeof prCfg==='function'?prCfg(P):null;
-  PP.cfg=PR;PP.link=true;PP.man=false;PP.vsOn=false;PP.latch=false;PP.pt=[];PP.az=[];PP.vs={x:0,y:0,r:0};PP.dials=[];PP.levers=[];PP.drag=null;PP.hold=true;PP.hh=null;PP.hrot=0;
+  PP.cfg=PR;PP.link=true;PP.man=false;PP.vsOn=false;PP.latch=PR&&PR.k==='vsp';PP.pt=[];PP.az=[];PP.vs={x:0,y:0,r:0};PP.dials=[];PP.levers=[];PP.drag=null;PP.hold=true;PP.hh=null;PP.hrot=0;
   PP.ly=PR&&PR.k==='vsp'?0.5:1;   // pri držanju smeri je bočni potisk polovičen (ostalo uravnoteži servo-moment)
   if(GS.inp){GS.inp.pt=null;GS.inp.az=null;GS.inp.vs=null;}
   // v11.5: plošča pogona nadomesti stari plin (več propelerjev / azipodi / VSP) in volan (azipodi / VSP); sedi spodaj desno v vrstici kontrol
@@ -11240,13 +11345,13 @@ function propSetup(){
     PP.vsOn=true;
     h+='<div class="pph"><b>VSP · vektor potiska</b></div>'
       +'<div class="vsp"><canvas id="pp-stick" width="170" height="170"></canvas><div class="vsr"><label>Vrtenje</label><div class="tv" id="pp-rot"><i></i><u></u></div><button class="ppt on" id="pp-hold">Drži smer</button></div></div>'
-      +'<div class="pph"><button class="ppt" id="pp-latch">Zadrži</button><button class="ppt" id="pp-zero">STOP</button></div>'
+      +'<div class="pph"><button class="ppt'+(PP.latch?' on':'')+'" id="pp-latch">Zadrži</button><button class="ppt" id="pp-zero">STOP</button></div>'
       +'<div class="pphint">Palica = vektor potiska. Vlečnik sam drži smer (vrtenje ali A/D ga spremeni). Q/E bočno, W/S naprej, preslednica stop.</div>';
   }else if(PR.k==='pod'){
-    PP.man=true;for(let i=0;i<n;i++)PP.az[i]=0;
-    h+='<div class="pph"><b>Azipodi · smer potiska</b><button class="ppt on" id="pp-link">Skupaj</button></div><div class="ppr">';
+    PP.man=false;for(let i=0;i<n;i++)PP.az[i]=0;
+    h+='<div class="pph"><b>Azipodi</b><button class="ppt" id="pp-man">Kolo</button><button class="ppt on" id="pp-link">Skupaj</button></div><div class="ppr">';
     for(const i of order)h+='<div class="pod pd"><canvas class="dial" data-i="'+i+'" width="108" height="108"></canvas><div class="lv" data-i="'+i+'"><i></i><u></u></div><em>'+names[order.indexOf(i)]+'</em><s class="lvv" data-i="'+i+'">0%</s></div>';
-    h+='</div><div class="pphint">Vleci puščico: potisk gre v to smer (zgoraj = naprej). A/D zasuka vse pode, W/S plin.</div>';
+    h+='</div><div class="rudr"><label>Krmilo</label><div class="tv" id="pp-rud"><i></i><u></u></div><s id="pp-rv">0°</s></div><div class="pphint">Krmilo ali A/D: ladja zavije v to smer (podi sledijo krmilu). Vleci kazalo = ročni pogon podov. W/S plin.</div>';
   }else{
     h+='<div class="pph"><b>Propelerji · plin</b><button class="ppt on" id="pp-link">Skupaj</button><button class="ppt" id="pp-zero">STOP</button></div><div class="ppr">';
     for(const i of order)h+='<div class="pod"><div class="lv" data-i="'+i+'"><i></i><u></u></div><em>'+names[order.indexOf(i)]+'</em><s class="lvv" data-i="'+i+'">0%</s></div>';
@@ -11280,9 +11385,17 @@ function propSetup(){
       el.addEventListener('dblclick',()=>propLever(i,0));
     });
     if(PR.k==='pod'){
+      const setMan=on=>{PP.man=on;const mb=g('#pp-man');if(mb){mb.classList.toggle('on',on);mb.textContent=on?'Ročno':'Kolo';}if(on)for(let k=0;k<PR.n;k++)PP.az[k]=(GS.B.pa&&GS.B.pa[k])||0;pad.classList.toggle('pman',on);};
+      const mn=g('#pp-man');if(mn)mn.onclick=()=>setMan(!PP.man);
+      const rud=g('#pp-rud'),setr=e=>{const r=rud.getBoundingClientRect();let v=((e.clientX-r.left)/r.width-0.5)*2;v=Math.abs(v)<0.05?0:clamp(v*1.05,-1,1);GS.inp.rudder=v;UI.wheelAng=rudWheel(v);};
+      rud.addEventListener('pointerdown',e=>{rud.setPointerCapture(e.pointerId);PP.drag='rud';UI.wheelDrag=true;if(PP.man)setMan(false);setr(e);e.preventDefault();});
+      rud.addEventListener('pointermove',e=>{if(PP.drag==='rud')setr(e);});
+      const endr=()=>{if(PP.drag==='rud'){PP.drag=null;UI.wheelDrag=false;}};rud.addEventListener('pointerup',endr);rud.addEventListener('pointercancel',endr);
+      rud.addEventListener('dblclick',()=>{GS.inp.rudder=0;UI.wheelAng=0;});
       pad.querySelectorAll('.dial').forEach(cv=>{
         const i=+cv.dataset.i,seta=e=>{const r=cv.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);if(Math.hypot(dx,dy)<r.width*0.12)return;let a=Math.atan2(dx,-dy);
           if(Math.abs(a)<0.09)a=0;
+          if(!PP.man)setMan(true);
           if(PP.link)for(let k=0;k<PR.n;k++)PP.az[k]=a;else PP.az[i]=a;};
         cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);PP.drag='dial'+i;seta(e);e.preventDefault();});
         cv.addEventListener('pointermove',e=>{if(PP.drag==='dial'+i)seta(e);});
@@ -11307,8 +11420,10 @@ function propInputs(dt,K,inp,B,P){
     // tipkovnica: W/S naprej-nazaj, Q/E bočno, A/D vrtenje (drži); preslednica = stop
     const kx=((K.KeyW||K.ArrowUp)?1:0)-((K.KeyS||K.ArrowDown)?1:0),ky=(K.KeyE?1:0)-(K.KeyQ?1:0);
     if(K.Space){PP.vs.x=PP.vs.y=PP.vs.r=0;}
+    // W/S: plin se postopno spreminja in ostane (kot plin pri ladji); Q/E in A/D delujeta, dokler ju držiš
+    if(kx){const sp=0.35+0.45*Math.min(1,(PP.kh=(PP.kh||0)+dt)/1.2);let n=PP.vs.x+kx*dt*sp;if(PP.vs.x*n<0)n=0;PP.vs.x=clamp(n,-1,1);}else PP.kh=0;
     const vs={x:PP.vs.x,y:PP.vs.y,r:PP.vs.r};
-    if(kx)vs.x=clamp(vs.x+kx,-1,1);if(ky)vs.y=clamp(vs.y+ky,-1,1);if(kr)vs.r=clamp(vs.r+kr,-1,1);
+    if(ky)vs.y=clamp(vs.y+ky,-1,1);if(kr)vs.r=clamp(vs.r+kr,-1,1);
     // drži smer: ko uporabnik ne vrti, vlečnik ohrani kurz (tudi ob bočnem potisku); avtopilot (klik na kompas) ima prednost
     const rotIn=Math.abs(vs.r)>0.04;
     let tgt=null;
@@ -11327,12 +11442,28 @@ function propInputs(dt,K,inp,B,P){
   inp.vs=null;
   if(!PP.link&&PP.pt.length)inp.pt=PP.pt.slice();else inp.pt=null;
   if(PR.k==='pod'){
-    if(GS.ap){inp.az=null;for(let i=0;i<PR.n;i++)PP.az[i]=(B.pa&&B.pa[i])||0;}   // avtopilot krmari prek krmila; ročni kazalci sledijo
+    // privzeto (»Kolo«): podi sledijo krmilu (A/D, drsnik Krmilo, avtopilot); »Ročno«: vsak pod po lastni številčnici
+    if(GS.ap||!PP.man){inp.az=null;for(let i=0;i<PR.n;i++)PP.az[i]=(B.pa&&B.pa[i])||0;}
     else{
       if(kr)for(let i=0;i<PR.n;i++)PP.az[i]=clamp((PP.az[i]||0)+kr*dt*0.8,-Math.PI,Math.PI);
       inp.az=PP.az.slice();
     }
   }else inp.az=null;
+}
+/* podatki za spodnjo ploščo (telegraf, motor, krmilo) – pri več propelerjih / azipodih / VSP jih vzamemo s plošče pogona */
+function propTelem(B){
+  const PR=PP.cfg;if(!PR||!B)return null;
+  const n=PR.n,avg=a=>a&&a.length?a.reduce((q,v)=>q+(v||0),0)/a.length:0;
+  if(PR.k==='vsp'){
+    const x=PP.vs.x||0,y=PP.vs.y||0,m=Math.hypot(x,y),a=Math.abs(x),b=Math.abs(y);let eng=m;
+    if(B.pu&&B.pu.length)eng=Math.min(1,B.pu.reduce((q,u)=>q+Math.hypot((u&&u[0])||0,(u&&u[1])||0),0)/n);
+    let txt='STOP';if(m>=0.06){const w=m>0.8?'POLNA':m>0.52?'POL':m>0.25?'POČASI':'ZELO POČ.';txt=b>a*1.2?w+' BOČNO '+(y>0?'D':'L'):w+(x>=0?' NAPREJ':' NAZAJ');}
+    const r=PP.vs.r||0;
+    return {txt,eng,thr:x,rk:clamp(r,-1,1),rl:Math.abs(r)<0.04?'0%':(r>0?'D ':'L ')+Math.round(Math.abs(r)*100)+'%'};
+  }
+  const thr=(!PP.link&&PP.pt.length)?avg(PP.pt):(GS.inp.throttle||0),eng=B.pe&&B.pe.length?avg(B.pe):(B.eng||0);
+  let rr=B.rud;if(PR.k==='pod'&&PP.man&&B.pa)rr=-avg(B.pa);
+  return {txt:telegraph(thr),eng,thr,rr};
 }
 function propDraw(B){
   const pad=$('prop-pad'),PR=PP.cfg;if(!pad||!PR||pad.classList.contains('hide')||pad.classList.contains('col'))return;
@@ -11365,6 +11496,8 @@ function propDraw(B){
     const t=pad.querySelector('.lvv[data-i="'+i+'"]');if(t){const s=Math.round(set*100)+'%';if(t.textContent!==s)t.textContent=s;}
   });
   if(PR.k==='pod'){
+    {const rt=pad.querySelector('#pp-rud');if(rt){const v=GS.inp.rudder||0,i=rt.querySelector('i'),u=rt.querySelector('u');i.style.left=(v<0?50+v*50:50)+'%';i.style.width=Math.abs(v)*50+'%';u.style.left=(50+v*50)+'%';u.style.opacity='.9';
+      const rv=pad.querySelector('#pp-rv');if(rv){const d=Math.round(deg(B.rud)),t=PP.man?'ročno':Math.abs(d)<1?'0°':(d>0?'D ':'L ')+Math.abs(d)+'°';if(rv.textContent!==t)rv.textContent=t;}}}
     pad.querySelectorAll('.dial').forEach(cv=>{
       const i=+cv.dataset.i,c=cv.getContext('2d'),W=cv.width,R=W*0.42,cx=W/2,cy=W/2,a=B.pa&&B.pa[i]!=null?B.pa[i]:0,ta=PP.man?(PP.az[i]||0):a;
       c.clearRect(0,0,W,W);c.fillStyle='rgba(8,22,32,.75)';c.beginPath();c.arc(cx,cy,R+4,0,7);c.fill();c.strokeStyle='rgba(238,246,243,.3)';c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();
