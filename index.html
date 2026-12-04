@@ -678,7 +678,7 @@ body.hc1.idle #prop-pad,body.hc1.idle #tug-pad,body.hc1.idle #thr-pad{opacity:.2
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v11.3';window.APP_BUILD="29939575";
+window.APP_VER='v11.4';window.APP_BUILD="29939652";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -2222,7 +2222,8 @@ const SHIP_DEFS=[
 /* klonirana umerjanja (SHIP_CAL) za nove ladje: razmerja se ohranijo, poti (m) se preračunajo z dolžino */
 const SHIP_CLONE={s_gulsun:'s_ulcv',s_icon:'s_cruise',s_bojna:'s_navy',s_viking:'s_psv',s_lcs:'s_navy',s_nord:'s_exped'};
 /* ladje, ki jih meni skrije, ker jih nadomešča nov model (promet jih še vedno uporablja kot procedurne) */
-const MENU_HIDE={s_pmx:1,s_ppmx:1,s_mfeed:1,s_hmax:1,s_newc:1,s_suez:1,s_lpg:1,s_mpp:1,s_coast:1,s_chem:1,s_bunker:1};
+const MENU_HIDE={s_pmx:1,s_ppmx:1,s_mfeed:1,s_hmax:1,s_newc:1,s_suez:1,s_lpg:1,s_mpp:1,s_coast:1,s_chem:1,s_bunker:1,trajekt:1,gliser2:1};   // stari/podvojeni modeli: v meniju skriti (trajekt ima nove ladje, gliser2 podvaja gliser)
+const AI_OLD={trajekt:1};   // stari model brez novega 3D modela: ne pojavlja se več v prometu
 /* Umerjeni koeficienti (iz t3.js): ast = obratni potisk / potisk naprej; tr = polmer obrata v L pri vref */
 const SHIP_CAL={"s_ulcv":{"ast":0.5020702362060547,"tr":1.1299325942993161,"TD":3.23,"AD":2.1106559443327457,"TDm":3.2300042487436276,"dStop":5799.988568395703,"tStop":1142.25,"tAcc":1424},"s_pmx":{"ast":0.2686344146728516,"tr":1.002691459655762,"TD":2.81,"AD":1.8951862078115145,"TDm":2.8050036668617,"dStop":2792.998102250107,"tStop":585.75,"tAcc":431.5},"s_ppmx":{"ast":0.3858875274658204,"tr":1.0569894790649412,"TD":2.98,"AD":1.9794278253422597,"TDm":2.9750145706559943,"dStop":3684.9817382705396,"tStop":712.25,"tAcc":722},"s_feeder":{"ast":0.5729801177978515,"tr":0.902640438079834,"TD":2.55,"AD":1.8257694682765249,"TDm":2.5500080822386892,"dStop":1125.0100722170337,"tStop":275.75,"tAcc":355},"s_hmax":{"ast":0.603828811645508,"tr":0.65000638961792,"TD":2.91,"AD":1.6236711710983138,"TDm":2.911749516352505,"dStop":1709.9906135573215,"tStop":531,"tAcc":880},"s_pbulk":{"ast":0.5977046966552735,"tr":0.7000062942504883,"TD":2.92,"AD":1.6764805631695694,"TDm":2.9190297887543206,"dStop":2474.992589747158,"tStop":767,"tAcc":1138},"s_cape":{"ast":0.5632411956787109,"tr":0.8300161361694335,"TD":2.55,"AD":1.893835190446638,"TDm":2.549979523215689,"dStop":3769.9675572526035,"tStop":1157.25,"tAcc":1738.5},"s_newc":{"ast":0.5576610565185547,"tr":0.8249914169311524,"TD":2.55,"AD":1.9043517411335802,"TDm":2.5499952122356975,"dStop":4050.006738332221,"tStop":1245,"tAcc":1859.5},"s_vlcc":{"ast":0.39145011901855475,"tr":0.7687879562377928,"TD":2.55,"AD":1.9937480100036227,"TDm":2.5499887957627885,"dStop":5660.947811034141,"tStop":1675,"tAcc":1998},"s_suez":{"ast":0.4876987457275391,"tr":0.789705467224121,"TD":2.55,"AD":1.9767928005832185,"TDm":2.5499988806814233,"dStop":3987.5331099303494,"tStop":1191.25,"tAcc":1772.5},"s_afra":{"ast":0.508211898803711,"tr":0.7500061988830566,"TD":3.16,"AD":1.8334594990304152,"TDm":3.1571709113043753,"dStop":3184.980782363155,"tStop":975.25,"tAcc":1409.5},"s_lng":{"ast":0.4938404083251954,"tr":0.9876737594604492,"TD":2.89,"AD":2.01296872253244,"TDm":2.889981575250079,"dStop":3311.9786107132704,"tStop":744.25,"tAcc":1282},"s_lpg":{"ast":0.4865230560302734,"tr":0.8950013160705568,"TD":2.63,"AD":1.9029299477158073,"TDm":2.634982981953282,"dStop":2300.013126409682,"tStop":582,"tAcc":737.5},"s_gen":{"ast":0.3686557769775391,"tr":0.4000068664550781,"TD":2.45,"AD":1.1103921463976527,"TDm":2.4543047871964054,"dStop":840.0026239992764,"tStop":291.5,"tAcc":293},"s_heavy":{"ast":0.6873027801513671,"tr":0.8169714927673339,"TD":2.38,"AD":1.7090782866441019,"TDm":2.3799877038470014,"dStop":1203.7530848724016,"tStop":289,"tAcc":397},"s_roro":{"ast":0.30667762756347655,"tr":0.9526559829711913,"TD":2.72,"AD":1.908088070984783,"TDm":2.720006703407157,"dStop":1447.430603031077,"tStop":326.75,"tAcc":276.5},"s_pctc":{"ast":0.3738147735595703,"tr":1.235462188720703,"TD":3.53,"AD":2.3453809863289568,"TDm":3.527489989133011,"dStop":2480.024736770286,"tStop":585.75,"tAcc":669.5},"s_reef":{"ast":0.47136192321777354,"tr":0.9151534080505369,"TD":2.63,"AD":1.880977198764874,"TDm":2.6349892365260894,"dStop":1462.0087862991206,"tStop":370.5,"tAcc":471},"s_mpp":{"ast":0.3868000030517578,"tr":0.7706933975219726,"TD":2.38,"AD":1.6043516735361756,"TDm":2.380004390466882,"dStop":1007.993465594704,"tStop":313,"tAcc":332},"s_coast":{"ast":0.2998340606689453,"tr":0.3417997360229492,"TD":2.21,"AD":1.081740760463465,"TDm":2.210047705162261,"dStop":585.0052990348272,"tStop":244,"tAcc":206.5},"s_cruise":{"ast":0.1930217742919922,"tr":1.0540960311889647,"TD":2.89,"AD":1.8670321326202723,"TDm":2.8899888712357122,"dStop":2507.4731586096354,"tStop":604.5,"tAcc":358.5},"s_ropax":{"ast":0.29976387023925777,"tr":0.9141519546508788,"TD":2.55,"AD":1.792843521216894,"TDm":2.5500034911812826,"dStop":1488.0053100116625,"tStop":305,"tAcc":235.5},"s_chem":{"ast":0.5458690643310546,"tr":0.7000062942504883,"TD":3.01,"AD":1.7325664405270493,"TDm":3.0116509992476694,"dStop":1829.9856910808935,"tStop":568.75,"tAcc":742.5},"s_mfeed":{"ast":0.6129184722900392,"tr":0.9546965599060059,"TD":2.72,"AD":1.895206240974912,"TDm":2.7199941878639486,"dStop":1907.9975606825776,"tStop":420.25,"tAcc":585.5},"s_bunker":{"ast":0.665596389770508,"tr":0.37111530303955076,"TD":2.21,"AD":1.2950552414468253,"TDm":2.2106082633717783,"dStop":588.0013664053209,"tStop":236.25,"tAcc":357},"s_psv":{"ast":0.2387508392333984,"tr":0.30000705718994136,"TD":2.41,"AD":1.0719298575914877,"TDm":2.4107297422471436,"dStop":484.0023390557414,"tStop":172,"tAcc":104.5},"s_navy":{"ast":0.05000877380371094,"tr":0.8708772659301758,"TD":2.38,"AD":1.6875177998038917,"TDm":2.3800054327583804,"dStop":400.6049688527634,"tStop":125.25,"tAcc":28},"s_exped":{"ast":0.09057884216308593,"tr":0.9284921646118164,"TD":2.55,"AD":1.7480352908525751,"TDm":2.5498529287744156,"dStop":805.9417758674152,"tStop":307.25,"tAcc":122},"s_cferry":{"ast":0.10224800109863283,"tr":0.7972143173217773,"TD":2.21,"AD":1.6039748818903847,"TDm":2.2100065270606772,"dStop":527.9952453319765,"tStop":190,"tAcc":81.5}};
 const SHIPDEF={},SHIP_LIST=[];
@@ -5363,7 +5364,7 @@ function npcExtras(W,base,st0){
   const bx=W.box,span=Math.min(bx.x1-bx.x0,bx.y1-bx.y0),R0=Math.min(2600,span*0.42);
   const want=GS.map==='marina'?2:Math.max(4,Math.min(10,Math.round(base*0.9)+3)),out=[],starts=st0?st0.slice():[];
   for(let tries=0;out.length<want&&tries<90;tries++){
-    const id=pool[(rg()*pool.length)|0];if(!VESSELS[id]||!mapOK(id,GS.map))continue;
+    const id=pool[(rg()*pool.length)|0];if(!VESSELS[id]||(typeof AI_OLD!=='undefined'&&AI_OLD[id])||!mapOK(id,GS.map))continue;
     const P=VESSELS[id],need=npcNeed(P,0),clr=Math.min(P.len*0.5+12,P.beam*0.6+5);
     const a=rg()*TAU,D=250+rg()*R0,c=npcSnap(W,sp.x+Math.sin(a)*D,sp.y+Math.cos(a)*D,need,clr,150);if(!c)continue;
     const th=rg()*TAU,L1=Math.min(R0*0.6,(P.len>40?900:450)+rg()*600);
@@ -5383,7 +5384,7 @@ function npcPrepAI(W){
   const lv=npcLevel(),loops=[],statics=[];
   if(lv===0)return{loops,statics};
   (W.ai||[]).forEach((a,k)=>{
-    if(!VESSELS[a.id]||!npcKeep(k,lv))return;
+    if(!VESSELS[a.id]||(typeof AI_OLD!=='undefined'&&AI_OLD[a.id])||!npcKeep(k,lv))return;
     const L=npcFixLoop(W,a.id,a.loop);if(!L)return;
     loops.push({id:a.id,loop:L,v:a.v,arr:Math.max(30,VESSELS[a.id].len*1.4)});
   });
@@ -10992,7 +10993,7 @@ function specLine(id){const P=VESSELS[id];const vt=(P.vspec||P.vtop*1)/KT;return
 function buildMenuState(){
   if(typeof carRender==='function')carRender();
   if(!$('m-vessels'))return;
-  const cats=[{id:'small',n:'Čolni in jadrnice',ids:SMALL_LIST}];if(SHIPS_OK&&SHIP_LIST.length)cats.push({id:'ships',n:'Ladje',ids:SHIP_LIST.filter(x=>!(typeof MENU_HIDE!=='undefined'&&MENU_HIDE[x]&&x!==GS.vessel))});
+  const cats=[{id:'small',n:'Čolni in jadrnice',ids:SMALL_LIST.filter(x=>!(typeof MENU_HIDE!=='undefined'&&MENU_HIDE[x]&&x!==GS.vessel))}];if(SHIPS_OK&&SHIP_LIST.length)cats.push({id:'ships',n:'Ladje',ids:SHIP_LIST.filter(x=>!(typeof MENU_HIDE!=='undefined'&&MENU_HIDE[x]&&x!==GS.vessel))});
   if(!GS.cat)GS.cat=SHIPS_OK&&SHIP_LIST.indexOf(GS.vessel)>=0?'ships':'small';
   $('m-cats').innerHTML=cats.length>1?cats.map(c=>'<button class="pill'+(GS.cat===c.id?' sel':'')+'" data-c="'+c.id+'">'+c.n+'</button>').join(''):'';
   $('m-cats').querySelectorAll('.pill').forEach(b=>b.onclick=()=>{GS.cat=b.dataset.c;buildMenuState();});
