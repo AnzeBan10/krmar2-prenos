@@ -248,7 +248,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   linear-gradient(var(--signal),var(--signal)) 100% 100%/9px 2px no-repeat,linear-gradient(var(--signal),var(--signal)) 100% 100%/2px 9px no-repeat}
 .pn .tg{color:var(--brass);letter-spacing:.2em;font-size:10px}
 .pz,.xb{border-radius:2px}
-#tapebox{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:clamp(250px,calc(100vw - 468px),540px);height:58px;display:flex;align-items:stretch;
+#tapebox{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:clamp(250px,calc(100vw - 530px),540px);height:58px;display:flex;align-items:stretch;
   background:var(--glass);border:1px solid var(--line);border-radius:3px;pointer-events:none;z-index:3;box-shadow:inset 0 2px 0 var(--signal)}
 #tapebox .tcell{width:68px;flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1;padding-top:3px}
 #tapebox .tcell b{font-size:28px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.01em}
@@ -491,6 +491,85 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#f4fbf
 #dock #dk-cv{width:auto!important;height:96px!important;display:block;margin:0 auto}
 @media (max-width:640px) and (orientation:portrait){#rcol #panels{--ps:96px}.sl .track{height:clamp(110px,21vh,190px)}}
 
+/* ---- Pogon: propelerji / azipodi / VSP (v11.3) ---- */
+#prop-pad{position:fixed;right:calc(max(10px,env(safe-area-inset-right)) + var(--ps)*1.5 + 24px);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 142px);padding:7px 9px 8px;border-radius:3px;pointer-events:auto;z-index:6;max-width:calc(100vw - 20px)}
+#prop-pad .xb{position:absolute;left:8px;top:6px;width:24px;height:24px;font-size:11px}
+#prop-pad .tlab{display:none;font-size:11px;letter-spacing:.14em;color:rgba(238,246,243,.8);white-space:nowrap}
+#prop-pad.col{padding:5px 10px 5px 6px}
+#prop-pad.col .ppb{display:none}#prop-pad.col .tlab{display:block;margin-left:30px;margin-top:-18px}
+#prop-pad.col .xb{transform:rotate(180deg);position:static}
+#prop-pad .ppb{display:flex;flex-direction:column;gap:6px;padding-top:2px}
+#prop-pad .pph{display:flex;align-items:center;gap:6px;margin-left:30px}
+#prop-pad .pph b{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(238,246,243,.75);font-weight:600;white-space:nowrap;margin-right:4px}
+#prop-pad .ppt{height:26px;border-radius:3px;border:1px solid var(--line);background:rgba(10,30,42,.55);color:#fff;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:0 9px;touch-action:manipulation}
+#prop-pad .ppt.on{background:var(--signal);border-color:var(--signal);color:#0a1218;font-weight:700}
+#prop-pad .ppr{display:flex;gap:10px;align-items:flex-end;justify-content:center}
+#prop-pad .pod{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+#prop-pad .pod em{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(238,246,243,.65)}
+#prop-pad .lvv{text-decoration:none;font-size:12px;font-weight:700;color:var(--signal);min-width:44px;text-align:center;background:#0a0f14;border:1px solid var(--line);border-radius:3px;padding:1px 0}
+#prop-pad .dial{width:92px;height:92px;touch-action:none;cursor:crosshair}
+#prop-pad .lv{position:relative;width:46px;height:118px;border-radius:3px;background:rgba(255,255,255,.1);border:1px solid var(--line);touch-action:none;cursor:ns-resize;overflow:hidden}
+#prop-pad .lv::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:1px;background:rgba(255,255,255,.45)}
+#prop-pad .lv i{position:absolute;left:0;right:0;bottom:50%;height:0}
+#prop-pad .lv u{position:absolute;left:3px;right:3px;height:8px;margin-bottom:-4px;border-radius:2px;background:#eef6f3;bottom:50%;text-decoration:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+#prop-pad .lv.act{border-color:var(--signal)}
+#prop-pad .vsp{display:flex;gap:10px;align-items:center}
+#prop-pad .vsp canvas{width:132px;height:132px;touch-action:none;cursor:grab}
+#prop-pad .vsr{display:flex;flex-direction:column;gap:4px;min-width:90px}
+#prop-pad .vsr label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(238,246,243,.65)}
+#prop-pad .tv{position:relative;width:96px;height:30px;border-radius:3px;background:rgba(255,255,255,.1);border:1px solid var(--line);touch-action:none;overflow:hidden;cursor:ew-resize}
+#prop-pad .tv::after{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:1px;background:rgba(255,255,255,.35)}
+#prop-pad .tv i{position:absolute;top:0;bottom:0;left:50%;width:0;background:rgba(255,176,0,.6)}
+#prop-pad .tv u{position:absolute;top:2px;bottom:2px;left:50%;width:8px;margin-left:-4px;border-radius:2px;background:#eef6f3;text-decoration:none;opacity:0}
+#prop-pad .pphint{font-size:10px;line-height:1.25;color:rgba(238,246,243,.55);max-width:250px}
+@media (max-height:430px){#prop-pad{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 70px)}#prop-pad .lv{height:84px}#prop-pad .dial{width:72px;height:72px}#prop-pad .vsp canvas{width:112px;height:112px}#prop-pad .pphint{display:none}}
+@media (orientation:portrait) and (max-width:640px){#prop-pad{right:8px;left:8px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 168px)}}
+
+#prop-pad .pod.pd{display:grid;grid-template-columns:auto auto;gap:3px 6px;align-items:end;justify-items:center}
+#prop-pad .pod.pd em,#prop-pad .pod.pd .lvv{grid-column:1/3}
+#prop-pad .pod.pd .lv{height:92px;width:38px}
+#prop-pad .pod.pd .dial{width:92px;height:92px}
+
+/* ---- Remorkerji: klic in stranske kontrole (v11.3): ob potisnikih, na strani zaslona ---- */
+#tug-pad{position:fixed;left:calc(max(10px,env(safe-area-inset-left)) + 296px);bottom:calc(clamp(128px,30vmin,214px) + max(10px,env(safe-area-inset-bottom)) + 14px);width:164px;padding:6px 8px 8px;border-radius:3px;pointer-events:auto;z-index:6;display:flex;flex-direction:column;gap:5px}
+#tug-pad .th{display:flex;align-items:center;gap:6px}
+#tug-pad .th b{flex:1;font-size:11px;letter-spacing:.14em;color:rgba(238,246,243,.85);font-weight:600}
+#tug-pad .th span{order:3;position:absolute;left:8px;right:8px;top:30px;font-size:10px;letter-spacing:.03em;color:var(--signal);line-height:1.15}
+#tug-pad .xb{position:static;width:22px;height:22px;font-size:11px;margin:0}
+#tug-pad .th{margin-bottom:22px}
+#tug-pad .tr1{display:flex;flex-direction:column;gap:5px}
+#tug-pad .seg{display:flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+#tug-pad .seg button{flex:1;height:28px;padding:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:rgba(10,30,42,.55);color:#fff;border:0;touch-action:manipulation}
+#tug-pad .seg button.on{background:var(--signal);color:#0a1218;font-weight:700}
+#tug-pad .tw{display:flex;align-items:center;gap:6px;min-width:0}
+#tug-pad .tv{position:relative;flex:1;height:26px;border-radius:3px;background:rgba(255,255,255,.1);border:1px solid var(--line);touch-action:none;overflow:hidden;cursor:ew-resize}
+#tug-pad .tv i{position:absolute;top:0;bottom:0;left:0;width:70%;background:rgba(53,224,138,.45)}
+#tug-pad .tv u{position:absolute;top:2px;bottom:2px;left:70%;width:8px;margin-left:-4px;border-radius:2px;background:#eef6f3;text-decoration:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+#tug-pad .tw s{text-decoration:none;font-size:11px;font-weight:700;color:var(--signal);min-width:30px;text-align:right}
+#tug-pad .dg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#tug-pad .dg button{height:30px;font-size:15px;border-radius:3px;border:1px solid var(--line);background:rgba(10,30,42,.55);color:#fff;touch-action:manipulation;padding:0}
+#tug-pad .dg button.on{background:var(--signal);border-color:var(--signal);color:#0a1218;font-weight:700}
+#tug-pad .tf{display:flex;flex-direction:column;gap:5px}
+#tug-pad .tf .dpb{height:28px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border-radius:3px;border:1px solid var(--line);background:rgba(10,30,42,.55);color:#fff;padding:0 6px;touch-action:manipulation}
+#tug-pad .tf .dpb.bad{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+#tug-pad .tf .dpb.on{background:var(--signal);border-color:var(--signal);color:#0a1218}
+#tug-pad .tf #tg-go:not(.bad){background:var(--ok);border-color:var(--ok);color:#052018;font-weight:700}
+#tug-pad.calling .tw{display:none}
+#tug-pad.col .tr1,#tug-pad.col .dg,#tug-pad.col .tf{display:none}#tug-pad.col .th{margin-bottom:0}#tug-pad.col .th span{display:none}
+@media (max-height:430px){#tug-pad{padding:4px 6px 5px;gap:3px;width:150px}#tug-pad .dg button{height:24px}#tug-pad .seg button,#tug-pad .tv{height:22px}#tug-pad .tf .dpb{height:23px;font-size:10px}#tug-pad .tr1{gap:3px}}
+@media (orientation:portrait) and (max-width:640px){#tug-pad{left:max(10px,env(safe-area-inset-left));bottom:auto;top:calc(max(8px,env(safe-area-inset-top)) + 150px)}}
+
+/* ---- Čist pogled (v11.3) ---- */
+body.hc1 #mis,body.hc1 #dock,body.hc1 #ro,body.hc1 #panels,body.hc1 #ptabs,body.hc1 #cam-pad{display:none!important}
+body.hc1 #thr-pad,body.hc1 #prop-pad,body.hc1 #tug-pad{opacity:.32}
+body.hc2 #topL,body.hc2 #panels,body.hc2 #ptabs,body.hc2 #cam-pad,body.hc2 #tapebox,body.hc2 #midcol,body.hc2 #thr-pad,body.hc2 #prop-pad,body.hc2 #tug-pad{display:none!important}
+body.hc2 #btns{opacity:.45}body.hc2 #wheelbox,body.hc2 #sliders{opacity:.6}
+#thr-pad,#prop-pad,#tug-pad{transition:opacity .35s}
+body.idle #prop-pad,body.idle #tug-pad,body.idle #thr-pad{opacity:.42}
+body.hc1.idle #prop-pad,body.hc1.idle #tug-pad,body.hc1.idle #thr-pad{opacity:.22}
+#thr-pad:hover,#prop-pad:hover,#tug-pad:hover,#thr-pad:active,#prop-pad:active,#tug-pad:active{opacity:1!important}
+#b-clean.on{background:var(--signal);border-color:var(--signal);color:#0a1218}
+
 </style>
 </head>
 <body>
@@ -570,6 +649,8 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#f4fbf
       </div>
     </div>
   </div>
+  <div id="prop-pad" class="glass hide"></div>
+  <div id="tug-pad" class="glass hide"></div>
   <div id="ctl">
     <div id="wheelbox"><canvas id="wheel"></canvas><div id="rudv">D 0°</div></div>
     <div id="acts">
@@ -597,7 +678,7 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#f4fbf
 
 <script src="three.min.js"></script>
 <script>
-window.APP_VER='v11.2';window.APP_BUILD="29938574";
+window.APP_VER='v11.3';window.APP_BUILD="29939575";
 'use strict';
 /* ===== Fizika v2 (brez DOM): valovi, tokovi, veter, plovila, trki ===== */
 const TAU=Math.PI*2, D2R=Math.PI/180, KT=0.514444, GRAV=9.81;
@@ -716,6 +797,54 @@ function hullResist(P,sp){
   return P.r1*sp+P.r2*sp*sp*(1-0.5*P.plane*pr)+P.r3*Math.pow(Math.max(0,sp-P.vh),2)*(1-pr*clamp(P.plane*1.6,0,1));
 }
 
+/* ---------- pogon po posameznih propelerjih (v11.3) ----------
+   PRCFG[id] = {k:'multi'|'pod'|'vsp', n, x:[…m naprej], y:[…m desno], rate:rad/s}  (iz položajev propelerjev v 3D modelu, glbships.js)
+   inp.pt[i]  plin posameznega propelerja (−1…1; manjka → skupni plin)
+   inp.az[i]  azimut posameznega azipoda (rad, 0 = potisk naprej, ±π = nazaj) – če je podan, azipodi uravnavajo smer namesto krmila
+   inp.vs     {x,y,r} palica VSP vlečnika (naprej, desno, vrtenje) – če je podana, vlečnik nima krmila, temveč vektor potiska
+   Vsota potiskov in momentov: Mz = Σ (x·Fy − y·Fx); pri enakem plinu in brez azimuta je rezultat enak starem (en sam) modelu. */
+const PRCFG={};
+function prCfg(P){return P.pr||PRCFG[P.id]||null;}
+function prInit(B,PR){if(!B.pe||B.pe.length!==PR.n){B.pe=new Array(PR.n).fill(B.eng||0);B.pa=new Array(PR.n).fill(0);B.pu=null;}}
+function prEngine(B,P,PR,inp,dt){
+  prInit(B,PR);const n=PR.n,k=1-Math.exp(-dt/P.engLag),m=clamp(inp.throttle||0,-1,1);let s=0;
+  for(let i=0;i<n;i++){const t=(inp.pt&&inp.pt[i]!=null)?clamp(inp.pt[i],-1,1):m;B.pe[i]+=(t-B.pe[i])*k;s+=B.pe[i];}
+  B.eng=s/n;
+}
+function prForces(B,P,PR,inp,dt,vt,kT){
+  const n=PR.n,slip=1-kT*clamp(vt/P.vtop,0,1),Tm=P.tmax/n,Tr=P.tmaxR/n;let fx=0,fy=0,mz=0,custom=false,rudEq=null;
+  const dm=P.ship?3:1;   // ločen plin dveh vijakov: curek na kormilih in asimetrija povečata zasuk (pravi trivijačni/dvovijačni trajekt se na mestu zavrti ~0,3°/s)
+  if(PR.k==='vsp'&&inp.vs){
+    custom=true;const v=inp.vs,rot=clamp(v.r||0,-1,1);
+    if(!B.pu||B.pu.length!==n)B.pu=Array.from({length:n},()=>[0,0]);
+    const kk=1-Math.exp(-dt/0.8);
+    for(let i=0;i<n;i++){
+      let ux=clamp(v.x||0,-1,1)-Math.sign(PR.y[i]||1)*rot*0.75,uy=clamp(v.y||0,-1,1);
+      const m=Math.hypot(ux,uy);if(m>1){ux/=m;uy/=m;}
+      const q=B.pu[i];q[0]+=(ux-q[0])*kk;q[1]+=(uy-q[1])*kk;
+      const fxi=q[0]>=0?Tm*q[0]*slip:Tm*q[0]*(Tr/Tm),fyi=Tm*q[1]*0.9;
+      fx+=fxi;fy+=fyi;mz+=PR.x[i]*fyi-PR.y[i]*fxi;
+      B.pa[i]=Math.atan2(q[1],q[0]);B.pe[i]=Math.min(1,Math.hypot(q[0],q[1]));
+    }
+    B.eng=clamp(fx/P.tmax,-1,1);
+  }else if(PR.k==='pod'&&inp.az){
+    custom=true;
+    for(let i=0;i<n;i++){
+      const d=wrapPi((inp.az[i]||0)-B.pa[i]),r=(PR.rate||0.12)*dt;B.pa[i]=wrapPi(B.pa[i]+clamp(d,-r,r));
+      const e=B.pe[i],T=e>=0?Tm*e*slip:Tr*e,fxi=T*Math.cos(B.pa[i]),fyi=T*Math.sin(B.pa[i]);
+      fx+=fxi;fy+=fyi;mz+=PR.x[i]*fyi-PR.y[i]*fxi;
+      // podstavek azipoda deluje tudi kot krmilo (dvig ob toku): enakovreden kot krmila do ±rmax, nad ~100° ne več
+      const a=-B.pa[i],ea=Math.abs(a)<=1.75?clamp(a,-P.rmax,P.rmax)*(1-sstep(1.2,1.75,Math.abs(a))):0;rudEq=(rudEq||0)+ea/n;
+    }
+  }else{
+    for(let i=0;i<n;i++){
+      const e=B.pe[i],T=e>=0?Tm*e*slip:Tr*e;fx+=T;mz+=-PR.y[i]*T*dm;
+      if(PR.k==='pod'||PR.k==='vsp')B.pa[i]+=(-B.rud*(PR.k==='pod'?1:0)-B.pa[i])*Math.min(1,dt*3);   // azipodi sledijo krmilu (običajni način; potisk gre v nasprotno stran krmila)
+    }
+  }
+  return {fx,fy,mz,custom,rudEq};
+}
+
 /* ---------- korak plovila ---------- */
 function stepBoat(B,inp,env,dt){
   const P=B.p, sh=Math.sin(B.h), ch=Math.cos(B.h);
@@ -732,7 +861,8 @@ function stepBoat(B,inp,env,dt){
   const rt=clamp(inp.rudder||0,-1,1)*P.rmax;
   B.rud+=clamp(rt-B.rud,-P.rrate*dt,P.rrate*dt);
   // motor
-  B.eng+=(clamp(inp.throttle||0,-1,1)-B.eng)*(1-Math.exp(-dt/P.engLag));
+  const PR=prCfg(P);
+  if(PR)prEngine(B,P,PR,inp,dt);else B.eng+=(clamp(inp.throttle||0,-1,1)-B.eng)*(1-Math.exp(-dt/P.engLag));
   // potisniki: premčni (bowT) in krmni (sternT), -1 levo … +1 desno; stari 'thruster' = obračanje na mestu
   {let tb=clamp(inp.bowT||0,-1,1),ts=clamp(inp.sternT||0,-1,1);const lg=inp.thruster||0;if(lg){tb=clamp(tb+lg,-1,1);ts=clamp(ts-lg,-1,1);}
    const k=1-Math.exp(-dt/0.55);B.tb+=(tb-B.tb)*k;B.ts+=(ts-B.ts)*k;if(Math.abs(B.tb)<0.002&&!tb)B.tb=0;if(Math.abs(B.ts)<0.002&&!ts)B.ts=0;B.thr2=B.tb;}
@@ -768,7 +898,10 @@ function stepBoat(B,inp,env,dt){
     B.heel+=(heelEq-B.heel)*(1-Math.exp(-dt/0.7));
   }
   // pogon
-  const vt=Math.max(0,B.vx), kT=P.kT!=null?P.kT:(P.plane>0.5?0.5:0.3), thrust=B.eng>=0?P.tmax*B.eng*(1-kT*clamp(vt/P.vtop,0,1)):P.tmaxR*B.eng;
+  const vt=Math.max(0,B.vx), kT=P.kT!=null?P.kT:(P.plane>0.5?0.5:0.3);
+  let thrust=B.eng>=0?P.tmax*B.eng*(1-kT*clamp(vt/P.vtop,0,1)):P.tmaxR*B.eng,prCustom=false;
+  let rudU=B.rud;
+  if(PR){const o=prForces(B,P,PR,inp,dt,vt,kT);thrust=o.fx;Fy+=o.fy;Mz+=o.mz;prCustom=o.custom;if(o.rudEq!=null)rudU=o.rudEq;}   // pogon po posameznih vijakih / azipodih / VSP (v11.3)
   Fx+=thrust;
   if(B.ext){Fx+=B.ext.fx;Fy+=B.ext.fy;Mz+=B.ext.mz;}   // zunanje sile (remorkerji)
   if(B.int){Fx+=B.int.fx;Fy+=B.int.fy;Mz+=B.int.mz;}   // interakcija z bližnjimi plovili
@@ -809,7 +942,7 @@ function stepBoat(B,inp,env,dt){
   // tok čez kormilo: naprej = hitrost ali curek vijaka; vzvratno = predznak se obrne (krma sledi kolesu)
   let vr=B.vx>=0?Math.max(B.vx,P.wash*Math.max(0,B.eng)):B.vx-0.5*P.wash*Math.max(0,-B.eng);
   if(P.diff<=3&&Math.abs(vr)<0.5)vr=vr<-0.05?-0.5:0.5;
-  const Nr=P.Kr*vr*Math.abs(vr)*Math.sin(B.rud)*(vr<0&&!P.ship&&!P.vec?2.2:1)*(1-0.3*clamp((2.6-dr)/1.6,0,1));   // vzvratno: kormilo je ob vijaku manj učinkovito, a pri majhnih plovilih še vedno odzivno
+  const Nr=(prCustom&&PR.k==='vsp')?0:P.Kr*vr*Math.abs(vr)*Math.sin(rudU)*(vr<0&&!P.ship&&!P.vec?2.2:1)*(1-0.3*clamp((2.6-dr)/1.6,0,1));   // vzvratno: kormilo je ob vijaku manj učinkovito, a pri majhnih plovilih še vedno odzivno
   Mz+=Nr;
   const Fyr=-Nr/P.ar;
   Fy+=Fyr;Fx-=Math.abs(Fyr)*Math.abs(Math.sin(B.rud))*(P.ship?0.3:0.4);
@@ -841,7 +974,7 @@ function stepBoat(B,inp,env,dt){
   Mz-=(P.cwv*Math.abs(B.vx)+P.cw0)*B.w+P.cw2*Math.abs(B.w)*B.w;
   // sidro
   if(B.anchor){
-    const an=B.anchor, dx=an.x-B.x, dy=an.y-B.y, d=Math.hypot(dx,dy);
+    const an=B.anchor, hfw=P.len*0.44, dx=an.x-(B.x+sh*hfw), dy=an.y-(B.y+ch*hfw), d=Math.hypot(dx,dy);   // veriga je pritrjena v kluzi na premcu
     // držalna sila sidra: odvisna od tehtnosti plovila (sidro ~ masa^0,67), razmerja verige (scope) in dna
     const sc=an.L/Math.max(3,B.depth+2), hold=17*Math.pow(P.mass,0.667)*clamp((sc-1.2)/3.8,0.12,1.3)*(an.q||1);
     an.hold=hold;an.sc=sc;
@@ -2065,8 +2198,31 @@ const SHIP_DEFS=[
   fl:{dim:'E',pow:'E',man:'E'},src:'Razred ekspedicijskih križark ~125 × 19 m, ~14 kn; vse ocena simulacije',dwt:'~200 potnikov'},
  {id:'s_cferry',name:'Island Ferry',cls:'Obalni trajekt · 90 vozil',type:'ropax',
   blurb:'Kratek otoški trajekt: odprta garažna paluba, dva vijaka in potisnika.',len:96,beam:17.2,T:3.6,dB:3.2,Cb:0.60,vmax:16,vsvc:14.5,mw:6.5,thr:450,thrS:300,Alat:1200,Afr:260,Tp:1.0,TD:2.6,crash:5.5,rr:4.5,rollT:8,cpx:0.0,twin:true,
-  fl:{dim:'E',pow:'E',man:'E'},src:'Tipičen obalni trajekt ~96 × 17 m, 90 vozil, 600 potnikov; vse ocena simulacije',dwt:'~600 potnikov'}
+  fl:{dim:'E',pow:'E',man:'E'},src:'Tipičen obalni trajekt ~96 × 17 m, 90 vozil, 600 potnikov; vse ocena simulacije',dwt:'~600 potnikov'},
+ /* v11.3: nove ladje iz 3D paketov; fizika je klonirana po najbližji stari ladji (SHIP_CLONE), mere in moč po viru */
+ {id:'s_gulsun',name:'MSC Gülsün',cls:'Kontejnerska · 23 756 TEU',type:'cont',
+  blurb:'Prva ladja nad 23 000 TEU. Enak red velikosti kot ULCV: zavorna pot več kilometrov.',len:399.9,beam:61.5,T:16.0,dB:10.5,Cb:0.66,vmax:22.8,vsvc:21,mw:59,thr:4800,thrS:3600,Alat:12500,Afr:2300,Tp:1.7,TD:3.8,crash:14.5,rr:2.3,rollT:24,cpx:0.04,
+  fl:{dim:'V',pow:'E',man:'E'},src:'MSC Gülsün (2019): 399,9 × 61,5 m, 23 756 TEU, ~22,8 kn; moč in manevrske lastnosti ocena (klon ULCV)',cargo:'cont',dwt:'~197 000 dwt'},
+ {id:'s_icon',name:'Icon of the Seas',cls:'Križarka · 7 600 potnikov',type:'cruise',
+  blurb:'Največja križarka sveta: 365 m, tri azipod enote in šest premčnih potisnikov. Ogromno jadro.',len:365,beam:48.8,T:9.3,dB:8.3,Cb:0.62,vmax:22,vsvc:20,mw:67.5,thr:5200,thrS:0,Alat:17500,Afr:2500,Tp:1.3,TD:3.4,crash:9,rr:2.6,rollT:17,cpx:0.06,twin:true,
+  fl:{dim:'V',pow:'V',man:'E'},src:'Icon of the Seas (2023): 365 × 48,8 m, ugrez 9,3 m, 3 × azipod, ~22 kn; bočna površina in manevri ocena (klon križarke)',dwt:'~7 600 potnikov'},
+ {id:'s_bojna',name:'Bojna ladja',cls:'Bojna ladja · 58 000 t',type:'navy',
+  blurb:'Težka vojaška ladja s štirimi vijaki in brez potisnikov. Zelo težka in počasna za zasuk.',len:270.4,beam:33,T:11.4,dB:10.2,Cb:0.58,vmax:33,vsvc:20,mw:158,thr:0,thrS:0,Alat:8200,Afr:1250,Tp:1.2,TD:3.2,crash:8,rr:3.2,rollT:14,cpx:0.0,twin:true,
+  fl:{dim:'E',pow:'V',man:'E'},src:'Razred Iowa: ~270 × 33 m, ugrez ~11,4 m, 212 000 KM (158 MW), 4 vijaki, ~33 kn; manevri ocena',dwt:'~58 000 t'},
+ {id:'s_viking',name:'Ocean Viking',cls:'Reševalna ladja · 69 m',type:'psv',
+  blurb:'Nekdanja oskrbovalna ladja, danes reševalka v Sredozemlju. Dva vijaka in potisniki, obrne se na mestu.',len:69.3,beam:16,T:4.9,dB:4.2,Cb:0.68,vmax:13,vsvc:11,mw:4.2,thr:700,thrS:450,Alat:720,Afr:230,Tp:0.9,TD:2.2,crash:5,rr:5.5,rollT:8,cpx:0.0,twin:true,
+  fl:{dim:'V',pow:'E',man:'E'},src:'Ocean Viking: 69,3 × 16 m, ugrez ~4,9 m, dva vijaka, premčni in krmni potisnik; moč in manevri ocena (klon PSV)',dwt:'~1 600 dwt'},
+ {id:'s_lcs',name:'USS Independence',cls:'Obalna bojna ladja (LCS) · trimaran',type:'navy',
+  blurb:'Aluminijast trimaran z vodnimi curki: 44 vozlov, a zelo lahek in občutljiv na veter.',len:127.4,beam:31.6,T:4.3,dB:4.0,Cb:0.38,vmax:44,vsvc:22,mw:72,thr:500,thrS:0,Alat:2700,Afr:480,Tp:1.0,TD:3.0,crash:6,rr:6.5,rollT:6,cpx:0.0,twin:true,
+  fl:{dim:'V',pow:'E',man:'E'},src:'LCS-2 Independence: 127,4 × 31,6 m, ugrez 4,3 m, ~44 kn, vodni curki; moč in manevri ocena (klon patruljne ladje)',dwt:'~3 100 t'},
+ {id:'s_nord',name:'Jahta Nord',cls:'Superjahta · 142 m',type:'ropax',
+  blurb:'142 m dolga superjahta z dvema vijakoma. Mirna, a težka za zasuk v vetru.',len:141.7,beam:22.2,T:5.0,dB:4.6,Cb:0.50,vmax:22,vsvc:17,mw:21,thr:650,thrS:350,Alat:2400,Afr:400,Tp:1.0,TD:3.0,crash:6.5,rr:5,rollT:9,cpx:0.02,twin:true,
+  fl:{dim:'V',pow:'E',man:'E'},src:'Superjahta ~142 × 22 m, ugrez ~5 m, dva vijaka, 22 kn; moč in manevri ocena',dwt:'~9 000 GT'}
 ];
+/* klonirana umerjanja (SHIP_CAL) za nove ladje: razmerja se ohranijo, poti (m) se preračunajo z dolžino */
+const SHIP_CLONE={s_gulsun:'s_ulcv',s_icon:'s_cruise',s_bojna:'s_navy',s_viking:'s_psv',s_lcs:'s_navy',s_nord:'s_exped'};
+/* ladje, ki jih meni skrije, ker jih nadomešča nov model (promet jih še vedno uporablja kot procedurne) */
+const MENU_HIDE={s_pmx:1,s_ppmx:1,s_mfeed:1,s_hmax:1,s_newc:1,s_suez:1,s_lpg:1,s_mpp:1,s_coast:1,s_chem:1,s_bunker:1};
 /* Umerjeni koeficienti (iz t3.js): ast = obratni potisk / potisk naprej; tr = polmer obrata v L pri vref */
 const SHIP_CAL={"s_ulcv":{"ast":0.5020702362060547,"tr":1.1299325942993161,"TD":3.23,"AD":2.1106559443327457,"TDm":3.2300042487436276,"dStop":5799.988568395703,"tStop":1142.25,"tAcc":1424},"s_pmx":{"ast":0.2686344146728516,"tr":1.002691459655762,"TD":2.81,"AD":1.8951862078115145,"TDm":2.8050036668617,"dStop":2792.998102250107,"tStop":585.75,"tAcc":431.5},"s_ppmx":{"ast":0.3858875274658204,"tr":1.0569894790649412,"TD":2.98,"AD":1.9794278253422597,"TDm":2.9750145706559943,"dStop":3684.9817382705396,"tStop":712.25,"tAcc":722},"s_feeder":{"ast":0.5729801177978515,"tr":0.902640438079834,"TD":2.55,"AD":1.8257694682765249,"TDm":2.5500080822386892,"dStop":1125.0100722170337,"tStop":275.75,"tAcc":355},"s_hmax":{"ast":0.603828811645508,"tr":0.65000638961792,"TD":2.91,"AD":1.6236711710983138,"TDm":2.911749516352505,"dStop":1709.9906135573215,"tStop":531,"tAcc":880},"s_pbulk":{"ast":0.5977046966552735,"tr":0.7000062942504883,"TD":2.92,"AD":1.6764805631695694,"TDm":2.9190297887543206,"dStop":2474.992589747158,"tStop":767,"tAcc":1138},"s_cape":{"ast":0.5632411956787109,"tr":0.8300161361694335,"TD":2.55,"AD":1.893835190446638,"TDm":2.549979523215689,"dStop":3769.9675572526035,"tStop":1157.25,"tAcc":1738.5},"s_newc":{"ast":0.5576610565185547,"tr":0.8249914169311524,"TD":2.55,"AD":1.9043517411335802,"TDm":2.5499952122356975,"dStop":4050.006738332221,"tStop":1245,"tAcc":1859.5},"s_vlcc":{"ast":0.39145011901855475,"tr":0.7687879562377928,"TD":2.55,"AD":1.9937480100036227,"TDm":2.5499887957627885,"dStop":5660.947811034141,"tStop":1675,"tAcc":1998},"s_suez":{"ast":0.4876987457275391,"tr":0.789705467224121,"TD":2.55,"AD":1.9767928005832185,"TDm":2.5499988806814233,"dStop":3987.5331099303494,"tStop":1191.25,"tAcc":1772.5},"s_afra":{"ast":0.508211898803711,"tr":0.7500061988830566,"TD":3.16,"AD":1.8334594990304152,"TDm":3.1571709113043753,"dStop":3184.980782363155,"tStop":975.25,"tAcc":1409.5},"s_lng":{"ast":0.4938404083251954,"tr":0.9876737594604492,"TD":2.89,"AD":2.01296872253244,"TDm":2.889981575250079,"dStop":3311.9786107132704,"tStop":744.25,"tAcc":1282},"s_lpg":{"ast":0.4865230560302734,"tr":0.8950013160705568,"TD":2.63,"AD":1.9029299477158073,"TDm":2.634982981953282,"dStop":2300.013126409682,"tStop":582,"tAcc":737.5},"s_gen":{"ast":0.3686557769775391,"tr":0.4000068664550781,"TD":2.45,"AD":1.1103921463976527,"TDm":2.4543047871964054,"dStop":840.0026239992764,"tStop":291.5,"tAcc":293},"s_heavy":{"ast":0.6873027801513671,"tr":0.8169714927673339,"TD":2.38,"AD":1.7090782866441019,"TDm":2.3799877038470014,"dStop":1203.7530848724016,"tStop":289,"tAcc":397},"s_roro":{"ast":0.30667762756347655,"tr":0.9526559829711913,"TD":2.72,"AD":1.908088070984783,"TDm":2.720006703407157,"dStop":1447.430603031077,"tStop":326.75,"tAcc":276.5},"s_pctc":{"ast":0.3738147735595703,"tr":1.235462188720703,"TD":3.53,"AD":2.3453809863289568,"TDm":3.527489989133011,"dStop":2480.024736770286,"tStop":585.75,"tAcc":669.5},"s_reef":{"ast":0.47136192321777354,"tr":0.9151534080505369,"TD":2.63,"AD":1.880977198764874,"TDm":2.6349892365260894,"dStop":1462.0087862991206,"tStop":370.5,"tAcc":471},"s_mpp":{"ast":0.3868000030517578,"tr":0.7706933975219726,"TD":2.38,"AD":1.6043516735361756,"TDm":2.380004390466882,"dStop":1007.993465594704,"tStop":313,"tAcc":332},"s_coast":{"ast":0.2998340606689453,"tr":0.3417997360229492,"TD":2.21,"AD":1.081740760463465,"TDm":2.210047705162261,"dStop":585.0052990348272,"tStop":244,"tAcc":206.5},"s_cruise":{"ast":0.1930217742919922,"tr":1.0540960311889647,"TD":2.89,"AD":1.8670321326202723,"TDm":2.8899888712357122,"dStop":2507.4731586096354,"tStop":604.5,"tAcc":358.5},"s_ropax":{"ast":0.29976387023925777,"tr":0.9141519546508788,"TD":2.55,"AD":1.792843521216894,"TDm":2.5500034911812826,"dStop":1488.0053100116625,"tStop":305,"tAcc":235.5},"s_chem":{"ast":0.5458690643310546,"tr":0.7000062942504883,"TD":3.01,"AD":1.7325664405270493,"TDm":3.0116509992476694,"dStop":1829.9856910808935,"tStop":568.75,"tAcc":742.5},"s_mfeed":{"ast":0.6129184722900392,"tr":0.9546965599060059,"TD":2.72,"AD":1.895206240974912,"TDm":2.7199941878639486,"dStop":1907.9975606825776,"tStop":420.25,"tAcc":585.5},"s_bunker":{"ast":0.665596389770508,"tr":0.37111530303955076,"TD":2.21,"AD":1.2950552414468253,"TDm":2.2106082633717783,"dStop":588.0013664053209,"tStop":236.25,"tAcc":357},"s_psv":{"ast":0.2387508392333984,"tr":0.30000705718994136,"TD":2.41,"AD":1.0719298575914877,"TDm":2.4107297422471436,"dStop":484.0023390557414,"tStop":172,"tAcc":104.5},"s_navy":{"ast":0.05000877380371094,"tr":0.8708772659301758,"TD":2.38,"AD":1.6875177998038917,"TDm":2.3800054327583804,"dStop":400.6049688527634,"tStop":125.25,"tAcc":28},"s_exped":{"ast":0.09057884216308593,"tr":0.9284921646118164,"TD":2.55,"AD":1.7480352908525751,"TDm":2.5498529287744156,"dStop":805.9417758674152,"tStop":307.25,"tAcc":122},"s_cferry":{"ast":0.10224800109863283,"tr":0.7972143173217773,"TD":2.21,"AD":1.6039748818903847,"TDm":2.2100065270606772,"dStop":527.9952453319765,"tStop":190,"tAcc":81.5}};
 const SHIPDEF={},SHIP_LIST=[];
@@ -2111,6 +2267,7 @@ function shipTable(D,P){
    +'<tr><td>Zaviranje (crash stop)</td><td>'+f(c.dStop?(c.dStop/1852).toFixed(2)+' NM / '+Math.round(c.tStop/60)+' min / '+(c.dStop/D.len).toFixed(1)+' L':'–','sim')+'</td></tr>'
    +'</table><div class="note">Odzivnost (krmilo, motor, vztrajnost zasuka, pospeševanje velikih ladij na največ ~7 min do potovalne hitrosti) je v igri pospešena, krog obrata ~15 % ožji od realnega. P = preverjen podatek (objavljen vir ali standard) · T = tipično območje razreda · E = simulacijska ocena · sim = izmerjeno v tej simulaciji. Vir/opomba: '+D.src+'.</div>';
 }
+for(const D of SHIP_DEFS){const k=SHIP_CLONE[D.id];if(k&&SHIP_CAL[k]&&!SHIP_CAL[D.id]){const c=Object.assign({},SHIP_CAL[k]),o=SHIP_DEFS.find(x=>x.id===k),r=D.len/o.len;if(c.dStop)c.dStop*=r;if(c.tStop)c.tStop*=Math.sqrt(r);if(c.tAcc)c.tAcc*=Math.sqrt(r);SHIP_CAL[D.id]=c;}}
 for(const D of SHIP_DEFS){
   const P=shipPhys(D,1);P.note=shipTable(D,P);
   VESSELS[D.id]=P;SHIPDEF[D.id]=D;SHIP_LIST.push(D.id);
@@ -2929,7 +3086,7 @@ function addBoatMarks(res,id){
       const rw2=Math.min(rw,sw*0.6),m2=new THREE.Mesh(new THREE.PlaneGeometry(rw2,rw2*96/384),decalMat(rt));m2.position.set(x0,Math.max(y-sw*96/512*0.9,H.fdS(0)*0.2),L/2+0.05);X.add(m2);}
   }
 }
-function loadVisual(e,k){if(e&&e.m&&e.m.setLoad)e.m.setLoad(k);}
+function loadVisual(e,k){if(e){e._lk=k;if(e.m&&e.m.setLoad)e.m.setLoad(k);}}
 
 /* ===== Tovorno pristanišče (luka) + promet + vlečnik ===== */
 const LUKA_Y_QUAY=1500,LUKA_PIER_X=1000,LUKA_WEST=-1750;
@@ -3063,8 +3220,8 @@ function makeLuka(cfg){
   return W;
 }
 /* ---- vlečnik ---- */
-VESSELS.tug=deriveVessel({id:'tug',name:'Vlečnik',cls:'Pristaniški vlečnik',blurb:'Močan in zelo okreten. Ogromna moč na majhni dolžini, premčni in krmni potisnik.',bow:45000,stern:40000,len:28,beam:10.2,draft:4.4,mass:700000,sail:false,sailA:0,keelA:60,
-  r1:1500,r2:7500,r3:0,vh:99,plane:0,cdax:60,cday:260,turnR:0.9,vref:5.5,rmax:40*D2R,rrate:18*D2R,tmax:480000,tmaxR:420000,vtop:6.6,rollT:5,cap:9,diff:3,wash:5,walk:0,engLag:1.4,tau:3.5,cpx:0.1,ship:false});
+VESSELS.tug=deriveVessel({id:'tug',name:'Vlečnik',cls:'Pristaniški vlečnik',blurb:'Močan in zelo okreten. Dva Voith-Schneiderjeva pogona dasta vlek v vsako smer; ogromna moč na majhni dolžini.',bow:50000,stern:45000,len:31.5,beam:10.7,draft:4.2,mass:830000,sail:false,sailA:0,keelA:70,
+  r1:1700,r2:8400,r3:0,vh:99,plane:0,cdax:68,cday:290,turnR:0.9,vref:5.5,rmax:40*D2R,rrate:18*D2R,tmax:560000,tmaxR:500000,vtop:6.6,rollT:5,cap:9,diff:3,wash:5,walk:0,engLag:1.4,tau:3.5,cpx:0.1,ship:false});
 function buildTug(opt){
   const P=VESSELS.tug,L=P.len,B=P.beam,M=new Mesher(),MW=new Mesher(),X=new THREE.Group(),res={g:X,P,L,B,cam:{},yOff:0,tug:true};
   const H=mkHull(M,{L,B,dK:4.4,fd:2.6,bowRise:0.8,sternRise:0.0,sm:0.45,tr:0.9,bp:2.4,sp:1.8,rMid:0.98,rBow:0.8,rStern:0.95,cw:0.95,cd:0.2,flatKeel:0.4,N:22,railH:0.4,bootH:0.4,kStern:0.6,kBow:0.5,
@@ -3147,7 +3304,7 @@ function makeTraffic(W){
       else{x=LUKA_WEST+1.6+Bm/2;y=T.moored.y;h=0;}
       const a=place(T.id,x,y,h,true);a.mode='moored';
     }else if(T.anchor){
-      const P=VESSELS[T.id],a=place(T.id,T.anchor[0],T.anchor[1],T.anchor[2],false);a.B.anchor={x:T.anchor[0],y:T.anchor[1],L:80};a.mode='anchor';
+      const P=VESSELS[T.id],a=place(T.id,T.anchor[0],T.anchor[1],T.anchor[2],false);a.B.anchor={x:T.anchor[0]+Math.sin(T.anchor[2])*0.44*P.len,y:T.anchor[1]+Math.cos(T.anchor[2])*0.44*P.len,L:Math.max(80,P.len*0.9)};a.mode='anchor';
     }else if(T.cyc){
       const C=T.cyc,P=VESSELS[T.id],L=P.len,Bm=P.beam;
       let bx,by,bh;
@@ -3911,6 +4068,12 @@ const SLO_MAP={id:'slo',name:'Slovenska obala',blurb:'Od Savudrije mimo Pirana, 
 const TUGS={called:false,auto:false,cmd:{bow:0,stern:0,pull:0},list:[],forceN:0,zoneOn:true,off:false};
 const TUG_SLOT=[{f:0.40,s:-1},{f:0.40,s:1},{f:-0.40,s:-1},{f:-0.40,s:1}]; // 0 = premec/levi bok, 1 = premec/desni, 2 = krma/levi, 3 = krma/desni
 const TUG_L=28;
+/* v11.3: načrt klica – način (potisk / vlek) in smer. Mesta: 0 premec/levi bok, 1 premec/desni, 2 krma/levi, 3 krma/desni.
+   push = vlečniki potiskajo s trupa, pull = vlečniki vlečejo po vrvi (na strani, kamor greš). cb/cs = premec/krma proti desnemu boku (+), cp = naprej (+) */
+const TUG_PLAN={R:{push:[0,2],pull:[1,3],cb:1,cs:1,cp:0,n:'Desno'},L:{push:[1,3],pull:[0,2],cb:-1,cs:-1,cp:0,n:'Levo'},
+  F:{push:[2,3],pull:[0,1],cb:0,cs:0,cp:1,n:'Naprej'},B:{push:[0,1],pull:[2,3],cb:0,cs:0,cp:-1,n:'Nazaj'},
+  RR:{push:[0,3],pull:[1,2],cb:1,cs:-1,cp:0,n:'Zasuk desno'},RL:{push:[1,2],pull:[0,3],cb:-1,cs:1,cp:0,n:'Zasuk levo'}};
+TUGS.plan=null;TUGS.pow=0.7;
 function tugHb(P,fs){const u=Math.min(1,Math.abs(fs)/(P.len/2));const k=u<0.55?1:1-0.75*Math.pow(Math.min(1,(u-0.55)/0.45),1.6);return P.beam/2*k;}
 function tugToWorld(B,xs,fs){const sh=Math.sin(B.h),ch=Math.cos(B.h);return[B.x+fs*sh+xs*ch,B.y+fs*ch-xs*sh];}
 function tugToLocal(B,wx,wy){const sh=Math.sin(B.h),ch=Math.cos(B.h),dx=wx-B.x,dy=wy-B.y;return[dx*ch-dy*sh,dx*sh+dy*ch];}
@@ -3932,35 +4095,52 @@ function tugSlotFree(B,i){
 }
 function tugAvail(){const P=GS.B&&GS.B.p;return !!(P&&P.ship&&P.len>=90&&!TUGS.off&&tugFleet().length>=4);}
 function tugForce(P){return clamp(0.008*P.mass,300e3,1100e3);}
-function tugReset(){TUGS.called=false;TUGS.auto=false;TUGS.manual=false;TUGS.cmd.bow=TUGS.cmd.stern=TUGS.cmd.pull=0;TUGS.list=[];TUGS.forceN=0;TUGS.dismissed=false;
+function tugReset(){TUGS.plan=null;TUGS.pow=0.7;TUGS.called=false;TUGS.auto=false;TUGS.manual=false;TUGS.cmd.bow=TUGS.cmd.stern=TUGS.cmd.pull=0;TUGS.list=[];TUGS.forceN=0;TUGS.dismissed=false;
   for(const a of tugFleet()){a.assist=false;a.state='';a.slot=-1;a.ready=false;if(a.B)a.B.moored=false;}}
-function tugCall(auto){
+function tugCost(B,a,s){const w=tugToWorld(B,...tugSlotPos(B,s,40)),l=tugToLocal(B,a.B.x,a.B.y),sd=Math.abs(l[0])>B.p.beam*0.5+6?(l[0]>=0?1:-1):0;
+  return Math.hypot(a.B.x-w[0],a.B.y-w[1])+((sd!==0&&sd!==TUG_SLOT[s].s)?B.p.len*1.6+150:0);}
+function tugRecruit(a,s){a.assist=true;a.slot=s;a.state='go';a.ready=false;a.wi=0;a.wf=null;a.B.moored=false;a.nav=null;a.navT=null;a.avT=null;}
+function tugDetach(a){a.state='home';a.ready=false;a.wi=0;a.wf=null;a.nav=null;a.navT=null;const T=a.B,B=GS.B;
+  if(T.moored&&B){T.moored=false;const gx=B.gx||0,gy=B.gy||0,sh=Math.sin(T.h),ch=Math.cos(T.h);T.vx=gx*sh+gy*ch;T.vy=gx*ch-gy*sh;T.w=0;}}
+/* klic: brez argumentov = vsi štirje (samodejni privez); z (mode,dir) samo potrebni vlečniki */
+function tugCall(auto,mode,dir){
   if(!tugAvail()||TUGS.called)return;
-  const B=GS.B,fleet=tugFleet().filter(a=>!a.assist);if(fleet.length<4)return;
-  // razporeditev: vsak vlečnik dobi mesto z najmanjšo skupno potjo; prečkanje na drugo stran ladje je drago (obhod okoli premca/krme)
-  const P0=B.p,cost=[];
-  for(const a of fleet){const l=tugToLocal(B,a.B.x,a.B.y),sd=Math.abs(l[0])>P0.beam*0.5+6?(l[0]>=0?1:-1):0,row=[];
-    for(let i=0;i<4;i++){const w=tugToWorld(B,...tugSlotPos(B,i,40)),d=Math.hypot(a.B.x-w[0],a.B.y-w[1]);row.push(d+((sd!==0&&sd!==TUG_SLOT[i].s)?P0.len*1.6+150:0));}
-    cost.push(row);}
+  const B=GS.B,fleet=tugFleet().filter(a=>!a.assist);
+  let slots=[0,1,2,3],plan=null;
+  if(mode&&dir&&TUG_PLAN[dir]){plan={mode,dir};slots=TUG_PLAN[dir][mode==='pull'?'pull':'push'];}
+  if(fleet.length<slots.length)return;
   let bestC=1e18,bestP=null;const pick=[];
-  (function rec(i,used,sum){if(sum>=bestC)return;if(i===4){bestC=sum;bestP=pick.slice();return;}
-    for(let k=0;k<fleet.length;k++){if(used&(1<<k))continue;pick[i]=k;rec(i+1,used|(1<<k),sum+cost[k][i]);}})(0,0,0);
-  const list=[];
-  for(let i=0;i<4;i++){const t=fleet[bestP[i]];t.assist=true;t.slot=i;t.state='go';t.ready=false;t.wi=0;t.wf=null;t.B.moored=false;t.nav=null;t.navT=null;t.avT=null;list.push(t);}   /* v10.16: mirujoč vlečnik v svojem bazenu (Koper) je imel moored=true in se ob klicu ni premaknil */
-  TUGS.said=false;TUGS.age=0;TUGS.ws=null;TUGS.sOff=null;TUGS.manual=false;TUGS.list=list;TUGS.called=true;TUGS.dismissed=false;
-  toast(auto?'Remorkerji so na poti proti vam':'Remorkerji so poklicani',2.2);
+  (function rec(si,used,sum){if(sum>=bestC)return;if(si===slots.length){bestC=sum;bestP=pick.slice();return;}
+    for(let k=0;k<fleet.length;k++){if(used&(1<<k))continue;pick[si]=k;rec(si+1,used|(1<<k),sum+tugCost(B,fleet[k],slots[si]));}})(0,0,0);
+  const list=[null,null,null,null];
+  for(let si=0;si<slots.length;si++){const tg=fleet[bestP[si]];tugRecruit(tg,slots[si]);list[slots[si]]=tg;}
+  TUGS.said=false;TUGS.age=0;TUGS.ws=null;TUGS.sOff=null;TUGS.manual=!!plan;TUGS.plan=plan;TUGS.list=list;TUGS.called=true;TUGS.dismissed=false;TUGS.auto=false;
+  toast(plan?'Remorkerji ('+slots.length+') so na poti: '+(mode==='pull'?'vlek':'potisk')+' – '+TUG_PLAN[dir].n.toLowerCase():auto?'Remorkerji so na poti proti vam':'Remorkerji so poklicani',2.4);
+}
+/* sprememba načrta med delom: vlečniki, ki so že na pravem mestu, ostanejo; ostali odidejo, manjkajoče pokličemo */
+function tugReplan(mode,dir){
+  if(!TUGS.called)return;
+  const B=GS.B;let slots=[0,1,2,3],plan=null;
+  if(dir==='auto'){TUGS.auto=true;TUGS.manual=false;}
+  else if(TUG_PLAN[dir]){plan={mode,dir};slots=TUG_PLAN[dir][mode==='pull'?'pull':'push'];TUGS.auto=false;TUGS.manual=true;}
+  const old=TUGS.list.filter(Boolean),keep=old.filter(a=>slots.includes(a.slot)&&a.state!=='home');
+  for(const a of old)if(!keep.includes(a))tugDetach(a);
+  const pool=tugFleet().filter(a=>!a.assist||a.state==='home'),need=slots.filter(s=>!keep.some(a=>a.slot===s)),list=[null,null,null,null];
+  for(const a of keep)list[a.slot]=a;
+  for(const s of need){let bi=-1,bd=1e18;pool.forEach((a,i)=>{const d=tugCost(B,a,s);if(d<bd){bd=d;bi=i;}});if(bi<0)break;const a=pool.splice(bi,1)[0];tugRecruit(a,s);list[s]=a;}
+  TUGS.plan=plan;TUGS.list=list;TUGS.said=!!keep.length&&keep.every(a=>a.ready)&&need.length===0;TUGS.age=0;
+  toast(plan?'Remorkerji: '+(mode==='pull'?'vlek':'potisk')+' – '+TUG_PLAN[dir].n.toLowerCase():'Remorkerji: samodejno vodenje proti privezu',1.8);
 }
 function tugRelease(msg){
   if(!TUGS.called)return;
   const B=GS.B;
-  for(const a of TUGS.list){a.state='home';a.ready=false;const T=a.B;if(T.moored){T.moored=false;
-    const gx=B.gx||0,gy=B.gy||0,sh=Math.sin(T.h),ch=Math.cos(T.h);T.vx=gx*sh+gy*ch;T.vy=gx*ch-gy*sh;T.w=0;}}
-  TUGS.called=false;TUGS.auto=false;TUGS.cmd.bow=TUGS.cmd.stern=TUGS.cmd.pull=0;TUGS.forceN=0;TUGS.dismissed=true;
+  for(const a of TUGS.list){if(!a)continue;tugDetach(a);}
+  TUGS.called=false;TUGS.auto=false;TUGS.plan=null;TUGS.cmd.bow=TUGS.cmd.stern=TUGS.cmd.pull=0;TUGS.forceN=0;TUGS.dismissed=true;
   if(B)B.ext=null;
   if(msg!==false)toast(msg||'Remorkerji so odpuščeni',1.8);
 }
-function tugToggle(){if(TUGS.called)tugRelease();else tugCall(false);}
-function tugToggleAuto(){if(!TUGS.called){toast('Najprej pokličite remorkerje',1.4);return;}TUGS.auto=!TUGS.auto;TUGS.manual=!TUGS.auto;toast(TUGS.auto?'Remorkerji: samodejno vodenje proti privezu':'Remorkerji: ročno vodenje',1.6);}
+function tugToggle(){if(TUGS.called)tugRelease();else if(typeof tugPadCall==='function')tugPadCall();else tugCall(false);}
+function tugToggleAuto(){if(!TUGS.called){toast('Najprej pokličite remorkerje',1.4);return;}if(!TUGS.auto&&(TUGS.plan||TUGS.list.filter(Boolean).length<4)){tugReplan(null,'auto');return;}TUGS.auto=!TUGS.auto;TUGS.manual=!TUGS.auto;toast(TUGS.auto?'Remorkerji: samodejno vodenje proti privezu':'Remorkerji: ročno vodenje',1.6);}
 /* pred korakom ladje: sile remorkerjev */
 function tugPre(B,dt){
   if(GS.m&&GS.m.type==='tugd'){tugMissionPre(B,dt);return;}
@@ -3968,8 +4148,8 @@ function tugPre(B,dt){
   if(!tugAvail()){if(B.ext)B.ext=null;return;}
   const W=GS.W;
   // samodejni klic ob vstopu v pristaniško območje
-  if(!TUGS.called&&!TUGS.dismissed&&W&&W.tugZone&&W.tugZone(B)&&!B.moored)tugCall(true);
-  if(TUGS.dismissed&&W&&W.tugZone&&!W.tugZone(B))TUGS.dismissed=false;
+  if(!TUGS.called&&!TUGS.dismissed&&!TUGS.hinted&&W&&W.tugZone&&W.tugZone(B)&&!B.moored){TUGS.hinted=true;toast('Pristanišče: remorkerje pokličete z gumbom ob potisnikih',3);}
+  if(TUGS.dismissed&&W&&W.tugZone&&!W.tugZone(B)){TUGS.dismissed=false;TUGS.hinted=false;}
   if(!TUGS.called){if(B.ext)B.ext=null;return;}
   if(GS.m&&GS.m.done&&!B.moored){/* naloga končana */}
   if(B.moored||(GS.m&&GS.m.done)){tugRelease('Privezani – remorkerji odpuščeni');return;}
@@ -3978,22 +4158,23 @@ function tugPre(B,dt){
   if(TUGS.auto){
     const o=tugAutoCmd(B,P,Ft,dt);
     if(o){cb=o.cb;cs=o.cs;cp=o.cp;}else{cb=cs=cp=0;}   // daleč od priveza: v pripravljenosti
-  }
+  }else if(TUGS.plan){const pl=TUG_PLAN[TUGS.plan.dir],pw=TUGS.pow;cb=clamp(cb+pl.cb*pw,-1,1);cs=clamp(cs+pl.cs*pw,-1,1);cp=clamp(cp+pl.cp*pw,-1,1);}   // načrt klica (potisk/vlek + smer), moč z drsnika
   let fx=0,fy=0,mz=0,n=0;
   const hb=TUGS.list,r=(i)=>hb[i]&&hb[i].ready?1:0;
   const L=P.len*0.4;
   // potisk: levi vlečnik potiska v desno (+), desni v levo (−). v10.16: če je na eni strani vlečnik blokiran (kvaj), ga nadomesti vlečnik na drugi strani – vleče po vrvi navzven (60 % moči)
-  const nR=r(0)+r(1)+r(2)+r(3),boost=nR>=1&&nR<=2?1.4:1;
-  const side=(c,rl,rr)=>c>0?c*Ft*boost*(rl+0.6*rr*(1-rl)):-(-c)*Ft*boost*(rr+0.6*rl*(1-rr));
+  const nR=r(0)+r(1)+r(2)+r(3),boost=nR>=1&&nR<=2?(TUGS.plan?1.7:1.4):1;
+  const pul=TUGS.plan&&TUGS.plan.mode==='pull',side=(c,rl,rr)=>pul?(c>0?c*Ft*boost*(rr+0.6*rl*(1-rr)):-(-c)*Ft*boost*(rl+0.6*rr*(1-rl))):(c>0?c*Ft*boost*(rl+0.6*rr*(1-rl)):-(-c)*Ft*boost*(rr+0.6*rl*(1-rr)));   // vlek: vlečnik na strani smeri vleče po vrvi
   const fyb=side(cb,r(0),r(1)),fys=side(cs,r(2),r(3)),t0=Math.max(0,fyb),t1=Math.max(0,-fyb),t2=Math.max(0,fys),t3=Math.max(0,-fys);
   fy+=fyb+fys;mz+=fyb*L-fys*L;
   // vlek (potisk/vlek po vzdolžni osi): vsi vlečnik na mestu lahko vlečejo ali potiskajo, tisti na pravi strani (premec naprej, krma nazaj) z polno močjo
   if(cp<0)fx-=(r(2)+r(3)+0.8*(r(0)+r(1)))*Ft*0.7*boost*-cp;else if(cp>0)fx+=(r(0)+r(1)+0.8*(r(2)+r(3)))*Ft*0.7*boost*cp;
   n=Math.abs(t0)+Math.abs(t1)+Math.abs(t2)+Math.abs(t3)+Math.abs(fx);
   TUGS.age=(TUGS.age||0)+dt;
-  {const nr=TUGS.list.filter(a=>a.ready).length,act=TUGS.list.filter(a=>a.state==='go'||a.state==='kin');
+  {const nr=TUGS.list.filter(a=>a&&a.ready).length,act=TUGS.list.filter(a=>a&&(a.state==='go'||a.state==='kin'));
    // prej je bilo treba, da pridejo VSI štirje: če en vlečnik ni mogel do mesta (kvaj, plitvina), so ostali samo stali ob trupu in niso naredili nič
-   if(!TUGS.said&&nr>=2&&(act.every(a=>a.ready)||TUGS.age>150)){TUGS.said=true;if(!TUGS.manual){TUGS.auto=true;toast(nr<4?'Remorkerji ('+nr+') so na položaju – pomagajo pri privezu (7 = ročno vodenje)':'Remorkerji so na položaju – pomagajo pri privezu (7 = ročno vodenje)',3);}else toast('Remorkerji so na položaju',1.8);}}
+   if(TUGS.plan&&!TUGS.said&&nr>=1&&(act.every(a=>a.ready)||TUGS.age>150)){TUGS.said=true;toast('Remorkerji so na položaju – uporabite kontrole ob strani zaslona',2.6);}
+   else if(!TUGS.plan&&!TUGS.said&&nr>=2&&(act.every(a=>a.ready)||TUGS.age>150)){TUGS.said=true;if(!TUGS.manual){TUGS.auto=true;toast(nr<4?'Remorkerji ('+nr+') so na položaju – pomagajo pri privezu (7 = ročno vodenje)':'Remorkerji so na položaju – pomagajo pri privezu (7 = ročno vodenje)',3);}else toast('Remorkerji so na položaju',1.8);}}
   TUGS.forceN=n;TUGS.eff={cb,cs,cp};
   B.ext={fx,fy,mz};
   // razdalja: če ladja zapusti območje, odpustimo remorkerje
@@ -4052,7 +4233,9 @@ function tugAssistStep(a,dt){
   const T=a.B,PB=TUGS.tb||GS.B;
   if(!PB){return;}
   if(a.state==='home'){
-    const dx=a.home[0]-T.x,dy=a.home[1]-T.y,d=Math.hypot(dx,dy);
+    let hx=a.home[0],hy=a.home[1];
+    if(PB&&PB.p){const gq=tugGoal(a,PB,tugToLocal(PB,hx,hy));if(gq){const w=tugToWorld(PB,gq[0],gq[1]);hx=w[0];hy=w[1];}}   // v11.3: na poti domov vlečnik obplove ladjo, ne gre skozi njo
+    const dx=hx-T.x,dy=hy-T.y,d=Math.hypot(a.home[0]-T.x,a.home[1]-T.y);
     tugSteer(a,dx,dy,clamp(d*0.05,0,6.0),dt);
     if(d<60){a.assist=false;a.state='';a.slot=-1;}
     return;
@@ -4179,8 +4362,11 @@ function tugSteer(a,dx,dy,vt,dt){
       a.avA=sel==null?want:sel;a.avN=sel==null?0:1;}
     if(a.avA!=null&&Math.abs(wrapPi(a.avA-want))<2.4)want=a.avA;
   }else a.avT=null;
-  const ps=wrapPi(want-T.h),rud=clamp(ps*1.8-T.w*2.2,-1,1);
-  stepBoat(T,{rudder:rud,throttle:clamp(0.25*(vt-T.vx)+vt*0.12,-0.3,1)*(d<6?0.3:1)*(Math.abs(ps)>1.2?0.5:1)},env,dt);
+  const ps=wrapPi(want-T.h),rud=clamp(ps*1.8-T.w*2.2,-1,1),spd=Math.hypot(T.vx,T.vy);
+  const iv={rudder:rud,throttle:clamp(0.25*(vt-T.vx)+vt*0.12,-0.3,1)*(d<6?0.3:1)*(Math.abs(ps)>1.2?0.5:1)};
+  // v11.3: velik kotni odmik pri majhni hitrosti (izplutje iz baze): vlečnik se najprej obrne na mestu s potisniki, šele nato odpelje (prej je plul v plitvino in obtičal)
+  if(Math.abs(ps)>0.8&&spd<3.4){iv.throttle=spd<1.2?0:Math.min(iv.throttle,0.08);if(T.p.bow>0)iv.thruster=clamp(ps*1.6-T.w*4,-1,1);}
+  stepBoat(T,iv,env,dt);
 }
 
 /* ===== Vleka (vrv) in porivanje plovil – prosta plovba =====
@@ -4803,9 +4989,10 @@ function dmgStep(dt0){
 /* motor in krmilo ob zalitju */
 function dmgInputs(inp){
   const B=GS.B;if(!B||!B.dmgInit)return inp;
-  if(B.sunk){inp.throttle=0;inp.thruster=0;inp.bowT=0;inp.sternT=0;inp.rudder=0;return inp;}
-  const f=B.fl||0;if(f>0.3)inp.throttle*=1-0.9*sstep(0.3,0.85,f);
-  const er=B.erF||0;if(er>0.45){inp.throttle*=1-sstep(0.45,0.8,er);inp.thruster=0;inp.bowT=0;inp.sternT=0;}
+  const sc=k=>{inp.throttle*=k;if(inp.pt)for(let i=0;i<inp.pt.length;i++)if(inp.pt[i]!=null)inp.pt[i]*=k;if(inp.vs){inp.vs.x*=k;inp.vs.y*=k;inp.vs.r*=k;}};
+  if(B.sunk){inp.throttle=0;inp.thruster=0;inp.bowT=0;inp.sternT=0;inp.rudder=0;inp.pt=null;inp.vs=null;return inp;}
+  const f=B.fl||0;if(f>0.3)sc(1-0.9*sstep(0.3,0.85,f));
+  const er=B.erF||0;if(er>0.45){sc(1-sstep(0.45,0.8,er));inp.thruster=0;inp.bowT=0;inp.sternT=0;}
   return inp;
 }
 /* zunanja pomoč (reševalno plovilo): dodatna črpalka + zasilni zamašek */
@@ -5746,7 +5933,7 @@ vec2 wk1(vec2 w,vec4 a,vec4 p){
   float s=0.5*L-f,av=abs(v),sc=max(s,0.);
   if(s>14.*L+150.||s<-0.45*L-8.||av>0.45*sc+1.4*Bm+0.5*L)return vec2(0.);
   // 1) premčni val: grba vode tik pred in ob premcu (voda, ki jo trup riva pred seboj)
-  float hb=Ab*exp(-wkq((s+0.03*L)/(0.085*L+1.5)))*exp(-wkq(v/(0.42*Bm+1.5)));
+  float hb=Ab*exp(-wkq((s+0.035*L)/(0.058*L+2.0)))*exp(-wkq(v/(0.36*Bm+1.5)));
   // 2) udor ob bokih trupa (vodni stolp se spusti ob ladji)
   float tr=-0.30*Ab*smoothstep(0.04*L,0.22*L,s)*(1.-smoothstep(0.75*L,1.2*L,s))*exp(-wkq((av-0.62*Bm)/(0.5*Bm+1.5)));
   // 3) Kelvinov klin: razhajajoči se valovi vzdolž roba klina (kot 19,5°), izhajajo iz premca
@@ -6439,9 +6626,10 @@ G.initWake=function(){
   const m=new THREE.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=2;G.S.add(m);G.wkMesh=m;
 };
 // zapis točke poti za krmo (vsakih nekaj metrov)
+function Bm_(m){return m.B;}
 G.wakeSample=function(e,B,m,dt,t){
   const wk=e.wk||(e.wk={p:[],cur:null,lastT:-9}),P=B.p,L=m.L,Bm=m.B,sp=Math.hypot(B.vx,B.vy),sh=Math.sin(B.h),ch=Math.cos(B.h);
-  const life=clamp(14+L*0.22,14,70);wk.life=life;
+  const life=clamp(20+L*0.32,20,110);wk.life=life;
   while(wk.p.length&&t-wk.p[0].t>life)wk.p.shift();
   if(wk.p.length>140)wk.p.splice(0,wk.p.length-140);
   const eng=Math.abs(B.eng||0),moving=sp>0.35&&!B.moored;
@@ -6452,7 +6640,7 @@ G.wakeSample=function(e,B,m,dt,t){
   if(!last||Math.hypot(sx-last.x,sy-last.y)>=ds){
     const vf=clamp(sp/(Math.max(2,(P.vtop||sp)*0.65)),0.12,1),pf=P.plane>0.5?sstep(P.vh||3,(P.vh||3)*2,sp):0;
     const str=clamp((0.3+0.7*vf)*(0.28+0.72*Math.min(1,eng*2.2))*(0.75+0.25*pf),0.12,1);
-    wk.p.push({x:sx,y:sy,t,hw:Math.max(0.45,Bm*(L>40?0.42:0.5)),str,spr:(0.05+0.022*sp)*(L>40?1.2:1),brk:wk.pause||!last||t-last.t>1.6});
+    wk.p.push({x:sx,y:sy,t,hw:Math.max(0.5,Bm*(L>40?0.5:0.55)),str:Math.min(1,str*1.25),spr:(0.07+0.03*sp)*(L>40?1.25:1.05),brk:wk.pause||!last||t-last.t>1.6});
     wk.pause=false;
   }
 };
@@ -6464,8 +6652,9 @@ G.wakeSetU=function(){
     const B=e.B,m=e.m;if(!B||!m||B.sunk||B.moored)continue;
     const U=Math.hypot(B.vx||0,B.vy||0),L=m.L;if(U<0.9||(B.vx||0)<0.5||L<6)continue;
     const dist=Math.hypot(cp.x-B.x,-cp.z-B.y),reach=Math.min(2200,L*14+250);if(dist>reach)continue;
-    const sf=Math.pow(clamp(U/(0.45*Math.sqrt(9.81*L)),0,1),1.3)*clamp((U-0.9)/1.2,0,1),df=1-sstep(0.55*reach,reach,dist);
-    const Ab=Math.min(1.6,0.1*Math.sqrt(L))*sf*df;if(Ab<0.01)continue;
+    // v11.3: višina premčnega vala ~ dinamični tlak (U²/2g) in teža (izpodriv) plovila: tovorna ladja 20 vozlov rine ~1,5–2 m vala, pri 8 vozlih ~0,4 m, čoln komaj kakšen decimeter
+    const ms=(B.p&&B.p.mass)||Math.pow(L,3)*60,sf=clamp((U-0.9)/1.2,0,1),df=1-sstep(0.55*reach,reach,dist);
+    const Ab=clamp(0.16*U*U/19.62*Math.pow(ms/2e6,0.22),0,2.8)*sf*df;if(Ab<0.01)continue;
     cand.push({B,L,Bm:m.B,U,Ab,sc:Ab*L/(40+dist)});
   }
   cand.sort((a,b)=>b.sc-a.sc);
@@ -6539,10 +6728,25 @@ G.addBoat=function(id,Bst,opt){
   try{if(typeof vhfNm==='function'&&typeof VHFPACK!=='undefined'&&id!=='tug'){nmKey=opt.ai?'ai:'+id+':'+(G._aiSeq=(G._aiSeq||0)+1):'me:'+id;const k=vhfNm(nmKey);if(VHFPACK[k])nmTxt=VHFPACK[k].t.toUpperCase();}}catch(er){}
   window.__BOATNAME=nmTxt;let m;try{m=buildVessel(id,{lod:opt.lod});}finally{window.__BOATNAME=null;}
   const g=m.g;g.rotation.order='YXZ';G.S.add(g);
-  const e={m,g,B:Bst,id,ai:!!opt.ai,emit:{bow:0,stern:0,wash:0},sailsUp:true,_nmKey:nmKey};
-  G.boats.push(e);G.lightsDirty=true;return e;
+  const e={m,g,B:Bst,id,ai:!!opt.ai,emit:{bow:0,stern:0,wash:0},sailsUp:true,_nmKey:nmKey,_lod:opt.lod?1:0};
+  G.boats.push(e);G.lightsDirty=true;
+  // model GLB še ni naložen: začasno procedurni model, ob nalaganju se zamenja (promet; igralec se predhodno naloži v startRun)
+  if(typeof glbWants==='function'&&glbWants(id)&&!m.glb&&!glbHas(id,!!opt.lod)){glbLoad(id,!!opt.lod).then(ok=>{if(ok&&G.boats.indexOf(e)>=0)G.swapBoat(e);});}
+  return e;
 };
-G.removeBoat=function(e){G.S.remove(e.g);e.g.traverse(o=>{if(o.geometry&&o.geometry!==SailMesh._g)o.geometry.dispose();});const i=G.boats.indexOf(e);if(i>=0)G.boats.splice(i,1);G.lightsDirty=true;};
+/* zamenjava modela plovila (npr. po nalaganju GLB): isti položaj, isti zapis e */
+G.swapBoat=function(e){
+  const lod=!!e._lod;if(!glbHas(e.id,lod)||e.m.glb)return;
+  let nmTxt=null;
+  const m=buildVessel(e.id,{lod});if(!m.glb)return;
+  const old=e.g,g=m.g;g.rotation.order='YXZ';g.position.copy(old.position);g.rotation.copy(old.rotation);
+  G.S.remove(old);old.traverse(o=>{if(o.geometry&&o.geometry!==SailMesh._g&&!(o.geometry.userData&&o.geometry.userData.keep))o.geometry.dispose();});
+  G.S.add(g);e.m=m;e.g=g;
+  if(typeof loadVisual==='function')loadVisual(e,e._lk==null?1:e._lk);
+  if(typeof BR!=='undefined'&&BR.e===e)BR.dispose();
+  G.lightsDirty=true;
+};
+G.removeBoat=function(e){if(typeof anchorVisClear==='function')anchorVisClear(e);G.S.remove(e.g);e.g.traverse(o=>{if(o.geometry&&o.geometry!==SailMesh._g&&!(o.geometry.userData&&o.geometry.userData.keep))o.geometry.dispose();});const i=G.boats.indexOf(e);if(i>=0)G.boats.splice(i,1);G.lightsDirty=true;};
 G.clearBoats=function(){for(const e of G.boats.slice())G.removeBoat(e);G.player=null;G._aiSeq=0;if(typeof VHF!=='undefined'){VHF.names={};VHF.nmUsed={};}};
 
 /* ---------- oznake (cilji) ---------- */
@@ -6587,6 +6791,7 @@ G.camUpdate=function(dt,E){
     const T=G._fp||(G._fp=new THREE.Object3D());
     T.rotation.order='YXZ';T.position.set(B.x,(m.yOff||0)-(B.sinkY||0)+B.heave+(p.lift||0),-B.y);T.rotation.set(B.pitch+(B.flP||0),-B.h,B.rollW-B.heel+(B.flR||0));T.updateMatrixWorld(true);
     pos=new THREE.Vector3(a[0],a[1],-a[2]).applyMatrix4(T.matrixWorld);
+    {const wl=waveH(E.wv,pos.x,-pos.z,E.t)+0.5;if(pos.y<wl)pos.y=wl;}   // oči nikoli pod valom (majhna plovila v valovih)
     const ly=c.yaw,lp=clamp(c.pitch-0.22-(c.mode==='helm'&&typeof BR!=='undefined'&&BR.g&&BR.e===p?0.11:0),-1.4,1.3),Y=B.h+ly,rollF=roll+(B.flR||0),pe=lp+(B.pitch+(B.flP||0))*0.4*Math.cos(ly)-rollF*0.25*Math.sin(ly);
     const cp=Math.cos(pe);
     look=pos.clone().add(new THREE.Vector3(Math.sin(Y)*cp,Math.sin(pe),-Math.cos(Y)*cp));
@@ -6712,6 +6917,7 @@ G.update=function(dt,E){
       e.g.position.y+=e.lift;
     }
     m.upd(B,t,{sailsUp:e.ai?true:(E.sailsUp!==false)});
+    if(typeof anchorVisUpd==='function')anchorVisUpd(e,B,m,dt,t,wv);
     // potisniki: curek vode ob boku
     {const tbv=B.tb||0,tsv=B.ts||0,ta=Math.abs(tbv),tc=Math.abs(tsv);
      if((ta>0.12||tc>0.12)&&Math.abs(B.vx)<4){const L=m.L,Bm=m.B;e.emit.th=(e.emit.th||0)+dt*(ta+tc)*(L>60?26:18);
@@ -6729,6 +6935,14 @@ G.update=function(dt,E){
       while(e.emit.bow>=1){e.emit.bow-=1;const sd=Math.random()<0.5?-1:1,pp=wx(L*0.42,sd*Bm*0.3);const sz=Math.max(0.3,Bm*0.11)*(0.6+Math.random()*0.8);
         G.emitFoam(pp[0],pp[1],(B.gx||0)*0.4+ch*sd*(0.5+0.3*sp),(B.gy||0)*0.4-sh*sd*(0.5+0.3*sp),sz,0.10+0.03*sp,1.4+0.9*Math.random(),0.55);}
     }
+    // brazda propelerjev: gosta pena tik za krmo, močnejša pri višjem plinu (vsak vijak posebej)
+    {const PRw=typeof prCfg==='function'?prCfg(B.p):null,n=PRw?PRw.n:1,cd=G.camPos?Math.hypot(G.camPos.x-B.x,-G.camPos.z-B.y):0,Lw=m.L;
+     if(!B.moored&&cd<(Lw>90?800:300)&&!(B.sunk)){
+       for(let i=0;i<n;i++){const pe=PRw&&B.pe&&B.pe[i]!=null?B.pe[i]:(B.eng||0),en=Math.abs(pe);if(en<0.07)continue;
+         e.emit['w'+i]=(e.emit['w'+i]||0)+dt*(5+32*en)*(Lw>60?1.25:1)*(cd>(Lw>90?400:150)?0.5:1)/Math.sqrt(n);
+         while(e.emit['w'+i]>=1){e.emit['w'+i]-=1;
+           const f=PRw?PRw.x[i]-0.02*Lw:-0.47*Lw,xo=PRw?PRw.y[i]:0,pp=[B.x+f*sh+xo*ch,B.y+f*ch-xo*sh],dir=pe>=0?-1:1,spd=(1.2+4.5*en)*(0.6+Math.random()*0.8),side=(Math.random()-0.5)*1.4;
+           G.emitFoam(pp[0]+(Math.random()-0.5)*Bm_(m)*0.18,pp[1],dir*sh*spd+ch*side+(B.gx||0)*0.3,dir*ch*spd-sh*side+(B.gy||0)*0.3,Math.max(0.7,Bm_(m)*0.13)*(0.8+Math.random()*0.9),0.45,4+4*Math.random(),0.5+0.4*en);}}}}
     G.boatSpray(e,B,m,dt,t,wv,sh,ch,sp);
   }
   G.updateFoam(dt,t,wv,null);G.updateSpray(dt,t,wv);G.wakeBuild(wv,t);G.wakeSetU();
@@ -8624,6 +8838,417 @@ function wreck3dBuild(grp,list){
 }
 wreck3dLoad();
 
+// This file is part of meshoptimizer library and is distributed under the terms of MIT License.
+// Copyright (C) 2016-2026, by Arseny Kapoulkine (arseny.kapoulkine@gmail.com)
+var MeshoptDecoder = (function () {
+	// Built with clang version 22.1.0-wasi-sdk
+	// Built from meshoptimizer 1.3
+	var wasm_base =
+		'b9H79Tebbbe8Fv9Gbb9Gvuuuuueu9Giuuub9Geueu9Giuuueuixkbeeeddddillviebeoweuecj:Gdkr;Neqo9TW9T9VV95dbH9F9F939H79T9F9J9H229F9Jt9VV7bb8A9TW79O9V9Wt9F9KW9J9V9KW9wWVtW949c919M9MWVbeY9TW79O9V9Wt9F9KW9J9V9KW69U9KW949c919M9MWVbdE9TW79O9V9Wt9F9KW9J9V9KW69U9KW949tWG91W9U9JWbiL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9p9JtblK9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9r919HtbvL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVT949WboY9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVJ9V29VVbrl79IV9Rbwq;X8:kdbk:kYi5ud9:du8Jjjjjbcjq9Rgv8Kjjjjbc9:hodnalTmbcuhoaiRbbgrc;WeGc:Ge9hmbarcsGgwce0mbc9:hoalcufadcd4cbawEgDadfgrcKcaawEgqaraq0Egk6mbaicefhxcj;abad9Uc;WFbGcjdadca0EhmaialfgPar9Rgoadfhsavaoadz:jjjjbgzceVhHcbhOdndninaeaO9nmeaPax9RaD6mdamaeaO9RaOamfgoae6EgAcsfglc9WGhCaAcethXaxaDfhiaOaeaoaeao6E9RhQalcl4cifcd4hLazcjdfaAfhKcbhYabaOad2fg8AhEaHh3incbh5dnawTmbaxaYcd4fRbbh5kcbh8Eazcjdfhqinaih8Fdndndndna5a8Ecet4ciGgoc9:fPdebdkaPa8F9RaA6mrazcjdfa8EaA2fa8FaAz:jjjjb8Aa8FaAfhixdkazcjdfa8EaA2fcbaAz:kjjjb8Aa8FhixekaPa8F9RaL6mva8FaLfhidnaCTmbaPai9RcK6mbaocdtc:q:G:cjbfcj:G:cjbawEhaczhrcbhlinargoc9Wfghaqfhrdndndndndndnaaa8Fahco4fRbbalcoG4ciGcdtfydbPDbedvivvvlvkar9cb83bwar9cb83bbxlkarcbaiRbdai8Xbb9c:c:qj:bw9:9c:q;c1:I1e:d9c:b:c:e1z9:gg9cjjjjjz:dg8J9qE86bbaqaofgrcGfcbaicdfa8J9c8N1:NfghRbbag9cjjjjjw:dg8J9qE86bbarcVfcbaha8J9c8M1:NfghRbbag9cjjjjjl:dg8J9qE86bbarc7fcbaha8J9c8L1:NfghRbbag9cjjjjjd:dg8J9qE86bbarctfcbaha8J9c8K1:NfghRbbag9cjjjjje:dg8J9qE86bbarc91fcbaha8J9c8J1:NfghRbbag9cjjjj;ab:dg8J9qE86bbarc4fcbaha8J9cg1:NfghRbbag9cjjjja:dg8J9qE86bbarc93fcbaha8J9ch1:NfghRbbag9cjjjjz:dgg9qE86bbarc94fcbahag9ca1:NfghRbbai8Xbe9c:c:qj:bw9:9c:q;c1:I1e:d9c:b:c:e1z9:gg9cjjjjjz:dg8J9qE86bbarc95fcbaha8J9c8N1:NfgiRbbag9cjjjjjw:dg8J9qE86bbarc96fcbaia8J9c8M1:NfgiRbbag9cjjjjjl:dg8J9qE86bbarc97fcbaia8J9c8L1:NfgiRbbag9cjjjjjd:dg8J9qE86bbarc98fcbaia8J9c8K1:NfgiRbbag9cjjjjje:dg8J9qE86bbarc99fcbaia8J9c8J1:NfgiRbbag9cjjjj;ab:dg8J9qE86bbarc9:fcbaia8J9cg1:NfgiRbbag9cjjjja:dg8J9qE86bbarcufcbaia8J9ch1:NfgiRbbag9cjjjjz:dgg9qE86bbaiag9ca1:NfhixikaraiRblaiRbbghco4g8Ka8KciSg8KE86bbaqaofgrcGfaiclfa8Kfg8KRbbahcl4ciGg8La8LciSg8LE86bbarcVfa8Ka8Lfg8KRbbahcd4ciGg8La8LciSg8LE86bbarc7fa8Ka8Lfg8KRbbahciGghahciSghE86bbarctfa8Kahfg8KRbbaiRbeghco4g8La8LciSg8LE86bbarc91fa8Ka8Lfg8KRbbahcl4ciGg8La8LciSg8LE86bbarc4fa8Ka8Lfg8KRbbahcd4ciGg8La8LciSg8LE86bbarc93fa8Ka8Lfg8KRbbahciGghahciSghE86bbarc94fa8Kahfg8KRbbaiRbdghco4g8La8LciSg8LE86bbarc95fa8Ka8Lfg8KRbbahcl4ciGg8La8LciSg8LE86bbarc96fa8Ka8Lfg8KRbbahcd4ciGg8La8LciSg8LE86bbarc97fa8Ka8Lfg8KRbbahciGghahciSghE86bbarc98fa8KahfghRbbaiRbigico4g8Ka8KciSg8KE86bbarc99faha8KfghRbbaicl4ciGg8Ka8KciSg8KE86bbarc9:faha8KfghRbbaicd4ciGg8Ka8KciSg8KE86bbarcufaha8KfgrRbbaiciGgiaiciSgiE86bbaraifhixdkaraiRbwaiRbbghcl4g8Ka8KcsSg8KE86bbaqaofgrcGfaicwfa8Kfg8KRbbahcsGghahcsSghE86bbarcVfa8KahfghRbbaiRbeg8Kcl4g8La8LcsSg8LE86bbarc7faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarctfaha8KfghRbbaiRbdg8Kcl4g8La8LcsSg8LE86bbarc91faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarc4faha8KfghRbbaiRbig8Kcl4g8La8LcsSg8LE86bbarc93faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarc94faha8KfghRbbaiRblg8Kcl4g8La8LcsSg8LE86bbarc95faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarc96faha8KfghRbbaiRbvg8Kcl4g8La8LcsSg8LE86bbarc97faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarc98faha8KfghRbbaiRbog8Kcl4g8La8LcsSg8LE86bbarc99faha8LfghRbba8KcsGg8Ka8KcsSg8KE86bbarc9:faha8KfghRbbaiRbrgicl4g8Ka8KcsSg8KE86bbarcufaha8KfgrRbbaicsGgiaicsSgiE86bbaraifhixekarai8Pbw83bwarai8Pbb83bbaiczfhikdnaoaC9pmbalcdfhlaoczfhraPai9RcL0mekkaoaC6moaimexokaCmva8FTmvkaqaAfhqa8Ecefg8Ecl9hmbkdndndndnawTmbasaYcd4fRbbgociGPlbedrbkaATmdazaYfh8Fazcjdfhhcbh8EaEhaina8FRbbhraahocbhlinaoahalfRbbgqce4cbaqceG9R7arfgr86bbaoadfhoaAalcefgl9hmbkaacefhaa8Fcefh8FahaAfhha8Ecefg8Ecl9hmbxikkaATmeazaYfhaazcjdfhhcbhoceh8EaKh8FinaEaofhlaa8Vbbhrcbhoinala8FaofRbbcwtahaofRbbgqVc;:FiGce4cbaqceG9R7arfgr87bbaladfhlaQaocefgofmbka8FaXfh8FcdhoaacdfhaahaXfhha8EceGhlcbh8EalmbxdkkaATmbaocl4h8EazaYfRbbhqcwhoa3hlinalRbbaotaqVhqalcefhlaocwfgoca9hmbkcbhhaEh8FaKhainazcjdfahfRbbhrcwhoaahlinalRbbaotarVhralaAfhlaocwfgoca9hmbkara8E94aq7hqcbhoa8Fhlinalaqao486bbalcefhlaocwfgoca9hmbka8Fadfh8FaacefhaahcefghaA9hmbkkaEclfhEa3clfh3aYclfgYad6mbkaza8AaAcufad2fadz:jjjjb8AaAaOfhOaihxaimbkc9:hoxdkcbc99aPax9RakSEhoxekc9:hokavcjqf8Kjjjjbaok:bsesu8Jjjjjbc;ae9Rgv8Kjjjjbc9:hodnalaeci9UgrcHf6mbcuhoaiRbbgwc;WeGc;Ge9hmbawcsGgwce0mbavc;abfcFecjez:kjjjb8Aav9cu83iUav9cu83i8Wav9cu83iyav9cu83iaav9cu83iKav9cu83izav9cu83iwav9cu83ibaialfc9WfhDaicefgiarfhqdndnaeci9pmbaqhexekcmcsawceSEhkcbhxcbhmaqhecbhlcbhoindndnaiRbbgrc;Ve0mbavc;abfaoarcu7gPcl4fcsGcitfgwydlhsawydbhzdndnarcsGgwak9pmbavalaPfcsGcdtfydbaxawEhraxawTgHfhxxekdnaeaD9nmbc9:hoxokdndnawcsSmbcehHamawcetfcWfhrxekaecefhrae8SbbgwcFeGhPdndnawcu9mmbarhexekaecvfheaPcFbGhPcrhwdninar8SbbgHcFbGawtaPVhPaHcu9kmearcefhrawcrfgwc8J9hmbxdkkarcefhekcehHaPce4cbaPceG9R7amfhrkarhmkavc;abfaocitfgwarBdbawasBdlavalcdtfarBdbavc;abfaocefcsGcitfgwazBdbawarBdlaocdfhoaHalfhldnadcd9hmbabar87elabas87edabaz87ebabcofhbxdkabarBdwabasBdlabazBdbabcxfhbxekdnarcpe0mbavalaDarcsGfRbbgwcl4gP9RcsGcdtfydbaxcefgsaPEhravalaw9RcsGcdtfydbasaPTgzfgsawcsGgPEhwaPThPdndnadcd9hmbabaw87elabar87edabax87ebcohHxekabawBdwabarBdlabaxBdbcxhHkavalcdtfaxBdbavc;abfaocitfgOarBdbaOaxBdlavalcefglcsGcdtfarBdbavc;abfaocefcsGcitfgOawBdbaOarBdlavalazfglcsGcdtfawBdbavc;abfaocdfcsGcitfgraxBdbarawBdlaocifhoabaHfhbalaPfhlasaPfhxxekdnaeaD9nmbc9:hoxlkaxcbaeRbbgwEgHarc;:eSgrfhsawcsGhOdndnawcl4gAmbascefhzxekashzavalaA9RcsGcdtfydbhskdndnaOmbazcefhxxekazhxavalaw9RcsGcdtfydbhzkdndnarTmbaecefhrxekaecdfhrae8SbegPcFeGhwdnaPcu9kmbaecofhHawcFbGhwcrhedninar8SbbgPcFbGaetawVhwaPcu9kmearcefhraecrfgec8J9hmbkaHhrxekarcefhrkawce4cbawceG9R7amfgmhHkdndnaAcsSmbarhwxekarcefhwar8SbbgecFeGhPdnaecu9kmbarcvfhsaPcFbGhPcrhedninaw8SbbgrcFbGaetaPVhParcu9kmeawcefhwaecrfgec8J9hmbkashwxekawcefhwkaPce4cbaPceG9R7amfgmhskdndnaOcsSmbawhexekawcefheaw8SbbgrcFeGhPdnarcu9kmbawcvfhzaPcFbGhPcrhrdninae8SbbgwcFbGartaPVhPawcu9kmeaecefhearcrfgrc8J9hmbkazhexekaecefhekaPce4cbaPceG9R7amfgmhzkdndnadcd9hmbabaz87elabas87edabaH87ebcohrxekabazBdwabasBdlabaHBdbcxhrkavc;abfaocitfgwasBdbawaHBdlavalcdtfaHBdbavc;abfaocefcsGcitfgwazBdbawasBdlavalcefglcsGcdtfasBdbavc;abfaocdfcsGcitfgwaHBdbawazBdlavalaATaAcsSVfglcsGcdtfazBdbalaOTaOcsSVfhlaocifhoabarfhbkaocsGhoalcsGhlaicefgiaq6mbkkcbc99aeaDSEhokavc;aef8Kjjjjbaok:clevu8Jjjjjbcz9Rhvdnalaecvf9pmbc9:skdnaiRbbc;:eGc;qeSmbcuskav9cb83iwaicefhoaialfc98fhrdnaeTmbdnadcdSmbcbhwindnaoar6mbc9:skaocefhlao8SbbgicFeGhddndnaicu9mmbalhoxekaocvfhoadcFbGhdcrhidninal8SbbgDcFbGaitadVhdaDcu9kmealcefhlaicrfgic8J9hmbxdkkalcefhokabawcdtfadc8Etc8F91adcd47avcwfadceGcdtVglydbfgiBdbalaiBdbawcefgwae9hmbxdkkcbhwindnaoar6mbc9:skaocefhlao8SbbgicFeGhddndnaicu9mmbalhoxekaocvfhoadcFbGhdcrhidninal8SbbgDcFbGaitadVhdaDcu9kmealcefhlaicrfgic8J9hmbxdkkalcefhokabawcetfadc8Etc8F91adcd47avcwfadceGcdtVglydbfgi87ebalaiBdbawcefgwae9hmbkkcbc99aoarSEk:Lvoeue99dud99eud99dndnadcl9hmbaeTmeindndnabcdfgd8Sbb:Yab8Sbbgi:Ygl:l:tabcefgv8Sbbgo:Ygr:l:tgwJbb;:9cawawNJbbbbawawJbbbb9GgDEgq:mgkaqaicb9iEalMgwawNakaqaocb9iEarMgqaqNMM:r:vglNJbbbZJbbb:;aDEMgr:lJbbb9p9DTmbar:Ohixekcjjjj94hikadai86bbdndnaqalNJbbbZJbbb:;aqJbbbb9GEMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkavad86bbdndnawalNJbbbZJbbb:;awJbbbb9GEMgw:lJbbb9p9DTmbaw:Ohdxekcjjjj94hdkabad86bbabclfhbaecufgembxdkkaeTmbindndnabclfgd8Ueb:Yab8Uebgi:Ygl:l:tabcdfgv8Uebgo:Ygr:l:tgwJb;:FSawawNJbbbbawawJbbbb9GgDEgq:mgkaqaicb9iEalMgwawNakaqaocb9iEarMgqaqNMM:r:vglNJbbbZJbbb:;aDEMgr:lJbbb9p9DTmbar:Ohixekcjjjj94hikadai87ebdndnaqalNJbbbZJbbb:;aqJbbbb9GEMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkavad87ebdndnawalNJbbbZJbbb:;awJbbbb9GEMgw:lJbbb9p9DTmbaw:Ohdxekcjjjj94hdkabad87ebabcwfhbaecufgembkkk:4ioiue99dud99dud99dnaeTmbcbhiabhlindndnal8Uebgv:YgoJ:ji:1Salcof8UebgrciVgw:Y:vgDNJbbbZJbbb:;avcu9kEMgq:lJbbb9p9DTmbaq:Ohkxekcjjjj94hkkalclf8Uebhvalcdf8UebhxalarcefciGcetfak87ebdndnax:YgqaDNJbbbZJbbb:;axcu9kEMgm:lJbbb9p9DTmbam:Ohxxekcjjjj94hxkabaiarciGgkfcd7cetfax87ebdndnav:YgmaDNJbbbZJbbb:;avcu9kEMgP:lJbbb9p9DTmbaP:Ohvxekcjjjj94hvkalarcufciGcetfav87ebdndnawaw2:ZgPaPMaoaoN:taqaqN:tamamN:tgoJbbbbaoJbbbb9GE:raDNJbbbZMgD:lJbbb9p9DTmbaD:Ohrxekcjjjj94hrkalakcetfar87ebalcwfhlaiclfhiaecufgembkkk9mbdnadcd4ae2gdTmbinababydbgecwtcw91:Yaece91cjjj98Gcjjj;8if::NUdbabclfhbadcufgdmbkkk:Tvirud99eudndnadcl9hmbaeTmeindndnabRbbgiabcefgl8Sbbgvabcdfgo8Sbbgrf9R:YJbbuJabcifgwRbbgdce4adVgDcd4aDVgDcl4aDVgD:Z:vgqNJbbbZMgk:lJbbb9p9DTmbak:Ohxxekcjjjj94hxkaoax86bbdndnaraif:YaqNJbbbZMgk:lJbbb9p9DTmbak:Ohoxekcjjjj94hokalao86bbdndnavaifar9R:YaqNJbbbZMgk:lJbbb9p9DTmbak:Ohixekcjjjj94hikabai86bbdndnaDadcetGadceGV:ZaqNJbbbZMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkawad86bbabclfhbaecufgembxdkkaeTmbindndnab8Vebgiabcdfgl8Uebgvabclfgo8Uebgrf9R:YJbFu9habcofgw8Vebgdce4adVgDcd4aDVgDcl4aDVgDcw4aDVgD:Z:vgqNJbbbZMgk:lJbbb9p9DTmbak:Ohxxekcjjjj94hxkaoax87ebdndnaraif:YaqNJbbbZMgk:lJbbb9p9DTmbak:Ohoxekcjjjj94hokalao87ebdndnavaifar9R:YaqNJbbbZMgk:lJbbb9p9DTmbak:Ohixekcjjjj94hikabai87ebdndnaDadcetGadceGV:ZaqNJbbbZMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkawad87ebabcwfhbaecufgembkkk9teiucbcbyd:K:G:cjbgeabcifc98GfgbBd:K:G:cjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaik;LeeeudndnaeabVciGTmbabhixekdndnadcz9pmbabhixekabhiinaiaeydbBdbaiclfaeclfydbBdbaicwfaecwfydbBdbaicxfaecxfydbBdbaeczfheaiczfhiadc9Wfgdcs0mbkkadcl6mbinaiaeydbBdbaeclfheaiclfhiadc98fgdci0mbkkdnadTmbinaiaeRbb86bbaicefhiaecefheadcufgdmbkkabk;aeedudndnabciGTmbabhixekaecFeGc:b:c:ew2hldndnadcz9pmbabhixekabhiinaialBdbaicxfalBdbaicwfalBdbaiclfalBdbaiczfhiadc9Wfgdcs0mbkkadcl6mbinaialBdbaiclfhiadc98fgdci0mbkkdnadTmbinaiae86bbaicefhiadcufgdmbkkabkk83dbcj:Gdk8Kbbbbdbbblbbbwbbbbbbbebbbdbbblbbbwbbbbc:K:Gdkl8W:qbb'; // embed! base
+	var wasm_simd =
+		'b9H79TebbbeKl9Gbb9Gvuuuuueu9Giuuub9Geueuixkbbebeeddddilve9Weeeviebeoweuecj:Gdkr;Neqo9TW9T9VV95dbH9F9F939H79T9F9J9H229F9Jt9VV7bb8A9TW79O9V9Wt9F9KW9J9V9KW9wWVtW949c919M9MWVbdY9TW79O9V9Wt9F9KW9J9V9KW69U9KW949c919M9MWVblE9TW79O9V9Wt9F9KW9J9V9KW69U9KW949tWG91W9U9JWbvL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9p9JtboK9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9r919HtbrL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVT949WbwY9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVJ9V29VVbDl79IV9Rbqq:I9Dklbzik94evu8Jjjjjbcz9Rhbcbheincbhdcbhiinabcwfadfaicjuaead4ceGglE86bbaialfhiadcefgdcw9hmbkaeai86b:q:W:cjbaecitab8Piw83i:q:G:cjbaecefgecjd9hmbkk:SBlEud97dur978Jjjjjbcj;kb9Rgv8Kjjjjbc9:hodnalTmbcuhoaiRbbgrc;WeGc:Ge9hmbarcsGgwce0mbc9:hoalcufadcd4cbawEgDadfgrcKcaawEgqaraq0Egk6mbaialfgxar9RhodnadTgmmbavaoad;8qbbkaicefhPcj;abad9Uc;WFbGcjdadca0EhsdndndnadTmbaoadfhzcbhHinaeaH9nmdaxaP9RaD6miabaHad2fgOavcjdfasaeaH9RaHasfae6EgAaAcsfgoc9WGgCSEhXaPaDfhQaocl4cifcd4hLavcj;cbfaCcetfhKavcj;cbfaCci2fhYavcj;cbfaCfh8AcbhEaoc;ab6h3incbh5dnawTmbaPaEcd4fRbbh5kcbh8Eavcj;cbfh8Findndndndna5a8Ecet4ciGgoc9:fPdebdkaxaQ9RaC6mwdnaCTmbavcj;cbfa8EaC2faQaC;8qbbkaQaAfhQxdkaCTmeavcj;cbfa8EaC2fcbaC;8kbxekaxaQ9RaL6moaoclVcbawEhraQaLfhocbhidna3mbaxao9Rc;Gb6mbcbhlina8FalfhidndndndndndnaQalco4fRbbgqciGarfPDbedibledibkaipxbbbbbbbbbbbbbbbbpklbxlkaiaopbblaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLgacdp:meaapmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9oghpxiiiiiiiiiiiiiiiip8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaoclffa8JRb:q:W:cjbfhoxikaiaopbbwaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLpxssssssssssssssssp9oghpxssssssssssssssssp8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaocwffa8JRb:q:W:cjbfhoxdkaiaopbbbpklbaoczfhoxekaiaopbbdaoRbbggcitpbi:q:G:cjbagRb:q:W:cjbggpsaoRbeg8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPpklbagaocdffa8JRb:q:W:cjbfhokdndndndndndnaqcd4ciGarfPDbedibledibkaiczfpxbbbbbbbbbbbbbbbbpklbxlkaiczfaopbblaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLgacdp:meaapmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9oghpxiiiiiiiiiiiiiiiip8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaoclffa8JRb:q:W:cjbfhoxikaiczfaopbbwaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLpxssssssssssssssssp9oghpxssssssssssssssssp8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaocwffa8JRb:q:W:cjbfhoxdkaiczfaopbbbpklbaoczfhoxekaiczfaopbbdaoRbbggcitpbi:q:G:cjbagRb:q:W:cjbggpsaoRbeg8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPpklbagaocdffa8JRb:q:W:cjbfhokdndndndndndnaqcl4ciGarfPDbedibledibkaicafpxbbbbbbbbbbbbbbbbpklbxlkaicafaopbblaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLgacdp:meaapmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9oghpxiiiiiiiiiiiiiiiip8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaoclffa8JRb:q:W:cjbfhoxikaicafaopbbwaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLpxssssssssssssssssp9oghpxssssssssssssssssp8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbagaocwffa8JRb:q:W:cjbfhoxdkaicafaopbbbpklbaoczfhoxekaicafaopbbdaoRbbggcitpbi:q:G:cjbagRb:q:W:cjbggpsaoRbeg8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPpklbagaocdffa8JRb:q:W:cjbfhokdndndndndndnaqco4arfPDbedibledibkaic8Wfpxbbbbbbbbbbbbbbbbpklbxlkaic8Wfaopbblaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLgacdp:meaapmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9oghpxiiiiiiiiiiiiiiiip8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Ngicitpbi:q:G:cjbaiRb:q:W:cjbgipsaap5e9cjF;8;4;W;G;ab9:9cU1:Ngqcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbaiaoclffaqRb:q:W:cjbfhoxikaic8Wfaopbbwaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLpxssssssssssssssssp9oghpxssssssssssssssssp8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Ngicitpbi:q:G:cjbaiRb:q:W:cjbgipsaap5e9cjF;8;4;W;G;ab9:9cU1:Ngqcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spklbaiaocwffaqRb:q:W:cjbfhoxdkaic8Wfaopbbbpklbaoczfhoxekaic8WfaopbbdaoRbbgicitpbi:q:G:cjbaiRb:q:W:cjbgipsaoRbegqcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPpklbaiaocdffaqRb:q:W:cjbfhokalc;abfhialcjefaC0meaihlaxao9Rc;Fb0mbkkdnaiaC9pmbaici4hlinaxao9RcK6mwa8FaifhqdndndndndndnaQaico4fRbbalcoG4ciGarfPDbedibledibkaqpxbbbbbbbbbbbbbbbbpkbbxlkaqaopbblaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLgacdp:meaapmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9oghpxiiiiiiiiiiiiiiiip8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spkbbagaoclffa8JRb:q:W:cjbfhoxikaqaopbbwaopbbbgaclp:meaapmbzeHdOiAlCvXoQrLpxssssssssssssssssp9oghpxssssssssssssssssp8Jgap5b9cjF;8;4;W;G;ab9:9cU1:Nggcitpbi:q:G:cjbagRb:q:W:cjbggpsaap5e9cjF;8;4;W;G;ab9:9cU1:Ng8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPahaap9spkbbagaocwffa8JRb:q:W:cjbfhoxdkaqaopbbbpkbbaoczfhoxekaqaopbbdaoRbbggcitpbi:q:G:cjbagRb:q:W:cjbggpsaoRbeg8Jcitpbi:q:G:cjbp9UpmbedilvorzHOACXQLpPpkbbagaocdffa8JRb:q:W:cjbfhokalcdfhlaiczfgiaC6mbkkaohQaoTmoka8FaCfh8Fa8Ecefg8Ecl9hmbkdndndndnawTmbazaEcd4fRbbglciGPlbedwbkaCTmdaXaEfhlavaEfpbdbh8Kcbhoinalavcj;cbfaofpblbg8La8Aaofpblbg8MpmbzeHdOiAlCvXoQrLg8NaKaofpblbgyaYaofpblbg8PpmbzeHdOiAlCvXoQrLgIpmbezHdiOAlvCXorQLgacep9Taapxeeeeeeeeeeeeeeeeghp9op9Hp9rgaa8Kp9Ug8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp9Ug8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp9Ug8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp9Ug8Kp9Abbbaladfgla8Ka8NaIpmwDKYqk8AExm35Ps8E8Fgacep9Taaahp9op9Hp9rgap9Ug8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp9Ug8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp9Ug8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp9Ug8Kp9Abbbaladfgla8Ka8La8MpmwKDYq8AkEx3m5P8Es8Fg8Laya8PpmwKDYq8AkEx3m5P8Es8Fg8MpmbezHdiOAlvCXorQLgacep9Taaahp9op9Hp9rgap9Ug8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp9Ug8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp9Ug8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp9Ug8Kp9Abbbaladfgla8Ka8La8MpmwDKYqk8AExm35Ps8E8Fgacep9Taaahp9op9Hp9rgap9Ughp9Abbbaladfglahaaaapmlvorlvorlvorlvorp9Ughp9AbbbaladfglahaaaapmwDqkwDqkwDqkwDqkp9Ughp9AbbbaladfglahaaaapmxmPsxmPsxmPsxmPsp9Ug8Kp9AbbbaladfhlaoczfgoaC6mbxikkaCTmeaXaEfhlavaEfpbdbh8Kcbhoinalavcj;cbfaofpblbg8La8Aaofpblbg8MpmbzeHdOiAlCvXoQrLg8NaKaofpblbgyaYaofpblbg8PpmbzeHdOiAlCvXoQrLgIpmbezHdiOAlvCXorQLgacep:neaapxebebebebebebebebghp9op:bep9rgaa8Kp:oeg8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp:oeg8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp:oeg8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp:oeg8Kp9Abbbaladfgla8Ka8NaIpmwDKYqk8AExm35Ps8E8Fgacep:neaaahp9op:bep9rgap:oeg8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp:oeg8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp:oeg8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp:oeg8Kp9Abbbaladfgla8Ka8La8MpmwKDYq8AkEx3m5P8Es8Fg8Laya8PpmwKDYq8AkEx3m5P8Es8Fg8MpmbezHdiOAlvCXorQLgacep:neaaahp9op:bep9rgap:oeg8Kp9Abbbaladfgla8Kaaaapmlvorlvorlvorlvorp:oeg8Kp9Abbbaladfgla8KaaaapmwDqkwDqkwDqkwDqkp:oeg8Kp9Abbbaladfgla8KaaaapmxmPsxmPsxmPsxmPsp:oeg8Kp9Abbbaladfgla8Ka8La8MpmwDKYqk8AExm35Ps8E8Fgacep:neaaahp9op:bep9rgap:oeghp9Abbbaladfglahaaaapmlvorlvorlvorlvorp:oeghp9AbbbaladfglahaaaapmwDqkwDqkwDqkwDqkp:oeghp9AbbbaladfglahaaaapmxmPsxmPsxmPsxmPsp:oeg8Kp9AbbbaladfhlaoczfgoaC6mbxdkkaCTmbaXaEfhrcbhocbalcl4gl9Rc8FGhiavaEfpbdbhhinaravcj;cbfaofpblbg8Ka8Aaofpblbg8LpmbzeHdOiAlCvXoQrLg8MaKaofpblbg8NaYaofpblbgypmbzeHdOiAlCvXoQrLg8PpmbezHdiOAlvCXorQLgaaip:Reaaalp:Tep9qgaahp9rghp9Abbbaradfgrahaaaapmlvorlvorlvorlvorp9rghp9AbbbaradfgrahaaaapmwDqkwDqkwDqkwDqkp9rghp9AbbbaradfgrahaaaapmxmPsxmPsxmPsxmPsp9rghp9Abbbaradfgraha8Ma8PpmwDKYqk8AExm35Ps8E8Fgaaip:Reaaalp:Tep9qgap9rghp9Abbbaradfgrahaaaapmlvorlvorlvorlvorp9rghp9AbbbaradfgrahaaaapmwDqkwDqkwDqkwDqkp9rghp9AbbbaradfgrahaaaapmxmPsxmPsxmPsxmPsp9rghp9Abbbaradfgraha8Ka8LpmwKDYq8AkEx3m5P8Es8Fg8Ka8NaypmwKDYq8AkEx3m5P8Es8Fg8LpmbezHdiOAlvCXorQLgaaip:Reaaalp:Tep9qgap9rghp9Abbbaradfgrahaaaapmlvorlvorlvorlvorp9rghp9AbbbaradfgrahaaaapmwDqkwDqkwDqkwDqkp9rghp9AbbbaradfgrahaaaapmxmPsxmPsxmPsxmPsp9rghp9Abbbaradfgraha8Ka8LpmwDKYqk8AExm35Ps8E8Fgaaip:Reaaalp:Tep9qgap9rghp9Abbbaradfgrahaaaapmlvorlvorlvorlvorp9rghp9AbbbaradfgrahaaaapmwDqkwDqkwDqkwDqkp9rghp9AbbbaradfgrahaaaapmxmPsxmPsxmPsxmPsp9rghp9AbbbaradfhraoczfgoaC6mbkkaEclfgEad6mbkdnaXavcjdf9hmbaAad2goTmbaOavcjdfao;8qbbkdnammbavaXaAcufad2fad;8qbbkaAaHfhHc9:hoaQhPaQmbxlkkaeTmbaDalfhrcbhocuhlinaralaD9RglfaD6mdasaeao9Raoasfae6Eaofgoae6mbkaial9RhPkcbc99axaP9RakSEhoxekc9:hokavcj;kbf8Kjjjjbaokwbz:bjjjbkpPesu8Jjjjjbc;ae9Rgv8Kjjjjbc9:hodnalaeci9UgrcHf6mbcuhoaiRbbgwc;WeGc;Ge9hmbawcsGgwce0mbavc;abfcFecje;8kbav9cu83iUav9cu83i8Wav9cu83iyav9cu83iaav9cu83iKav9cu83izav9cu83iwav9cu83ibaialfc9WfhDaicefgiarfhqdndnaeci9pmbaqhexekcmcsawceSEhkcbhxcbhmaqhecbhlcbhoindndnaiRbbgrc;Ve0mbavc;abfaoarcu7gPcl4fcsGcitfgwydlhsawydbhzdndnarcsGgwak9pmbavalaPfcsGcdtfydbaxawEhraxawTgHfhxxekdnaeaD9nmbc9:hoxokdndnawcsSmbcehHamawcetfcWfhrxekaecefhrae8SbbgwcFeGhPdndnawcu9mmbarhexekaecvfheaPcFbGhPcrhwdninar8SbbgHcFbGawtaPVhPaHcu9kmearcefhrawcrfgwc8J9hmbxdkkarcefhekcehHaPce4cbaPceG9R7amfhrkarhmkavc;abfaocitfgwarBdbawasBdlavalcdtfarBdbavc;abfaocefcsGcitfgwazBdbawarBdlaocdfhoaHalfhldnadcd9hmbabar87elabas87edabaz87ebabcofhbxdkabarBdwabasBdlabazBdbabcxfhbxekdnarcpe0mbavalaDarcsGfRbbgwcl4gP9RcsGcdtfydbaxcefgsaPEhravalaw9RcsGcdtfydbasaPTgzfgsawcsGgPEhwaPThPdndnadcd9hmbabaw87elabar87edabax87ebcohHxekabawBdwabarBdlabaxBdbcxhHkavalcdtfaxBdbavc;abfaocitfgOarBdbaOaxBdlavalcefglcsGcdtfarBdbavc;abfaocefcsGcitfgOawBdbaOarBdlavalazfglcsGcdtfawBdbavc;abfaocdfcsGcitfgraxBdbarawBdlaocifhoabaHfhbalaPfhlasaPfhxxekdnaeaD9nmbc9:hoxlkaxcbaeRbbgwEgHarc;:eSgrfhsawcsGhOdndnawcl4gAmbascefhzxekashzavalaA9RcsGcdtfydbhskdndnaOmbazcefhxxekazhxavalaw9RcsGcdtfydbhzkdndnarTmbaecefhrxekaecdfhrae8SbegPcFeGhwdnaPcu9kmbaecofhHawcFbGhwcrhedninar8SbbgPcFbGaetawVhwaPcu9kmearcefhraecrfgec8J9hmbkaHhrxekarcefhrkawce4cbawceG9R7amfgmhHkdndnaAcsSmbarhwxekarcefhwar8SbbgecFeGhPdnaecu9kmbarcvfhsaPcFbGhPcrhedninaw8SbbgrcFbGaetaPVhParcu9kmeawcefhwaecrfgec8J9hmbkashwxekawcefhwkaPce4cbaPceG9R7amfgmhskdndnaOcsSmbawhexekawcefheaw8SbbgrcFeGhPdnarcu9kmbawcvfhzaPcFbGhPcrhrdninae8SbbgwcFbGartaPVhPawcu9kmeaecefhearcrfgrc8J9hmbkazhexekaecefhekaPce4cbaPceG9R7amfgmhzkdndnadcd9hmbabaz87elabas87edabaH87ebcohrxekabazBdwabasBdlabaHBdbcxhrkavc;abfaocitfgwasBdbawaHBdlavalcdtfaHBdbavc;abfaocefcsGcitfgwazBdbawasBdlavalcefglcsGcdtfasBdbavc;abfaocdfcsGcitfgwaHBdbawazBdlavalaATaAcsSVfglcsGcdtfazBdbalaOTaOcsSVfhlaocifhoabarfhbkaocsGhoalcsGhlaicefgiaq6mbkkcbc99aeaDSEhokavc;aef8Kjjjjbaok:clevu8Jjjjjbcz9Rhvdnalaecvf9pmbc9:skdnaiRbbc;:eGc;qeSmbcuskav9cb83iwaicefhoaialfc98fhrdnaeTmbdnadcdSmbcbhwindnaoar6mbc9:skaocefhlao8SbbgicFeGhddndnaicu9mmbalhoxekaocvfhoadcFbGhdcrhidninal8SbbgDcFbGaitadVhdaDcu9kmealcefhlaicrfgic8J9hmbxdkkalcefhokabawcdtfadc8Etc8F91adcd47avcwfadceGcdtVglydbfgiBdbalaiBdbawcefgwae9hmbxdkkcbhwindnaoar6mbc9:skaocefhlao8SbbgicFeGhddndnaicu9mmbalhoxekaocvfhoadcFbGhdcrhidninal8SbbgDcFbGaitadVhdaDcu9kmealcefhlaicrfgic8J9hmbxdkkalcefhokabawcetfadc8Etc8F91adcd47avcwfadceGcdtVglydbfgi87ebalaiBdbawcefgwae9hmbkkcbc99aoarSEk;Toio97eue97aec98Ghedndnadcl9hmbaeTmecbhdinababpbbbgicKp:RecKp:Sep;6eglaicwp:RecKp:Sep;6ealp;Geaiczp:RecKp:Sep;6egvp;Gep;Kep;Legopxbbbbbbbbbbbbbbbbp:2egralpxbbbjbbbjbbbjbbbjgwp9op9rp;Keglpxbb;:9cbb;:9cbb;:9cbb;:9calalp;Meaoaop;Meavaravawp9op9rp;Keglalp;Mep;Kep;Kep;Jep;Negvp;Mepxbbn0bbn0bbn0bbn0grp;KepxFbbbFbbbFbbbFbbbp9oaipxbbbFbbbFbbbFbbbFp9op9qalavp;Mearp;Kecwp:RepxbFbbbFbbbFbbbFbbp9op9qaoavp;Mearp;Keczp:RepxbbFbbbFbbbFbbbFbp9op9qpkbbabczfhbadclfgdae6mbxdkkaeTmbcbhdinabczfgDaDpbbbgipxbbbbbbFFbbbbbbFFgwp9oabpbbbgoaipmbediwDqkzHOAKY8AEgvczp:Reczp:Sep;6eglaoaipmlvorxmPsCXQL358E8FpxFubbFubbFubbFubbp9op;6eavczp:Sep;6egvp;Gealp;Gep;Kep;Legipxbbbbbbbbbbbbbbbbp:2egralpxbbbjbbbjbbbjbbbjgqp9op9rp;Keglpxb;:FSb;:FSb;:FSb;:FSalalp;Meaiaip;Meavaravaqp9op9rp;Keglalp;Mep;Kep;Kep;Jep;Negvp;Mepxbbn0bbn0bbn0bbn0grp;KepxFFbbFFbbFFbbFFbbp9oaiavp;Mearp;Keczp:Rep9qgialavp;Mearp;KepxFFbbFFbbFFbbFFbbp9oglpmwDKYqk8AExm35Ps8E8Fp9qpkbbabaoawp9oaialpmbezHdiOAlvCXorQLp9qpkbbabcafhbadclfgdae6mbkkk;2ileue97euo97dnaec98GgiTmbcbheinabcKfpx:ji:1S:ji:1S:ji:1S:ji:1SabpbbbglabczfgvpbbbgopmlvorxmPsCXQL358E8Fgrczp:Segwpxibbbibbbibbbibbbp9qp;6egDp;NegqaDaDp;MegDaDp;KealaopmbediwDqkzHOAKY8AEgDczp:Reczp:Sep;6eglalp;MeaDczp:Sep;6egoaop;Mearczp:Reczp:Sep;6egrarp;Mep;Kep;Kep;Lepxbbbbbbbbbbbbbbbbp:4ep;Jep;Mepxbbn0bbn0bbn0bbn0gDp;KepxFFbbFFbbFFbbFFbbgkp9oaqaop;MeaDp;Keczp:Rep9qgoaqalp;MeaDp;Keakp9oaqarp;MeaDp;Keczp:Rep9qgDpmwDKYqk8AExm35Ps8E8Fglp5eawclp:RegqpEi:T:j83ibavalp5baqpEd:T:j83ibabcwfaoaDpmbezHdiOAlvCXorQLgDp5eaqpEe:T:j83ibabaDp5baqpEb:T:j83ibabcafhbaeclfgeai6mbkkkuee97dnadcd4ae2c98GgeTmbcbhdinababpbbbgicwp:Recwp:Sep;6eaicep:SepxbbjFbbjFbbjFbbjFp9opxbbjZbbjZbbjZbbjZp:Uep;Mepkbbabczfhbadclfgdae6mbkkk:Sodw97euaec98Ghedndnadcl9hmbaeTmecbhdinabpxbbuJbbuJbbuJbbuJabpbbbgicKp:TeglaicYp:Tep9qgvcdp:Teavp9qgvclp:Teavp9qgop;6ep;Negvaicwp:RecKp:SegraipxFbbbFbbbFbbbFbbbgwp9ogDp:Uep;6ep;Mepxbbn0bbn0bbn0bbn0gqp;Kecwp:RepxbFbbbFbbbFbbbFbbp9oavaDarp:Xeaiczp:RecKp:Segip:Uep;6ep;Meaqp;Keawp9op9qavaDaraip:Uep:Xep;6ep;Meaqp;Keczp:RepxbbFbbbFbbbFbbbFbp9op9qavaoalcep:Rep9oalpxebbbebbbebbbebbbp9op9qp;6ep;Meaqp;KecKp:Rep9qpkbbabczfhbadclfgdae6mbxdkkaeTmbcbhdinabczfgkpxbFu9hbFu9hbFu9hbFu9habpbbbglakpbbbgrpmlvorxmPsCXQL358E8Fgvczp:TegqavcHp:Tep9qgicdp:Teaip9qgiclp:Teaip9qgicwp:Teaip9qgop;6ep;NegialarpmbediwDqkzHOAKY8AEgDpxFFbbFFbbFFbbFFbbglp9ograDczp:Segwp:Ueavczp:Reczp:SegDp:Xep;6ep;Mepxbbn0bbn0bbn0bbn0gvp;Kealp9oaiarawaDp:Uep:Xep;6ep;Meavp;Keczp:Rep9qgwaiaoaqcep:Rep9oaqpxebbbebbbebbbebbbp9op9qp;6ep;Meavp;Keczp:ReaiaDarp:Uep;6ep;Meavp;Kealp9op9qgipmwDKYqk8AExm35Ps8E8FpkbbabawaipmbezHdiOAlvCXorQLpkbbabcafhbadclfgdae6mbkkk9teiucbcbydj:G:cjbgeabcifc98GfgbBdj:G:cjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaikkxebcj:Gdklz:zbb'; // embed! simd
+
+	var detector = new Uint8Array([
+		0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 3, 2, 0, 0, 5, 3, 1, 0, 1, 12, 1, 0, 10, 22, 2, 12, 0, 65, 0, 65, 0, 65, 0, 252, 10, 0, 0,
+		11, 7, 0, 65, 0, 253, 15, 26, 11,
+	]);
+	var wasmpack = new Uint8Array([
+		32, 0, 65, 2, 1, 106, 34, 33, 3, 128, 11, 4, 13, 64, 6, 253, 10, 7, 15, 116, 127, 5, 8, 12, 40, 16, 19, 54, 20, 9, 27, 255, 113, 17, 42, 67,
+		24, 23, 146, 148, 18, 14, 22, 45, 70, 69, 56, 114, 101, 21, 25, 63, 75, 136, 108, 28, 118, 29, 73, 115,
+	]);
+
+	if (typeof WebAssembly !== 'object') {
+		return {
+			supported: false,
+		};
+	}
+
+	var wasm = WebAssembly.validate(detector) ? unpack(wasm_simd) : unpack(wasm_base);
+
+	var instance;
+
+	var ready = WebAssembly.instantiate(wasm, {}).then(function (result) {
+		instance = result.instance;
+		instance.exports.__wasm_call_ctors();
+	});
+
+	function unpack(data) {
+		var result = new Uint8Array(data.length);
+		for (var i = 0; i < data.length; ++i) {
+			var ch = data.charCodeAt(i);
+			result[i] = ch > 96 ? ch - 97 : ch > 64 ? ch - 39 : ch + 4;
+		}
+		var write = 0;
+		for (var i = 0; i < data.length; ++i) {
+			result[write++] = result[i] < 60 ? wasmpack[result[i]] : (result[i] - 60) * 64 + result[++i];
+		}
+		return result.buffer.slice(0, write);
+	}
+
+	function decode(instance, fun, target, count, size, source, filter) {
+		var sbrk = instance.exports.sbrk;
+		var count4 = (count + 3) & ~3;
+		var tp = sbrk(count4 * size);
+		var sp = sbrk(source.length);
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		heap.set(source, sp);
+		var res = fun(tp, count, size, sp, source.length);
+		if (res == 0 && filter) {
+			filter(tp, count4, size);
+		}
+		target.set(heap.subarray(tp, tp + count * size));
+		sbrk(tp - sbrk(0));
+		if (res != 0) {
+			throw new Error('Malformed buffer data: ' + res);
+		}
+	}
+
+	var filters = {
+		NONE: '',
+		OCTAHEDRAL: 'meshopt_decodeFilterOct',
+		QUATERNION: 'meshopt_decodeFilterQuat',
+		EXPONENTIAL: 'meshopt_decodeFilterExp',
+		COLOR: 'meshopt_decodeFilterColor',
+	};
+
+	var decoders = {
+		ATTRIBUTES: 'meshopt_decodeVertexBuffer',
+		TRIANGLES: 'meshopt_decodeIndexBuffer',
+		INDICES: 'meshopt_decodeIndexSequence',
+	};
+
+	var workers = [];
+	var requestId = 0;
+
+	function createWorker(url) {
+		var worker = {
+			object: new Worker(url),
+			pending: 0,
+			requests: {},
+		};
+
+		worker.object.onmessage = function (event) {
+			var data = event.data;
+
+			worker.pending -= data.count;
+			worker.requests[data.id][data.action](data.value);
+			delete worker.requests[data.id];
+		};
+
+		return worker;
+	}
+
+	function initWorkers(count) {
+		var source =
+			'self.ready = WebAssembly.instantiate(new Uint8Array([' +
+			new Uint8Array(wasm) +
+			']), {})' +
+			'.then(function(result) { result.instance.exports.__wasm_call_ctors(); return result.instance; });' +
+			'self.onmessage = ' +
+			workerProcess.name +
+			';' +
+			decode.toString() +
+			workerProcess.toString();
+
+		var blob = new Blob([source], { type: 'text/javascript' });
+		var url = URL.createObjectURL(blob);
+
+		for (var i = workers.length; i < count; ++i) {
+			workers[i] = createWorker(url);
+		}
+
+		for (var i = count; i < workers.length; ++i) {
+			workers[i].object.postMessage({});
+		}
+
+		workers.length = count;
+
+		URL.revokeObjectURL(url);
+	}
+
+	function decodeWorker(count, size, source, mode, filter) {
+		var worker = workers[0];
+
+		for (var i = 1; i < workers.length; ++i) {
+			if (workers[i].pending < worker.pending) {
+				worker = workers[i];
+			}
+		}
+
+		return new Promise(function (resolve, reject) {
+			var data = new Uint8Array(source);
+			var id = ++requestId;
+
+			worker.pending += count;
+			worker.requests[id] = { resolve: resolve, reject: reject };
+			worker.object.postMessage({ id: id, count: count, size: size, source: data, mode: mode, filter: filter }, [data.buffer]);
+		});
+	}
+
+	function workerProcess(event) {
+		var data = event.data;
+		self.ready.then(function (instance) {
+			if (!data.id) {
+				return self.close();
+			}
+			try {
+				var target = new Uint8Array(data.count * data.size);
+				decode(instance, instance.exports[data.mode], target, data.count, data.size, data.source, instance.exports[data.filter]);
+				self.postMessage({ id: data.id, count: data.count, action: 'resolve', value: target }, [target.buffer]);
+			} catch (error) {
+				self.postMessage({ id: data.id, count: data.count, action: 'reject', value: error });
+			}
+		});
+	}
+
+	return {
+		ready: ready,
+		supported: true,
+		useWorkers: function (count) {
+			initWorkers(count);
+		},
+		decodeVertexBuffer: function (target, count, size, source, filter) {
+			decode(instance, instance.exports.meshopt_decodeVertexBuffer, target, count, size, source, instance.exports[filters[filter]]);
+		},
+		decodeIndexBuffer: function (target, count, size, source) {
+			decode(instance, instance.exports.meshopt_decodeIndexBuffer, target, count, size, source);
+		},
+		decodeIndexSequence: function (target, count, size, source) {
+			decode(instance, instance.exports.meshopt_decodeIndexSequence, target, count, size, source);
+		},
+		decodeGltfBuffer: function (target, count, size, source, mode, filter) {
+			decode(instance, instance.exports[decoders[mode]], target, count, size, source, instance.exports[filters[filter]]);
+		},
+		decodeGltfBufferAsync: function (count, size, source, mode, filter) {
+			if (workers.length > 0) {
+				return decodeWorker(count, size, source, decoders[mode], filters[filter]);
+			}
+
+			return ready.then(function () {
+				var target = new Uint8Array(count * size);
+				decode(instance, instance.exports[decoders[mode]], target, count, size, source, instance.exports[filters[filter]]);
+				return target;
+			});
+		},
+	};
+})();
+
+
+const GLB_META={"s_ulcv":{"id":"s_ulcv","lod":0,"len":400,"x0":-200,"x1":200,"draft":15.56,"top":66.25,"hb":[17.5,19.85,22.23,23.98,25.69,26.96,28.08,29,29.66,29.95,30.05,30.08,30.12,30.15,30.19,30.22,30.27,30.33,30.39,30.43,30.5,30.57,30.63,30.71,30.77,30.86,30.93,31.03,31.11,31.22,31.3,31.42,31.51,31.63,31.73,31.86,31.97,32.1,32.22,32.36,32.49,32.62,32.78,32.93,33.05,33.21,33.38,33.49,33.51,33.5,33.34,32.99,32.44,31.67,30.3,29.03,27.56,25.32,22.82,20.11,16.58,13.03,8.34,4.14],"dk":[17.22,17.2,17.19,17.17,17.16,17.15,17.15,17.14,17.13,17.13,17.13,17.13,17.13,17.13,17.13,17.14,17.14,17.15,17.16,17.17,17.18,17.2,17.21,17.23,17.24,17.26,17.28,17.31,17.32,17.35,17.37,17.41,17.43,17.45,17.49,17.52,17.56,17.58,17.63,17.66,17.7,17.73,17.78,17.83,17.86,17.91,17.96,18,18.05,18.1,18.15,18.19,18.24,18.31,18.35,18.4,18.46,18.52,18.57,18.63,18.69,18.76,18.82,18.82],"beam":67.02,"nav":{"port":[49.13,49.45,-23.05],"stbd":[49.13,49.45,23.05]},"tunnel":{"mn":[171.83,-10.21,-10.6],"mx":[175.13,-6.91,10.6]},"rudder":{"mn":[-209.35,-13.9,-0.95],"mx":[-200,-2.5,0.95]},"glass":{"mn":[-80.67,18.26,-11.96],"mx":[51.22,49.84,11.96]},"wing":{"mn":[47.38,44.21,-23.63],"mx":[50.88,49.12,23.63]},"props":[{"n":"Propeler_1","p":[-201.91,-8.56,0],"c":[-0.43,0,0],"axis":[1,0,0],"r":4.75,"k":"prop"}]},"s_cape":{"id":"s_cape","lod":0,"len":290,"x0":-145,"x1":145,"draft":17.58,"top":37.51,"hb":[12.16,14.96,17.22,19.02,20.23,21.15,21.66,21.74,21.75,21.75,21.76,21.76,21.77,21.78,21.79,21.8,21.81,21.83,21.84,21.86,21.87,21.89,21.91,21.93,21.95,21.98,22,22.02,22.06,22.08,22.11,22.15,22.18,22.21,22.25,22.28,22.32,22.37,22.4,22.45,22.5,22.55,22.6,22.64,22.7,22.75,22.81,22.87,22.91,22.97,23.04,23.1,23.14,23.07,22.6,21.81,20.33,18.94,16.83,14.52,11.51,8.55,5.33,0],"dk":[9.56,9.55,9.54,9.53,9.52,9.51,9.51,9.5,9.5,9.5,9.5,9.5,9.5,9.5,9.51,9.52,9.52,9.53,9.54,9.55,9.56,9.58,9.59,9.61,9.62,9.64,9.66,9.68,9.71,9.73,9.75,9.78,9.8,9.83,9.85,9.89,9.92,9.96,9.99,10.02,10.06,10.09,10.14,10.17,10.22,10.25,10.3,10.34,10.38,10.43,10.47,10.52,10.57,10.62,10.66,10.72,10.76,10.82,10.87,10.93,10.98,11.03,11.08,11.08],"beam":46.28,"nav":{"port":[-115.26,26.11,-17.23],"stbd":[-115.26,26.11,17.23]},"rudder":{"mn":[-153.36,-15.31,-0.85],"mx":[-145,-5.14,0.85]},"glass":{"mn":[-128.78,10.56,-8.73],"mx":[-113.66,26.07,8.73]},"wing":{"mn":[-116.52,21.4,-17.65],"mx":[-114,25.85,17.65]},"props":[{"n":"Propeler_1","p":[-146.73,-10.55,0],"c":[-0.38,0,0],"axis":[1,0,0],"r":3.96,"k":"prop"}]},"s_vlcc":{"id":"s_vlcc","lod":0,"len":333,"x0":-166.5,"x1":166.5,"draft":20.22,"top":40.49,"hb":[17.22,20.36,22.95,25.06,26.6,27.92,28.59,28.91,28.91,28.92,28.93,28.94,28.95,28.96,28.97,28.99,29,29.02,29.04,29.06,29.09,29.11,29.14,29.16,29.18,29.22,29.25,29.28,29.33,29.36,29.39,29.45,29.49,29.53,29.59,29.63,29.69,29.74,29.79,29.86,29.91,29.99,30.04,30.11,30.19,30.26,30.32,30.41,30.49,30.57,30.65,30.72,30.72,30.54,30,28.71,27.33,25.03,22.29,19.25,16.04,11.25,6.23,0],"dk":[10.5,10.48,10.47,10.46,10.46,10.45,10.45,10.44,10.44,10.44,10.44,10.44,10.44,10.45,10.46,10.47,10.47,10.48,10.5,10.51,10.53,10.54,10.55,10.57,10.59,10.62,10.64,10.66,10.69,10.71,10.73,10.77,10.79,10.82,10.86,10.89,10.92,10.97,11,11.05,11.08,11.11,11.16,11.2,11.25,11.3,11.34,11.39,11.45,11.49,11.54,11.6,11.64,11.69,11.76,11.81,11.87,11.93,11.98,12.03,12.1,12.16,12.19,12.19],"beam":61.45,"nav":{"port":[-128.83,27.99,-20.76],"stbd":[-128.83,27.99,20.76]},"rudder":{"mn":[-175.76,-17.42,-0.94],"mx":[-166.5,-6.14,0.94]},"glass":{"mn":[-146.56,11.57,-11.02],"mx":[-127.05,28.07,11.02]},"wing":{"mn":[-130.28,23.09,-21.24],"mx":[-127.39,27.71,21.24]},"props":[{"n":"Propeler_1","p":[-168.39,-12.13,0],"c":[-0.42,-0.2,0.15],"axis":[1,0,0],"r":4.53,"k":"prop"}]},"s_lng":{"id":"s_lng","lod":0,"len":288,"x0":-144,"x1":144,"draft":10.99,"top":34.95,"hb":[14.64,16.87,18.75,20.31,21.6,22.53,23.17,23.57,23.65,23.65,23.67,23.68,23.69,23.71,23.72,23.74,23.76,23.79,23.82,23.84,23.87,23.9,23.92,23.97,24,24.05,24.09,24.12,24.19,24.23,24.27,24.34,24.39,24.45,24.53,24.58,24.66,24.73,24.79,24.89,24.95,25.04,25.12,25.21,25.3,25.4,25.49,25.59,25.68,25.69,25.64,25.4,24.86,24.13,23.21,21.81,20.19,18.41,15.85,13.49,11.11,7.68,4.2,0],"dk":[8,7.99,7.98,7.97,7.97,7.96,7.96,7.95,7.95,7.95,7.94,7.94,7.94,7.94,7.95,7.95,7.95,7.95,7.96,7.96,7.97,7.98,7.98,7.99,8,8.01,8.02,8.03,8.05,8.06,8.07,8.09,8.1,8.11,8.14,8.15,8.17,8.19,8.21,8.23,8.25,8.27,8.29,8.31,8.34,8.36,8.39,8.42,8.43,8.46,8.49,8.52,8.55,8.58,8.61,8.64,8.67,8.7,8.73,8.76,8.8,8.83,8.86,8.86],"beam":51.39,"nav":{"port":[-119.51,24.55,-17.91],"stbd":[-119.51,24.55,17.91]},"tunnel":{"mn":[121.07,-7.49,-8.5],"mx":[123.96,-4.6,8.5]},"rudder":{"mn":[-152.16,-10.69,-0.83],"mx":[-144,-0.78,0.83]},"glass":{"mn":[-132.21,9.02,-9.48],"mx":[-117.92,24.5,9.48]},"wing":{"mn":[-120.76,19.85,-18.33],"mx":[-118.26,24.28,18.33]},"props":[{"n":"Propeler_1","p":[-145.7,-6.04,0],"c":[-0.37,-0.17,0.12],"axis":[1,0,0],"r":3.99,"k":"prop"}]},"s_pctc":{"id":"s_pctc","lod":0,"len":200,"x0":-100,"x1":100,"draft":9.14,"top":43.3,"hb":[11.31,12.8,13.96,14.78,15.26,15.51,15.54,15.55,15.55,15.56,15.56,15.57,15.58,15.59,15.6,15.61,15.62,15.63,15.64,15.65,15.66,15.68,15.69,15.71,15.72,15.74,15.76,15.77,15.79,15.81,15.83,15.85,15.87,15.89,15.91,15.93,15.95,15.98,16,16.02,16.04,16.08,16.1,16.12,16.15,16.18,16.21,16.23,16.24,16.23,16.06,15.74,15.45,14.91,14.24,13.48,12.63,11.72,10.75,9.74,8.38,7.02,5.38,3.87],"dk":[22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14,22.14],"beam":32.49,"nav":{"port":[40.19,32.79,-16.02],"stbd":[40.19,32.79,16.02]},"tunnel":{"mn":[-91.63,-6.47,-14.07],"mx":[86.24,-3.59,14.07]},"rudder":{"mn":[-106.69,-8.8,-0.67],"mx":[-100,-0.75,0.67]},"glass":{"mn":[28.71,23.15,-12.46],"mx":[41.49,32.89,12.46]},"wing":{"mn":[39.22,29.11,-16.31],"mx":[41.15,32.58,16.31]},"props":[{"n":"Propeler_1","p":[-101.43,-5.03,0],"c":[-0.3,-0.14,0.1],"axis":[1,0,0],"r":3.24,"k":"prop"}]},"s_reef":{"id":"s_reef","lod":0,"len":172,"x0":-86,"x1":86,"draft":9.28,"top":34.96,"hb":[8.39,9.55,10.68,11.56,12.34,12.92,13.31,13.54,13.6,13.6,13.61,13.61,13.62,13.63,13.64,13.65,13.66,13.67,13.68,13.7,13.71,13.73,13.75,13.76,13.78,13.8,13.83,13.85,13.87,13.9,13.92,13.96,13.99,14.01,14.04,14.07,14.12,14.15,14.19,14.23,14.27,14.31,14.36,14.38,14.38,14.31,14.2,13.95,13.74,13.35,12.96,12.36,11.93,11.22,10.46,9.64,8.79,7.92,6.74,5.58,4.46,3.41,2.05,0.77],"dk":[6.7,6.68,6.67,6.65,6.64,6.63,6.63,6.62,6.61,6.61,6.6,6.6,6.6,6.6,6.6,6.61,6.61,6.62,6.63,6.64,6.65,6.66,6.67,6.69,6.7,6.72,6.73,6.76,6.78,6.8,6.82,6.84,6.87,6.9,6.92,6.95,6.98,7.02,7.05,7.08,7.11,7.15,7.19,7.22,7.27,7.3,7.35,7.39,7.44,7.48,7.52,7.56,7.61,7.65,7.7,7.75,7.79,7.85,7.9,7.95,7.99,8.05,8.1,8.1],"beam":28.76,"nav":{"port":[-65.63,19.98,-13.37],"stbd":[-65.63,19.98,13.37]},"tunnel":{"mn":[70.67,-6.39,-3.38],"mx":[73.25,-3.81,3.38]},"rudder":{"mn":[-92.29,-8.64,-0.63],"mx":[-86,-1.09,0.63]},"glass":{"mn":[-73.88,7.64,-10.36],"mx":[-64.34,20.19,10.36]},"wing":{"mn":[-66.59,16.76,-13.62],"mx":[-64.68,19.78,13.62]},"props":[{"n":"Propeler_1","p":[-87.36,-5.1,0],"c":[-0.28,0,0],"axis":[1,0,0],"r":2.96,"k":"prop"}]},"s_heavy":{"id":"s_heavy","lod":0,"len":160.5,"x0":-80.25,"x1":80.25,"draft":7.36,"top":49.25,"hb":[8.78,9.79,10.77,11.55,12.16,12.63,12.91,13.1,13.13,13.13,13.14,13.15,13.15,13.16,13.17,13.18,13.19,13.2,13.21,13.23,13.24,13.25,13.27,13.29,13.3,13.33,13.35,13.37,13.39,13.42,13.45,13.48,13.5,13.53,13.56,13.6,13.63,13.66,13.7,13.74,13.78,13.82,13.86,13.91,13.94,13.93,13.89,13.74,13.56,13.27,12.91,12.4,11.86,11.27,10.58,9.79,8.66,7.78,6.9,5.72,4.58,3.26,1.9,0],"dk":[5.05,5.05,5.04,5.03,5.02,5.02,5.01,5.01,5,5,5,5,5,5,5,5,5.01,5.01,5.01,5.02,5.03,5.03,5.04,5.05,5.06,5.07,5.08,5.09,5.1,5.11,5.13,5.15,5.16,5.17,5.19,5.21,5.23,5.25,5.26,5.28,5.31,5.33,5.35,5.38,5.4,5.42,5.45,5.47,5.5,5.52,5.55,5.58,5.61,5.63,5.66,5.69,5.72,5.75,5.78,5.81,5.84,5.87,5.9,5.9],"beam":27.87,"nav":{"port":[33.65,18.58,-13.82],"stbd":[33.65,18.58,13.82]},"tunnel":{"mn":[61.65,-5.07,-5.51],"mx":[67.94,-2.59,5.51]},"rudder":{"mn":[-85.79,-6.93,-0.55],"mx":[-80.25,-0.31,0.55]},"glass":{"mn":[24.75,6.32,-10.53],"mx":[34.93,18.83,10.53]},"wing":{"mn":[32.69,15.27,-14.05],"mx":[34.6,18.39,14.05]},"props":[{"n":"Propeler_1","p":[-81.48,-3.83,0],"c":[-0.25,0,0],"axis":[1,0,0],"r":2.59,"k":"prop"}]},"s_ropax":{"id":"s_ropax","lod":0,"len":186,"x0":-93,"x1":93,"draft":6.78,"top":29.87,"hb":[8.54,9.62,10.47,11.47,12.15,12.67,13.06,13.26,13.33,13.34,13.34,13.35,13.36,13.37,13.37,13.39,13.4,13.41,13.42,13.44,13.46,13.47,13.49,13.51,13.54,13.56,13.58,13.6,13.62,13.66,13.69,13.72,13.75,13.78,13.82,13.86,13.9,13.93,13.97,14.02,14.07,14.08,14.08,14.02,13.9,13.7,13.5,13.13,12.84,12.37,11.96,11.47,10.91,10.25,9.48,8.71,7.92,7.12,6.06,5.02,4.03,3.11,1.9,0.83],"dk":[6.08,6.07,6.06,6.05,6.05,6.04,6.04,6.03,6.03,6.02,6.02,6.02,6.02,6.02,6.02,6.03,6.03,6.03,6.04,6.04,6.05,6.05,6.06,6.07,6.08,6.09,6.1,6.11,6.12,6.14,6.15,6.16,6.18,6.19,6.21,6.23,6.25,6.26,6.28,6.3,6.33,6.35,6.36,6.39,6.41,6.43,6.46,6.49,6.52,6.54,6.57,6.59,6.62,6.65,6.68,6.71,6.73,6.77,6.8,6.83,6.86,6.89,6.92,6.94],"beam":28.17,"nav":{"port":[42.08,19.28,-12.85],"stbd":[42.08,19.28,12.85]},"tunnel":{"mn":[-85.18,-4.81,-10.69],"mx":[80.53,-2.3,10.69]},"rudder":{"mn":[-97.28,-6.69,-15.24],"mx":[-10.45,-1.74,15.24]},"glass":{"mn":[-80.53,2.32,-13.61],"mx":[67.96,19.74,13.71]},"wing":{"mn":[41.12,15.07,-13.12],"mx":[43.05,19.08,13.12]},"props":[{"n":"Propeler_1","p":[-93.98,-4.36,-4.53],"c":[-0.18,0,0],"axis":[-1,0,0],"r":1.92,"k":"prop"},{"n":"Propeler_2","p":[-93.98,-4.36,4.53],"c":[-0.18,0,0],"axis":[1,0,0],"r":1.92,"k":"prop"}]},"s_cruise":{"id":"s_cruise","lod":0,"len":295,"x0":-147.5,"x1":147.5,"draft":8.94,"top":47.6,"hb":[10.34,11.8,13.27,14.39,15.41,16.17,16.78,17.24,17.48,17.5,17.51,17.52,17.53,17.54,17.55,17.56,17.57,17.59,17.6,17.62,17.64,17.66,17.68,17.7,17.72,17.75,17.77,17.81,17.83,17.87,17.9,17.94,17.97,18.02,18.05,18.1,18.14,18.19,18.23,18.24,18.21,18.15,18,17.83,17.53,17.23,16.87,16.38,15.82,15.25,14.63,13.98,13.29,12.35,11.62,10.66,9.54,8.69,7.56,6.19,5.14,3.92,2.62,1.25],"dk":[7.67,7.66,7.64,7.63,7.62,7.61,7.6,7.59,7.58,7.57,7.57,7.56,7.56,7.56,7.56,7.56,7.56,7.56,7.57,7.57,7.58,7.58,7.59,7.6,7.61,7.62,7.63,7.65,7.66,7.68,7.69,7.71,7.73,7.75,7.77,7.79,7.81,7.84,7.86,7.89,7.91,7.94,7.96,7.99,8.03,8.05,8.09,8.12,8.16,8.19,8.23,8.26,8.3,8.33,8.37,8.41,8.45,8.49,8.53,8.57,8.61,8.65,8.7,8.71],"beam":36.48,"nav":{"port":[57.14,37.09,-17.27],"stbd":[57.14,37.09,17.27]},"tunnel":{"mn":[114.7,-5.84,-6.31],"mx":[126.06,-3.03,6.31]},"rudder":{"mn":[-20.88,-7.17,-20.31],"mx":[-18.58,-5.61,20.31]},"glass":{"mn":[-129.75,3.3,-17.82],"mx":[109.77,37.3,17.8]},"wing":{"mn":[55.85,32.32,-17.7],"mx":[58.43,36.82,17.7]},"props":[{"n":"Azipod_propeler_1","p":[-137.94,-7.7,4.54],"c":[-0.24,-0.09,0.1],"axis":[1,0,0],"r":2.61,"k":"azi"},{"n":"Azipod_propeler_2","p":[-137.94,-7.7,-4.54],"c":[-0.24,0.09,0.1],"axis":[-1,0,0],"r":2.61,"k":"azi"}]},"s_navy":{"id":"s_navy","lod":0,"len":94,"x0":-47,"x1":47,"draft":3.35,"top":22.08,"hb":[4.45,4.88,5.28,5.62,5.95,6.21,6.43,6.57,6.7,6.74,6.76,6.77,6.79,6.81,6.83,6.84,6.87,6.89,6.91,6.94,6.95,6.98,7,7.04,7.06,7.08,7.11,7.14,7.15,7.14,7.09,7.04,6.96,6.88,6.76,6.66,6.55,6.38,6.26,6.12,5.94,5.77,5.62,5.39,5.22,5.03,4.81,4.55,4.37,4.11,3.93,3.66,3.39,3.22,2.95,2.69,2.43,2.19,1.86,1.64,1.35,1.08,0.78,0.48],"dk":[3.23,3.22,3.22,3.21,3.21,3.21,3.2,3.2,3.2,3.2,3.2,3.2,3.21,3.21,3.22,3.22,3.22,3.23,3.24,3.25,3.25,3.26,3.27,3.28,3.29,3.3,3.32,3.33,3.34,3.36,3.37,3.39,3.41,3.42,3.44,3.45,3.48,3.5,3.51,3.54,3.56,3.57,3.6,3.62,3.65,3.67,3.7,3.72,3.75,3.77,3.79,3.82,3.84,3.87,3.9,3.92,3.95,3.98,4.01,4.04,4.06,4.1,4.13,4.16],"beam":14.29,"nav":{"port":[7.32,9.4,-5.38],"stbd":[7.32,9.4,5.38]},"tunnel":{"mn":[36.58,-2.53,-0.8],"mx":[38.1,-1.02,0.8]},"rudder":{"mn":[-49.44,-3.35,-2.55],"mx":[-47,-0.68,2.55]},"glass":{"mn":[-13.23,4.33,-5.32],"mx":[9.4,9.51,5.32]},"wing":{"mn":[6.37,6.8,-5.51],"mx":[8.27,9.25,5.51]},"props":[{"n":"Propeler_1","p":[-47.66,-2.09,-2.39],"c":[-0.1,0.05,0.02],"axis":[-1,0,0],"r":1.06,"k":"prop"},{"n":"Propeler_2","p":[-47.66,-2.09,2.39],"c":[-0.1,-0.05,0.02],"axis":[1,0,0],"r":1.06,"k":"prop"}]},"jolla":{"id":"jolla","lod":0,"len":4.96,"x0":-2.48,"x1":2.48,"draft":0.62,"top":5.18,"hb":[0.6,0.64,0.67,0.69,0.71,0.72,0.72,0.72,0.72,0.72,0.72,0.72,0.72,0.72,0.72,0.72,0.72,0.72,0.72,0.73,0.73,0.73,0.73,0.73,0.73,0.73,0.73,0.74,0.74,0.74,0.74,0.74,0.74,0.73,0.73,0.72,0.71,0.7,0.68,0.67,0.66,0.64,0.63,0.61,0.59,0.57,0.54,0.52,0.5,0.47,0.44,0.41,0.39,0.36,0.33,0.3,0.27,0.24,0.2,0.17,0.14,0.1,0.07,0.04],"dk":[0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.43,0.43,0.43,0.43,0.43,0.43,0.44,0.44,0.44,0.44,0.45,0.45,0.45,0.46,0.46,0.46,0.47,0.47,0.47,0.48,0.48,0.48,0.49,0.49,0.5,0.5,0.5,0.51,0.51,0.52,0.52,0.53,0.53,0.54,0.54,0.55,0.55,0.56,0.56,0.57,0.57,0.58],"beam":1.48,"nav":{},"sail":{"mn":[-1.56,0.33,-0.01],"mx":[2.22,4.93,0.52]},"mast":{"mn":[-1.56,0.14,-0.05],"mx":[0.92,5.18,0.54]},"props":[{"n":"Propeler_1","p":[-2.72,-0.12,-0.4],"c":[-0.01,0.01,-0.01],"axis":[1,0,0],"r":0.06,"k":"prop"}],"rig":{"mastX":0.835,"mastTop":5.18,"jib":{"mn":[-1.56,0.33,-0.01],"mx":[2.22,4.93,0.52]},"main":{"mn":[-1.56,0.33,-0.01],"mx":[2.22,4.93,0.52]},"boom":{"mn":[-1.56,0.14,-0.05],"mx":[0.92,5.18,0.54]}}},"jadrnica":{"id":"jadrnica","lod":0,"len":11.47,"x0":-5.73,"x1":5.73,"draft":1.74,"top":12.21,"hb":[1.06,1.15,1.24,1.31,1.36,1.41,1.44,1.46,1.47,1.47,1.47,1.47,1.47,1.47,1.47,1.47,1.47,1.48,1.48,1.48,1.48,1.48,1.48,1.49,1.49,1.49,1.49,1.5,1.5,1.5,1.5,1.51,1.51,1.51,1.51,1.51,1.5,1.49,1.48,1.46,1.44,1.41,1.38,1.35,1.32,1.28,1.24,1.19,1.15,1.1,1.05,0.99,0.93,0.87,0.81,0.74,0.67,0.59,0.51,0.44,0.35,0.26,0.18,0.09],"dk":[0.97,0.96,0.96,0.96,0.95,0.95,0.95,0.95,0.95,0.95,0.94,0.94,0.94,0.94,0.94,0.94,0.94,0.94,0.94,0.95,0.95,0.95,0.95,0.98,0.98,0.98,0.99,0.99,0.99,1,1,1,1.01,1.01,1.01,1.02,1.02,1.03,1.03,1.04,1.04,1.05,1.05,1.06,1.06,1.07,1.08,1.08,1.09,1.1,1.1,1.11,1.12,1.12,1.13,1.14,1.14,1.15,1.16,1.17,1.18,1.18,1.19,1.2],"beam":3.02,"nav":{"port":[2.95,1.12,-1.1],"stbd":[2.95,1.12,1.1]},"sail":{"mn":[-2.77,1.27,-0.01],"mx":[4.95,11.58,1.02]},"rudder":{"mn":[-4.2,0.97,-0.32],"mx":[-4.04,2.18,0.32]},"mast":{"mn":[-2.78,1.31,-0.07],"mx":[1.39,12.21,0.69]},"glass":{"mn":[-0.59,1.14,-0.9],"mx":[1.82,1.4,0.9]},"props":[{"n":"Propeler_1","p":[-3.91,-0.76,0],"c":[-0.02,0,0],"axis":[1,0,0],"r":0.2,"k":"prop"}],"rig":{"mastX":1.26,"mastTop":12.21,"jib":{"mn":[-2.77,1.27,-0.01],"mx":[4.95,11.58,1.02]},"main":{"mn":[-2.77,1.27,-0.01],"mx":[4.95,11.58,1.02]},"boom":{"mn":[-2.78,1.31,-0.07],"mx":[1.39,12.21,0.69]}}},"regatna":{"id":"regatna","lod":0,"len":14.88,"x0":-7.44,"x1":7.44,"draft":2.41,"top":17.61,"hb":[1.53,1.61,1.68,1.74,1.78,1.81,1.81,1.81,1.81,1.81,1.81,1.81,1.81,1.81,1.82,1.82,1.82,1.82,1.82,1.82,1.82,1.82,1.83,1.83,1.83,1.83,1.83,1.83,1.84,1.83,1.83,1.82,1.81,1.79,1.77,1.75,1.72,1.7,1.67,1.63,1.6,1.56,1.52,1.47,1.42,1.37,1.32,1.27,1.21,1.15,1.09,1.02,0.96,0.89,0.82,0.74,0.67,0.59,0.52,0.43,0.35,0.27,0.17,0.09],"dk":[0.73,0.73,0.73,0.73,0.74,0.74,0.74,0.74,0.74,0.74,0.74,0.74,0.74,0.78,0.78,0.78,0.78,0.78,0.79,0.79,0.79,0.79,0.8,0.8,0.8,0.81,0.81,0.81,0.82,0.82,0.82,0.83,0.83,0.84,0.84,0.85,0.85,0.85,0.86,0.87,0.87,0.88,0.88,0.89,0.89,0.9,0.9,0.91,0.92,0.92,0.93,0.94,0.94,0.95,0.95,0.96,0.97,0.97,0.98,0.99,1,1,1.01,1.02],"beam":3.67,"nav":{"port":[4.21,0.96,-1.06],"stbd":[4.21,0.96,1.06]},"sail":{"mn":[-3.3,1.09,-0.01],"mx":[6.77,16.92,1.16]},"mast":{"mn":[-3.31,1.06,-0.1],"mx":[2.59,17.61,0.89]},"rudder":{"mn":[-6.26,-2.27,-0.03],"mx":[-5.8,-0.39,0.03]},"glass":{"mn":[-1.01,0.91,-0.76],"mx":[2.01,1.04,0.76]},"props":[{"n":"Propeler_1","p":[-4.96,-0.7,0],"c":[-0.02,0,0],"axis":[1,0,0],"r":0.23,"k":"prop"}],"rig":{"mastX":2.402,"mastTop":17.61,"jib":{"mn":[-3.3,1.09,-0.01],"mx":[6.77,16.92,1.16]},"main":{"mn":[-3.3,1.09,-0.01],"mx":[6.77,16.92,1.16]},"boom":{"mn":[-3.31,1.06,-0.1],"mx":[2.59,17.61,0.89]}}},"katamaran":{"id":"katamaran","lod":0,"len":12.51,"x0":-6.25,"x1":6.25,"draft":0.81,"top":14.87,"hb":[2.5,2.54,2.58,2.61,2.64,2.66,2.67,2.67,2.67,2.67,2.67,2.67,2.67,2.67,2.67,2.67,2.67,2.67,2.67,2.67,2.67,2.67,2.68,2.68,2.68,2.68,2.68,2.68,2.68,2.68,2.68,2.68,2.68,2.68,2.67,2.66,2.66,2.65,2.63,2.62,2.61,2.59,2.57,2.56,2.53,2.52,2.49,2.47,2.45,2.42,2.4,2.37,2.34,2.31,2.28,2.25,2.22,2.19,2.16,2.12,2.09,2.06,2.02,1.99],"dk":[1.02,1.02,1.02,1.02,1.02,1.01,1.01,1.01,1.01,1.01,1.01,1.01,1.01,1.02,1.02,1.02,1.02,1.02,1.02,1.02,1.03,1.03,1.03,1.03,1.04,1.04,1.04,1.05,1.05,1.05,1.06,1.06,1.06,1.07,1.07,1.08,1.08,1.09,1.09,1.1,1.11,1.11,1.12,1.12,1.13,1.13,1.14,1.15,1.15,1.16,1.17,1.17,1.18,1.19,1.19,1.2,1.21,1.21,1.22,1.23,1.24,1.24,1.25,1.26],"beam":5.36,"nav":{},"sail":{"mn":[-4.95,1.07,-0.01],"mx":[6.12,14.32,1.22]},"mast":{"mn":[-4.96,2.28,-0.1],"mx":[0.61,14.87,0.79]},"glass":{"mn":[-1.48,1.41,-1.95],"mx":[2.52,2.16,1.95]},"props":[{"n":"Propeler_1","p":[-4.7,-0.76,-1.95],"c":[-0.02,0,0],"axis":[1,0,0],"r":0.19,"k":"prop"},{"n":"Propeler_2","p":[-4.7,-0.76,1.95],"c":[-0.02,0,0],"axis":[1,0,0],"r":0.19,"k":"prop"}],"rig":{"mastX":0.435,"mastTop":14.87,"jib":{"mn":[-4.95,1.07,-0.01],"mx":[6.12,14.32,1.22]},"main":{"mn":[-4.95,1.07,-0.01],"mx":[6.12,14.32,1.22]},"boom":{"mn":[-4.96,2.28,-0.1],"mx":[0.61,14.87,0.79]}}},"gliser":{"id":"gliser","lod":0,"len":7.5,"x0":-3.75,"x1":3.75,"draft":0.44,"top":1.72,"hb":[1.07,1.09,1.11,1.13,1.13,1.13,1.13,1.14,1.14,1.14,1.14,1.14,1.15,1.15,1.15,1.15,1.16,1.16,1.17,1.17,1.17,1.18,1.18,1.19,1.19,1.2,1.2,1.21,1.21,1.22,1.22,1.23,1.24,1.24,1.25,1.24,1.23,1.22,1.21,1.19,1.16,1.14,1.11,1.08,1.04,1,0.96,0.92,0.88,0.83,0.77,0.73,0.35,0.27,0.19,0.11,0.06,0.02,0,0,0.19,0.18,0.11,0.05],"dk":[0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.69,0.69,0.69,0.69,0.7,0.7,0.7,0.7,0.71,0.71,0.72,0.72,0.73,0.73,0.74,0.74,0.75,0.75,0.76,0.77,0.77,0.78,0.79,0.79,0.8,0.81,0.82,0.82,0.83,0.84,0.85,0.86,0.87,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.98,0.98,0.98,0.98,0.98,0.98,0.98,0.98,1.06,1.07,1.08,1.08],"beam":2.49,"nav":{},"glass":{"mn":[0.27,0.8,-0.5],"mx":[0.67,1.37,0.5]},"props":[{"n":"Propeler_1","p":[-4.26,-0.29,-0.56],"c":[-0.01,0.01,-0.01],"axis":[1,0,0],"r":0.13,"k":"prop"},{"n":"Propeler_2","p":[-4.26,-0.29,0.56],"c":[-0.01,0.01,-0.01],"axis":[1,0,0],"r":0.13,"k":"prop"}]},"gumenjak":{"id":"gumenjak","lod":0,"len":6.2,"x0":-3.1,"x1":3.1,"draft":0.38,"top":1.39,"hb":[0.86,0.89,0.91,0.92,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.92,0.9,0.89,0.87,0.85,0.83,0.81,0.79,0.76,0.74,0.72,0.69,0.65,0.63,0.6,0.57,0.53,0.5,0.47,0.43,0.4,0.36,0.32,0.3,0.26,0.22,0.18,0.15,0.11,0.07,0.04],"dk":[0.36,0.36,0.36,0.36,0.36,0.36,0.36,0.36,0.37,0.37,0.37,0.37,0.37,0.37,0.37,0.38,0.38,0.38,0.38,0.38,0.39,0.39,0.39,0.4,0.4,0.4,0.4,0.41,0.41,0.41,0.42,0.42,0.43,0.43,0.44,0.44,0.44,0.45,0.45,0.46,0.46,0.47,0.47,0.48,0.48,0.49,0.49,0.5,0.5,0.51,0.51,0.52,0.53,0.53,0.54,0.54,0.55,0.55,0.56,0.56,0.57,0.58,0.58,0.59],"beam":1.87,"nav":{},"glass":{"mn":[0.05,0.98,-0.39],"mx":[0.34,1.39,0.39]},"props":[{"n":"Propeler_1","p":[-3.58,-0.24,0],"c":[-0.01,0.01,-0.01],"axis":[1,0,0],"r":0.13,"k":"prop"}]},"jahta":{"id":"jahta","lod":0,"len":15.4,"x0":-7.7,"x1":7.7,"draft":1.04,"top":6.46,"hb":[1.97,2.02,2.06,2.1,2.12,2.13,2.14,2.14,2.15,2.15,2.16,2.16,2.17,2.18,2.19,2.2,2.21,2.21,2.22,2.24,2.25,2.26,2.27,2.28,2.29,2.31,2.32,2.34,2.35,2.36,2.38,2.38,2.38,2.37,2.34,2.32,2.29,2.26,2.21,2.17,2.12,2.07,2.01,1.96,1.88,1.83,1.75,1.66,1.61,1.52,1.43,1.34,1.24,1.15,1.06,0.97,0.88,0.76,0.68,0.57,0.44,0.35,0.23,0.12],"dk":[1.15,1.14,1.14,1.14,1.13,1.13,1.13,1.13,1.13,1.13,1.13,1.13,1.13,1.13,1.13,1.16,1.16,1.16,1.17,1.17,1.18,1.18,1.18,1.19,1.19,1.2,1.21,1.21,1.22,1.23,1.23,1.24,1.25,1.26,1.27,1.28,1.29,1.3,1.31,1.32,1.33,1.34,1.35,1.36,1.37,1.39,1.4,1.41,1.43,1.44,1.45,1.47,1.48,1.49,1.51,1.52,1.54,1.55,1.56,1.58,1.59,1.61,1.63,1.64],"beam":4.76,"nav":{"port":[3.42,1.46,-1.72],"stbd":[3.42,1.46,1.72]},"glass":{"mn":[-4.05,1.29,-1.86],"mx":[1.62,3.95,1.86]},"rudder":{"mn":[-8.3,-1.04,-0.97],"mx":[-8.03,-0.46,0.97]},"props":[{"n":"Propeler_1","p":[-7.92,-0.78,-0.95],"c":[-0.02,0,0],"axis":[-1,0,0],"r":0.24,"k":"prop"},{"n":"Propeler_2","p":[-7.92,-0.78,0.95],"c":[-0.02,0,0],"axis":[1,0,0],"r":0.24,"k":"prop"}]},"kuter":{"id":"kuter","lod":0,"len":15.18,"x0":-7.59,"x1":7.59,"draft":0.92,"top":7.57,"hb":[1.32,1.43,1.54,1.63,1.71,1.77,1.81,1.84,1.84,1.84,1.84,1.85,1.85,1.85,1.85,1.85,1.85,1.86,1.86,1.86,1.86,1.87,1.87,1.88,1.88,1.88,1.89,1.89,1.9,1.9,1.91,1.91,1.92,1.92,1.92,1.92,1.91,1.89,1.87,1.84,1.81,1.77,1.73,1.69,1.65,1.59,1.53,1.47,1.41,1.34,1.27,1.19,1.12,1.04,0.95,0.86,0.77,0.69,0.59,0.51,0.4,0.29,0.21,0.1],"dk":[1.2,1.19,1.19,1.19,1.18,1.18,1.18,1.18,1.18,1.18,1.17,1.17,1.17,1.17,1.17,1.18,1.18,1.18,1.18,1.18,1.18,1.19,1.19,1.19,1.2,1.2,1.2,1.21,1.21,1.22,1.22,1.23,1.23,1.24,1.24,1.25,1.26,1.27,1.27,1.28,1.29,1.3,1.3,1.31,1.32,1.33,1.34,1.35,1.36,1.37,1.38,1.39,1.4,1.41,1.42,1.43,1.44,1.45,1.46,1.47,1.48,1.49,1.5,1.51],"beam":3.85,"nav":{"port":[3.86,1.39,-1.37],"stbd":[3.86,1.39,1.37]},"mast":{"mn":[-6.78,1.17,-1.82],"mx":[1.42,7.57,1.82]},"rudder":{"mn":[-8.58,-0.92,-0.08],"mx":[-7.21,0.02,0.08]},"glass":{"mn":[0.16,1.77,-1.27],"mx":[3.11,3.03,1.27]},"props":[{"n":"Propeler_1","p":[-8.01,-0.48,0],"c":[-0.04,0,0],"axis":[1,0,0],"r":0.37,"k":"prop"}]},"s_cferry":{"id":"s_cferry","lod":0,"len":95,"x0":-47.5,"x1":47.5,"draft":3.19,"top":22.79,"hb":[8.5,8.74,8.98,9.17,9.33,9.45,9.53,9.58,9.59,9.6,9.6,9.6,9.61,9.61,9.62,9.62,9.63,9.64,9.65,9.66,9.67,9.68,9.69,9.7,9.71,9.73,9.74,9.76,9.77,9.79,9.8,9.83,9.84,9.86,9.88,9.91,9.93,9.95,9.98,10,10.02,10.02,9.96,9.85,9.68,9.45,9.18,8.95,8.61,8.23,7.85,7.47,6.96,6.5,6.03,5.56,4.93,4.31,3.85,3.26,2.56,1.93,1.26,0.65],"dk":[4.84,4.83,4.83,4.82,4.81,4.81,4.81,4.8,4.8,4.8,4.8,4.81,4.81,4.81,4.82,4.82,4.83,4.83,4.84,4.85,4.86,4.87,4.88,4.89,4.9,4.92,4.93,4.95,4.96,4.98,5,5.02,5.03,5.06,5.07,5.1,5.12,5.14,5.16,5.19,5.21,5.24,5.27,5.29,5.32,5.36,5.38,5.41,5.44,5.47,5.5,5.54,5.57,5.6,5.63,5.67,5.7,5.73,5.76,5.8,5.84,5.87,5.91,5.94],"beam":20.05,"nav":{"port":[21.35,12.73,-8.77],"stbd":[21.35,12.73,8.77]},"tunnel":{"mn":[-43.67,-2.45,-8.86],"mx":[39.75,-0.92,8.86]},"mast":{"mn":[14.52,13.97,-0.27],"mx":[15.06,22.79,0.27]},"rudder":{"mn":[-49.96,-3.19,-3.41],"mx":[-47.5,-0.49,3.41]},"glass":{"mn":[-21.75,6.16,-9.01],"mx":[28.69,13.06,9.01]},"wing":{"mn":[20.4,10.09,-8.9],"mx":[22.31,12.58,8.9]},"props":[{"n":"Propeler_1","p":[-48.16,-1.92,-3.26],"c":[-0.1,0,0],"axis":[-1,0,0],"r":1.04,"k":"prop"},{"n":"Propeler_2","p":[-48.16,-1.92,3.26],"c":[-0.1,0,0],"axis":[1,0,0],"r":1.04,"k":"prop"}]},"tug38":{"id":"tug38","lod":0,"len":38,"x0":-19,"x1":19,"draft":5.55,"top":12.78,"hb":[3.21,3.57,3.88,4.17,4.42,4.63,4.8,4.92,5.02,5.07,5.08,5.08,5.08,5.08,5.08,5.09,5.09,5.09,5.1,5.1,5.11,5.11,5.12,5.12,5.13,5.14,5.14,5.15,5.16,5.17,5.17,5.18,5.19,5.2,5.21,5.22,5.23,5.24,5.26,5.27,5.28,5.29,5.29,5.28,5.25,5.21,5.15,5.05,4.93,4.82,4.65,4.45,4.31,4.08,3.83,3.57,3.2,2.92,2.53,2.15,1.78,1.34,0.95,0.49],"dk":[2.22,2.21,2.21,2.21,2.21,2.21,2.21,2.21,2.21,2.21,2.21,2.21,2.22,2.22,2.22,2.23,2.24,2.24,2.25,2.25,2.26,2.27,2.28,2.29,2.3,2.31,2.32,2.33,2.35,2.36,2.37,2.39,2.4,2.41,2.42,2.44,2.46,2.47,2.49,2.51,2.53,2.55,2.56,2.59,2.6,2.63,2.65,2.67,2.69,2.71,2.74,2.75,2.78,2.8,2.82,2.85,2.88,2.9,2.93,2.95,2.98,3,3.03,3.06],"beam":10.58,"nav":{"port":[10.06,2.77,-4.81],"stbd":[10.06,2.77,4.81]},"rudder":{"mn":[-18.71,-5.55,-3.92],"mx":[8.01,-2.48,3.92]},"glass":{"mn":[-4.79,2.98,-4.16],"mx":[5.55,9.17,4.16]},"props":[{"n":"VSP_1","p":[6.43,-3.58,-2.34],"c":[0,-0.04,0],"axis":[0,1,0],"r":1.52,"k":"vsp"},{"n":"VSP_2","p":[6.43,-3.58,2.34],"c":[0,-0.04,0],"axis":[0,-1,0],"r":1.52,"k":"vsp"}]},"s_gulsun":{"id":"s_gulsun","lod":0,"len":399.9,"x0":-199.95,"x1":199.95,"draft":15.56,"top":60.83,"hb":[17.5,19.83,22.21,24.05,25.69,27,28.09,29,29.66,29.95,30.05,30.08,30.12,30.15,30.19,30.22,30.27,30.33,30.39,30.43,30.5,30.57,30.63,30.71,30.77,30.86,30.93,31.03,31.11,31.22,31.3,31.42,31.51,31.63,31.73,31.86,31.97,32.1,32.22,32.36,32.49,32.62,32.78,32.93,33.05,33.21,33.38,33.49,33.51,33.5,33.34,32.99,32.44,31.67,30.3,29.03,27.56,25.32,22.82,20.11,16.58,13.03,8.34,4.14],"dk":[17.21,17.2,17.19,17.17,17.16,17.15,17.14,17.14,17.13,17.13,17.13,17.13,17.13,17.13,17.13,17.14,17.14,17.15,17.16,17.17,17.18,17.2,17.21,17.23,17.24,17.26,17.28,17.31,17.32,17.35,17.37,17.41,17.43,17.45,17.49,17.52,17.56,17.58,17.63,17.66,17.7,17.73,17.78,17.83,17.86,17.91,17.96,18,18.05,18.1,18.15,18.19,18.24,18.31,18.35,18.4,18.46,18.52,18.57,18.63,18.69,18.76,18.82,18.82],"beam":67.02,"nav":{"port":[49.12,49.45,-23.05],"stbd":[49.12,49.45,23.05]},"tunnel":{"mn":[166.99,-10.21,-13.41],"mx":[175.09,-6.91,13.41]},"rudder":{"mn":[-209.67,-14.11,-0.99],"mx":[-199.95,-2.25,0.99]},"glass":{"mn":[-80.65,18.26,-11.96],"mx":[51.21,49.84,11.96]},"wing":{"mn":[47.37,44.21,-23.63],"mx":[50.87,49.12,23.63]},"props":[{"n":"Propeler_1","p":[-201.93,-8.56,0],"c":[-0.45,0,0],"axis":[1,0,0],"r":4.94,"k":"prop"}]},"s_icon":{"id":"s_icon","lod":0,"len":365,"x0":-182.5,"x1":182.5,"draft":10.01,"top":68.2,"hb":[14.05,16.03,18.04,19.61,20.98,22.01,22.9,23.45,23.75,23.78,23.79,23.81,23.82,23.83,23.85,23.86,23.88,23.9,23.92,23.94,23.97,24,24.02,24.06,24.08,24.12,24.15,24.2,24.23,24.28,24.32,24.38,24.42,24.48,24.53,24.59,24.64,24.71,24.77,24.78,24.77,24.67,24.46,24.22,23.88,23.49,22.91,22.25,21.5,20.94,20.08,19.13,18.13,17.01,15.67,14.49,12.96,11.8,10.28,8.41,6.99,5.02,3.3,1.5],"dk":[12.56,12.54,12.53,12.51,12.5,12.49,12.48,12.47,12.46,12.45,12.45,12.44,12.44,12.43,12.43,12.43,12.43,12.43,12.43,12.43,12.44,12.44,12.45,12.46,12.46,12.47,12.48,12.49,12.5,12.52,12.53,12.54,12.56,12.57,12.59,12.6,12.63,12.64,12.67,12.68,12.71,12.74,12.76,12.78,12.8,12.83,12.86,12.89,12.93,12.95,12.98,13.01,13.05,13.08,13.11,13.15,13.18,13.21,13.25,13.28,13.33,13.36,13.4,13.41],"beam":49.56,"nav":{},"tunnel":{"mn":[141.01,-6.44,-9.12],"mx":[156.49,-3.52,9.12]},"rudder":{"mn":[-25.31,-8.4,-27.64],"mx":[-22.62,-6.29,27.64]},"glass":{"mn":[-164.18,7.79,-24.43],"mx":[136.47,47.89,24.47]},"props":[{"n":"Azipod_propeler_1","p":[-171.64,-8.58,8.55],"c":[-0.28,-0.1,0.12],"axis":[1,0,0],"r":2.99,"k":"azi"},{"n":"Azipod_propeler_2","p":[-171.64,-8.58,0],"c":[-0.28,-0.1,0.12],"axis":[1,0,0],"r":2.99,"k":"azi"},{"n":"Azipod_propeler_3","p":[-171.64,-8.58,-8.55],"c":[-0.28,0.1,0.12],"axis":[-1,0,0],"r":2.99,"k":"azi"}]},"s_bojna":{"id":"s_bojna","lod":0,"len":270.4,"x0":-135.2,"x1":135.2,"draft":11.37,"top":54.42,"hb":[10.17,11.09,11.98,12.73,13.44,14.05,14.53,15.01,15.35,15.62,15.81,15.89,15.92,15.94,15.97,16,16.03,16.06,16.09,16.13,16.17,16.21,16.25,16.3,16.35,16.4,16.46,16.51,16.56,16.62,16.69,16.76,16.82,16.89,16.95,17.01,17.03,17.03,17.03,16.99,16.91,16.79,16.62,16.41,16.16,15.87,15.52,15.14,14.71,14.24,13.73,13.19,12.61,11.79,11.15,10.26,9.34,8.41,7.47,6.54,5.4,4.32,3.13,0],"dk":[8.99,8.96,8.94,8.92,8.9,8.88,8.86,8.85,8.84,8.84,8.83,8.83,8.84,8.84,8.85,8.87,8.88,8.9,8.92,8.95,8.98,9.01,9.05,9.09,9.13,9.18,9.23,9.26,9.32,9.38,9.45,9.52,9.56,9.64,9.72,9.8,9.88,9.94,10.05,10.13,10.22,10.32,10.42,10.52,10.63,10.73,10.84,10.95,11.05,11.16,11.27,11.38,11.52,11.62,11.76,11.89,12.02,12.15,12.27,12.4,12.53,12.67,12.73,12.73],"beam":34.07,"nav":{"port":[17.49,42.61,-11.14],"stbd":[17.49,42.61,11.14]},"rudder":{"mn":[-140.98,-11.37,-3.5],"mx":[-135.2,-5.2,3.5]},"glass":{"mn":[-60.98,11.54,-9.47],"mx":[30.37,23.6,9.47]},"mast":{"mn":[-45.21,13.26,-7.65],"mx":[16.18,54.41,7.65]},"wing":{"mn":[16.32,38.04,-11.53],"mx":[18.65,42.36,11.53]},"props":[{"n":"Propeler_zun_1","p":[-136.32,-8.56,-8.52],"c":[-0.22,0,0],"axis":[-1,0,0],"r":2.32,"k":"prop"},{"n":"Propeler_zun_2","p":[-136.32,-8.56,8.52],"c":[-0.22,0,0],"axis":[1,0,0],"r":2.32,"k":"prop"},{"n":"Propeler_not_1","p":[-136.32,-8.56,-3.16],"c":[-0.22,0.12,0.05],"axis":[-1,0,0],"r":2.36,"k":"prop"},{"n":"Propeler_not_2","p":[-136.32,-8.56,3.16],"c":[-0.22,-0.12,0.05],"axis":[1,0,0],"r":2.36,"k":"prop"}]},"s_viking":{"id":"s_viking","lod":0,"len":69.3,"x0":-34.65,"x1":34.65,"draft":4.9,"top":21.59,"hb":[6.6,6.81,7,7.15,7.26,7.37,7.42,7.43,7.43,7.44,7.44,7.44,7.45,7.45,7.45,7.46,7.47,7.47,7.48,7.49,7.49,7.5,7.51,7.52,7.53,7.54,7.55,7.57,7.58,7.59,7.61,7.62,7.64,7.66,7.67,7.69,7.71,7.73,7.75,7.77,7.79,7.81,7.84,7.86,7.88,7.91,7.94,7.96,7.99,7.98,7.94,7.79,7.56,7.26,6.89,6.48,6.03,5.54,4.86,4.16,3.47,2.64,1.87,0.87],"dk":[4.69,4.7,4.7,4.7,4.7,4.71,4.71,4.71,4.72,4.73,4.73,4.74,4.75,4.76,4.77,4.78,4.79,4.8,4.81,4.82,4.84,4.85,4.87,4.88,4.89,4.91,4.93,4.95,4.97,4.98,5,5.03,5.05,5.06,5.09,5.11,5.13,5.16,5.18,5.2,5.24,5.26,5.29,5.31,5.34,5.37,5.4,5.42,5.46,5.48,5.51,5.55,5.58,5.61,5.64,5.67,5.7,5.73,5.77,5.8,5.84,5.87,5.91,5.94],"beam":15.97,"nav":{"port":[22.81,12.07,-7.27],"stbd":[22.81,12.07,7.27]},"tunnel":{"mn":[-32.14,-3.49,-6.68],"mx":[29.33,-1.67,6.68]},"rudder":{"mn":[-38.13,-4.83,-3.14],"mx":[-34.65,-1.9,3.14]},"glass":{"mn":[5.52,6.05,-5.98],"mx":[24.11,12.73,5.98]},"mast":{"mn":[12.14,13.42,-1.56],"mx":[15.25,21.59,1.56]},"wing":{"mn":[21.85,10.34,-7.37],"mx":[23.77,11.93,7.37]},"props":[{"n":"Propeler_1","p":[-35.64,-3.45,-2.97],"c":[-0.11,0,0],"axis":[-1,0,0],"r":1.14,"k":"prop"},{"n":"Propeler_2","p":[-35.64,-3.45,2.97],"c":[-0.11,0,0],"axis":[1,0,0],"r":1.14,"k":"prop"}]},"s_lcs":{"id":"s_lcs","lod":0,"len":127.4,"x0":-63.7,"x1":63.7,"draft":4.14,"top":32.3,"hb":[14.33,14.61,14.86,15.04,15.17,15.23,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.24,15.23,15.18,15.04,14.9,14.64,14.42,14.12,13.77,13.34,12.9,12.44,11.95,11.27,10.63,10.2,9.53,8.63,7.95,7.26,6.58,5.69,4.84,4.02,3.08,2.23],"dk":[6.06,6.06,6.06,6.06,6.07,6.07,6.07,6.07,6.08,6.08,6.08,6.09,6.09,6.1,6.1,6.11,6.11,6.12,6.12,6.13,6.14,6.15,6.16,6.16,6.17,6.18,6.19,6.2,6.21,6.22,6.23,6.24,6.25,6.26,6.27,6.29,6.3,6.31,6.32,6.33,6.35,6.36,6.38,6.39,6.41,6.42,6.43,6.45,6.46,6.48,6.5,6.51,6.52,6.54,6.56,6.58,6.59,6.61,6.62,6.64,6.66,6.68,6.69,6.71],"beam":30.48,"nav":{"port":[1.28,18.52,-6.63],"stbd":[1.28,18.52,6.63]},"glass":{"mn":[-53.28,7.37,-9.31],"mx":[15.55,13.63,9.31]},"mast":{"mn":[0.63,19.3,-3.08],"mx":[1.91,32.3,3.08]},"wing":{"mn":[0.48,15.16,-6.81],"mx":[2.08,18.35,6.81]},"props":[]},"s_nord":{"id":"s_nord","lod":0,"len":141.7,"x0":-70.85,"x1":70.85,"draft":4.99,"top":38.19,"hb":[8.69,9.05,9.41,9.68,9.93,10.12,10.27,10.38,10.41,10.42,10.43,10.44,10.45,10.46,10.47,10.49,10.5,10.52,10.53,10.56,10.57,10.59,10.62,10.64,10.66,10.68,10.71,10.74,10.77,10.8,10.83,10.86,10.89,10.92,10.96,10.99,11.03,11.07,11.08,11.08,11.05,11,10.93,10.79,10.67,10.45,10.29,10.01,9.8,9.46,9.21,8.82,8.4,8.1,7.65,7.17,6.68,6.18,5.67,5.17,4.66,4,3.36,2.76],"dk":[1.45,6.34,6.34,6.33,6.33,6.33,6.33,6.34,6.34,6.35,6.36,6.37,6.37,6.39,6.4,6.41,6.43,6.44,6.46,6.48,6.5,6.52,6.55,6.57,6.6,6.62,6.65,6.68,6.71,6.75,6.78,6.82,6.85,6.88,6.93,6.96,7.01,7.05,7.09,7.14,7.18,7.21,7.27,7.3,7.36,7.4,7.45,7.49,7.55,7.59,7.64,7.7,7.74,7.79,7.85,7.9,7.95,8.01,8.05,8.1,8.16,8.22,8.27,8.33],"beam":22.16,"nav":{"port":[12.02,11.67,-5.96],"stbd":[12.02,11.67,5.96]},"tunnel":{"mn":[-64.68,-3.38,-9.2],"mx":[59.9,-1.93,9.2]},"rudder":{"mn":[-73.99,-4.99,-11.78],"mx":[-5.15,-1.45,11.78]},"glass":{"mn":[-57.72,7.85,-9.45],"mx":[19.48,11.91,9.45]},"wing":{"mn":[11.06,7.99,-6.17],"mx":[12.99,11.49,6.17]},"props":[{"n":"Propeler_1","p":[-71.63,-3.32,-3.12],"c":[-0.13,0.07,0.03],"axis":[-1,0,0],"r":1.4,"k":"prop"},{"n":"Propeler_2","p":[-71.63,-3.32,3.12],"c":[-0.13,-0.07,0.03],"axis":[1,0,0],"r":1.4,"k":"prop"}]},"gliser2":{"id":"gliser2","lod":0,"len":7.6,"x0":-3.8,"x1":3.8,"draft":0.29,"top":2.47,"hb":[1.09,1.12,1.14,1.15,1.16,1.16,1.16,1.16,1.16,1.17,1.17,1.17,1.17,1.18,1.18,1.18,1.18,1.19,1.19,1.2,1.2,1.2,1.21,1.21,1.22,1.22,1.23,1.23,1.24,1.25,1.25,1.26,1.27,1.27,1.26,1.25,1.25,1.23,1.21,1.19,1.16,1.14,1.11,1.07,1.03,1,0.96,0.91,0.87,0.82,0.78,0.73,0.68,0.61,0.56,0.5,0.45,0.39,0.34,0.28,0.23,0.17,0.11,0.05],"dk":[0.66,0.66,0.66,0.66,0.66,0.67,0.67,0.67,0.67,0.67,0.68,0.68,0.68,0.68,0.69,0.69,0.69,0.7,0.7,0.71,0.71,0.72,0.72,0.73,0.73,0.74,0.74,0.75,0.76,0.76,0.77,0.78,0.78,0.79,0.8,0.81,0.81,0.82,0.83,0.84,0.85,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.92,0.93,0.94,0.95,0.56,0.56,0.56,0.56,0.56,0.56,0.56,1.02,1.03,1.03,1.04],"beam":2.53,"nav":{},"props":[]},"tug":{"id":"tug","lod":0,"len":31.5,"x0":-15.75,"x1":15.75,"draft":4.75,"top":15.53,"hb":[4.41,4.56,4.71,4.84,4.95,5.03,5.1,5.15,5.18,5.18,5.18,5.18,5.19,5.19,5.19,5.2,5.2,5.2,5.21,5.21,5.22,5.22,5.23,5.23,5.24,5.24,5.25,5.26,5.27,5.28,5.28,5.29,5.31,5.31,5.32,5.33,5.35,5.36,5.36,5.35,5.31,5.25,5.16,5.06,4.93,4.81,4.62,4.49,4.28,4.1,3.85,3.69,3.46,3.15,2.97,2.71,2.43,2.08,1.82,1.57,1.26,0.91,0.6,0.32],"dk":[2.3,2.3,2.3,2.3,2.31,2.31,2.31,2.31,2.32,2.32,2.33,2.33,2.34,2.34,2.35,2.36,2.36,2.37,2.38,2.39,2.4,2.41,2.42,2.43,2.44,2.45,2.46,2.48,2.49,2.5,2.52,2.53,2.55,2.56,2.58,2.59,2.61,2.63,2.64,2.66,2.68,2.7,2.72,2.73,2.75,2.77,2.79,2.82,2.83,2.86,2.87,2.9,2.92,2.94,2.96,2.98,3.01,3.03,3.05,3.07,3.1,3.12,3.14,3.16],"beam":10.73,"nav":{"port":[8.4,2.9,-4.08],"stbd":[8.4,2.9,4.08]},"mast":{"mn":[-5.4,7.96,-2.11],"mx":[-4.75,15.53,2.11]},"rudder":{"mn":[-11.74,-4.75,-3.67],"mx":[9.22,-2.54,3.67]},"glass":{"mn":[-6.32,3.14,-3.96],"mx":[6.46,6.81,3.96]},"props":[{"n":"VSP_1","p":[-10.32,-3.55,-2.25],"c":[0,-0.04,0],"axis":[0,1,0],"r":1.37,"k":"vsp"},{"n":"VSP_2","p":[-10.32,-3.55,2.25],"c":[0,-0.04,0],"axis":[0,-1,0],"r":1.37,"k":"vsp"}]}};
+
+/* ---------- 3D modeli ladij in čolnov (GLB, v11.3) ----------
+   Modeli (ADRIA paketi: velike, male, po slikah) so ob gradnji pretvorjeni (tools/glb/convert.mjs): barve oglišč, 5–6 materialov na plovilo,
+   meshopt + WebP; vsak model je v svoji datoteki models/<id>.js (base64; deluje tudi z file:// in Electron/Capacitor) in se naloži šele,
+   ko ga plovilo potrebuje (LOD0 za igralca, LOD1 za promet).
+   - GLB_META (glbmeta.js): dolžina, profil trupa/palube, navigacijske luči, propelerji (vrsta, os, polmer), jadra, mostna krila.
+   - buildGlb(id,opt) vrne isti "res" objekt kot buildShip/buildVessel (g, L, B, cam, bridge, H, upd, setLoad, setNight, nav …),
+     tako da fizika, kamera, most, luči in poškodbe delujejo nespremenjeno. Model ni vgrajen -> samo procedurni model kot prej (GLBS.have).
+   - Propelerji se vrtijo s plinom (res.props), jadra se obračajo s škoto in smerjo, VSP/azipod enote sledijo krmilu.
+   - Koordinate: GLB +X naprej, +Y gor, +Z desni bok -> koren zasukan za +90° okoli Y (model: x desno, y gor, z = -naprej). */
+const GLBS={have:typeof THREE!=='undefined'&&!!THREE.GLTFLoader&&typeof GLB_META!=='undefined'&&typeof MeshoptDecoder!=='undefined',cache:{},busy:{},cbs:{},base:'models/',mats:{}};
+function glbKey(id,lod){return id+(lod?'_l':'');}
+function glbHas(id,lod){return !!(GLBS.have&&!window.NOGLB&&GLB_META[id]&&GLBS.cache[glbKey(id,lod)]);}
+function glbWants(id){return !!(GLBS.have&&!window.NOGLB&&GLB_META[id]);}
+/* material: Lambert z barvami oglišč (hitro na telefonih); steklo Phong, ponoči sveti */
+function glbMat(key,old){
+  const mk=GLBS.mats[key];if(mk)return mk;
+  const n=old.name||'',tex=old.map||null;let m;
+  if(tex){tex.anisotropy=4;}
+  if(/^g_glass/.test(n)){m=new THREE.MeshPhongMaterial({color:0xffffff,vertexColors:true,shininess:120,specular:0x6f8796,emissive:0x000000});m.userData.glass=true;}
+  else if(/^g_metal/.test(n)){m=new THREE.MeshPhongMaterial({vertexColors:true,shininess:46,specular:0x3a3a3a});}
+  else if(/^g_(sailM|sailJ)/.test(n)){m=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});}
+  else{m=new THREE.MeshLambertMaterial({vertexColors:true,map:tex});}
+  m.name=n;GLBS.mats[key]=m;return m;
+}
+function glbPrep(scene,id,lod){
+  scene.traverse(o=>{
+    if(!o.isMesh)return;
+    const old=o.material;
+    o.material=glbMat(glbKey(id,lod)+'|'+(old.name||'')+'|'+(old.map?1:0),old);
+    o.geometry.userData.keep=true;
+    o.castShadow=!lod;o.receiveShadow=false;
+  });
+  scene.updateMatrixWorld(true);
+  return scene;
+}
+function glbLoad(id,lod){
+  const key=glbKey(id,lod);
+  if(!glbWants(id))return Promise.resolve(false);
+  if(GLBS.cache[key])return Promise.resolve(true);
+  if(GLBS.busy[key])return GLBS.busy[key];
+  const P=new Promise(resolve=>{
+    const done=ok=>{delete GLBS.busy[key];resolve(ok);};
+    const ready=()=>{
+      const b64=window.GLBD&&GLBD[key];
+      if(!b64){console.warn('glb: ni podatkov',key);done(false);return;}
+      try{
+        const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+        delete GLBD[key];
+        const ld=new THREE.GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+        ld.parse(u.buffer,'',gl=>{GLBS.cache[key]=glbPrep(gl.scene,id,lod);done(true);},e=>{console.warn('glb parse',key,e);done(false);});
+      }catch(e){console.warn('glb',key,e);done(false);}
+    };
+    if(window.GLBD&&GLBD[key]){ready();return;}
+    const sc=document.createElement('script');sc.src=GLBS.base+key+'.js?v='+(window.APP_VER||'');sc.onload=ready;sc.onerror=()=>{console.warn('glb: datoteke ni',key);done(false);};
+    document.head.appendChild(sc);
+  });
+  GLBS.busy[key]=P;return P;
+}
+/* naloži več plovil (npr. igralec + promet); vedno razreši (ob napaki ostane procedurni model) */
+function glbPreload(list){
+  if(!GLBS.have||window.NOGLB)return Promise.resolve();
+  const ps=[];const seen={};
+  for(const it of list){if(!it)continue;const id=typeof it==='string'?it:it.id,lod=typeof it==='string'?0:(it.lod?1:0),k=glbKey(id,lod);if(seen[k]||!glbWants(id))continue;seen[k]=1;ps.push(glbLoad(id,lod));}
+  return Promise.all(ps).catch(()=>{});
+}
+/* profil trupa iz meta (64 zabojev vzdolž x) -> polovična širina in višina palube pri položaju f (m od sredine, + naprej) */
+function glbProfile(meta,s){
+  const N=meta.hb.length,x0=meta.x0*s,x1=meta.x1*s;
+  const at=(arr,f)=>{const u=clamp((f-x0)/(x1-x0),0,1)*(N-1),i=Math.floor(u),j=Math.min(N-1,i+1),t=u-i;return arr[i]*(1-t)+arr[j]*t;};
+  const H={L:(x1-x0),fd:Math.max(0.5,at(meta.dk,0)*s),stat:true,
+    hbDAt:f=>Math.max(0.3,at(meta.hb,f)*s),dY:f=>at(meta.dk,f)*s,fdS:u=>at(meta.dk,(u-0.5)*(x1-x0))*s};
+  return H;
+}
+function glbBridgeFor(meta,s,D){
+  /* mostna hiša: izhodišče so krila mostu in navigacijski luči (spredaj na mostu); brez njih ocena iz celotne višine */
+  const w=meta.wing,nv=meta.nav&&meta.nav.port;
+  if(!w||!nv)return null;
+  const y0=w.mn[1]*s,fwd=nv[0]>=0?1:1;
+  const f1=nv[0]*s-0.45,f0=f1-Math.max(4,Math.min(14,(D?D.len:meta.len)*0.04)),y1=nv[1]*s+1.2;
+  return {hw:Math.min(Math.abs(nv[2])*s*0.82,14),y0:y0+0.05,y1,f0,f1};
+}
+function buildGlb(id,opt){
+  opt=opt||{};
+  const lod=!!opt.lod,src=GLBS.cache[glbKey(id,lod)],meta=GLB_META[id];
+  const D=(typeof SHIPDEF!=='undefined')?SHIPDEF[id]:null,P=VESSELS[id];
+  const L=P.len,B=P.beam,s=L/meta.len,isShip=!!D;
+  const X=new THREE.Group(),root=src.clone(true);
+  root.rotation.y=Math.PI/2;root.scale.setScalar(s);X.add(root);
+  const res={g:X,P,L,B,cam:{},ship:isShip,yOff:0,def:D||null,glb:true,root,meta,s};
+  const H=glbProfile(meta,s);res.H=H;res.hull=root;
+  // pivoti propelerjev, jader
+  res.props=[];
+  root.traverse(o=>{
+    if(!o.name)return;
+    const mp=meta.props&&meta.props.find(p=>p.n===o.name);
+    if(mp){o.userData.axis=new THREE.Vector3(mp.axis[0],mp.axis[1],mp.axis[2]);o.userData.mp=mp;res.props.push({node:o,mp,ang:0,i:meta.props.indexOf(mp),side:mp.p[2]>0.05?1:mp.p[2]<-0.05?-1:0,k:mp.k});}
+  });
+  // glass v svojo skupino (ob pogledu s krmila se skrije)
+  const glass=[],sailM=[],sailJ=[],boom=[];
+  root.traverse(o=>{if(!o.isMesh)return;const n=o.material.name||'';
+    if(/^g_glass/.test(n))glass.push(o);else if(n==='g_sailM')sailM.push(o);else if(n==='g_sailJ')sailJ.push(o);else if(n==='g_boom')boom.push(o);});
+  if(glass.length){const wg=new THREE.Group();root.add(wg);for(const o of glass)wg.attach(o);res.win=wg;res.glassMeshes=glass;}
+  // jadra: pivot na jamboru (glavno jadro + boom) in na prednjem koncu (flok)
+  if(meta.rig&&sailM.length&&P.sail){
+    const rg=meta.rig;
+    const pm=new THREE.Group();pm.position.set(rg.mastX,0,0);root.add(pm);
+    const mirror=new THREE.Group();pm.add(mirror);
+    for(const o of sailM.concat(boom))mirror.attach(o);
+    let pj=null;
+    if(sailJ.length){const bb=new THREE.Box3();for(const o of sailJ)bb.expandByObject(o);
+      const tx=bb.max.x-0.02;pj=new THREE.Group();pj.position.set(tx,0,0);root.add(pj);const mj=new THREE.Group();pj.add(mj);for(const o of sailJ)mj.attach(o);pj.userData.m=mj;}
+    res.rig={pm,mirror,pj,sails:sailM.concat(sailJ)};
+  }
+  // nastavitve luči, kamera, most
+  const nvP=meta.nav&&meta.nav.port,nvS=meta.nav&&meta.nav.stbd;
+  const br=isShip?glbBridgeFor(meta,s,D):null;
+  if(br)res.bridge=br;
+  const topY=meta.top*s;
+  if(isShip){
+    const hy=br?br.y0+1.68:topY*0.7,hf=br?br.f1-1.9:L*0.1;
+    res.cam={helm:[0,hy,hf],bow:[0,H.dY(L*0.46)+4,L*0.47],r:L*0.78,hgt:Math.min(46,Math.max(10,topY*0.45+L*0.01))};
+  }else{
+    const rg=meta.rig;
+    const hh=P.sail?Math.max(1.2,meta.top*s*0.12):Math.max(1.1,topY*0.4);
+    res.cam={helm:[0,hh+H.dY(-L*0.2),-L*0.2],bow:[0,H.dY(L*0.4)+0.7,L*0.4],r:Math.max(9,L*1.3),hgt:Math.max(1.4,L*0.14)};
+  }
+  /* navigacijske luči po modelu: bočni na krilih mostu, krmna, jamborna */
+  {const RED=[1,0.08,0.08],GRN=[0.08,1,0.2],WHT=[1,1,0.95];const nv=[];
+    const fx=(p)=>({x:p[2]*s,y:p[1]*s,f:p[0]*s});
+    const sz=isShip?6:Math.max(2.4,Math.min(7,L*0.3));
+    if(nvP&&nvS){const a=fx(nvP),b=fx(nvS);nv.push(Object.assign({k:'port',c:RED,s:sz,a:0.9},a),Object.assign({k:'stbd',c:GRN,s:sz,a:0.9},b));}
+    else{const fb=L*0.3,hb=H.hbDAt(fb)*0.9,y=H.dY(fb)+0.1;nv.push({k:'port',x:-hb,y,f:fb,c:RED,s:sz,a:0.9},{k:'stbd',x:hb,y,f:fb,c:GRN,s:sz,a:0.9});}
+    const fs=-L/2+Math.min(1.2,L*0.02);nv.push({k:'stern',x:0,y:H.dY(fs)+(isShip?1.8:0.9),f:fs,c:WHT,s:sz*0.85,a:0.8});
+    const mf=nvP?nvP[0]*s-1.5:(res.cam.helm[2]||0);
+    const my=P.sail&&meta.rig?meta.rig.mastTop*s*0.82:(nvP?topY*0.92:Math.max(topY*0.9,res.cam.helm[1]+1.5));
+    nv.push({k:'mast',x:0,y:my,f:P.sail&&meta.rig?meta.rig.mastX*s:mf,c:WHT,s:sz*0.9,a:0.9});
+    if(isShip)nv.push({k:'fore',x:0,y:H.dY(L*0.42)+Math.min(9,3+L*0.025),f:L*0.42,c:WHT,s:6,a:0.9});
+    res.nav=nv;}
+  res.setLoad=function(k){
+    if(!D){res.yOff=0;return;}
+    res.yOff=D.T-lerp(D.dB,D.T,k);
+  };
+  res.setNight=function(nf){
+    const a=clamp(nf,0,1);
+    for(const o of res.glassMeshes||[]){const m=o.material;if(m.emissive)m.emissive.setRGB(lerp(0,1.0,a)*0.9,lerp(0,0.78,a)*0.9,lerp(0,0.40,a)*0.9);}
+  };
+  /* sklopi: propelerji se vrtijo s plinom; VSP in azipodi sledijo smeri */
+  res._pa=0;
+  res.upd=function(Bt,t,ctl){
+    ctl=ctl||{};
+    const dt=Math.min(0.1,Math.max(0.001,t-(res._lt==null?t-0.016:res._lt)));res._lt=t;
+    if(res.props.length&&!lod){
+      const eng=Bt.eng||0;
+      for(const pr of res.props){
+        const n=pr.node,ax=n.userData.axis;if(!ax)continue;
+        const pe=Bt.pe&&Bt.pe[pr.i]!=null?Bt.pe[pr.i]:eng;   // posamezni propeler (kontrole za več vijakov)
+        const w=pr.k==='vsp'?(0.35+0.65*Math.abs(pe))*3.4:pe*(L>60?9:L>20?16:22);
+        pr.ang+=w*dt;n.rotateOnAxis(ax,w*dt);
+      }
+    }
+    if(res.rig){
+      const rg=res.rig,up=ctl.sailsUp!==false,side=Bt.side||1;
+      for(const o of rg.sails)o.visible=up;
+      const dl=up?(Bt.delta==null?0.3:Bt.delta):0.0;
+      const fl=up&&Bt.luff?Math.sin(t*8.3)*0.07+Math.sin(t*13.1)*0.03:0;
+      const sg=side>0?-1:1;                 // GLB jadro je izbočeno na desni bok (+z) = boom na desni (side −1); drugi bok: zrcalno
+      rg.mirror.scale.z=sg;rg.pm.rotation.y=-side*(dl+fl);
+      if(rg.pj){const dj=Math.min(dl*0.82,0.75);rg.pj.userData.m.scale.z=sg;rg.pj.rotation.y=-side*(dj+fl*1.4);}
+    }
+  };
+  return res;
+}
+
+/* ---------- nova majhna plovila (v11.3): Gliser AR250 in pristaniški vlečnik 38 m (VSP) ---------- */
+(function(){
+  try{
+    const g=VESSELS.gliser;
+    if(g&&!VESSELS.gliser2){
+      VESSELS.gliser2=deriveVessel(Object.assign({},g,{id:'gliser2',name:'Gliser AR250',cls:'Športni čoln',blurb:'Širok športni čoln z lokom za wakeboard. Hiter, okreten in stabilen na planiranju.',len:7.6,beam:2.53,draft:0.42,mass:1850,tmax:7400,vtop:19}));
+      VESSEL_LIST.push('gliser2');if(typeof BR_SPEC!=='undefined')BR_SPEC.gliser2=BR_SPEC.gliser;
+    }
+    const t=VESSELS.tug;
+    if(t&&!VESSELS.tug38){
+      VESSELS.tug38=deriveVessel(Object.assign({},t,{id:'tug38',name:'Vlečnik 38',cls:'Pristaniški vlečnik (VSP)',blurb:'Večji pristaniški vlečnik z dvema Voith-Schneiderjevima pogonoma spredaj. Vlečna sila 70 t.',len:38,beam:10.6,draft:4.7,mass:1150000,keelA:95,
+        r1:2400,r2:11500,cdax:80,cday:380,tmax:700000,tmaxR:640000,bow:80000,stern:70000,vtop:7.6,rollT:6.2}));
+      if(typeof BR_SPEC!=='undefined'&&BR_SPEC.tug)BR_SPEC.tug38=BR_SPEC.tug;
+    }
+  }catch(e){console.warn('glbdefs',e);}
+})();
+
+/* ---------- pogon iz položajev propelerjev (PRCFG, phys2.js) ---------- */
+(function(){
+  try{
+    for(const id in GLB_META){
+      const m=GLB_META[id],P=VESSELS[id];if(!P||!m.props||!m.props.length)continue;
+      const k0=m.props[0].k;
+      if(m.props.length<2&&k0!=='vsp'&&k0!=='azi')continue;
+      const s=P.len/m.len;
+      PRCFG[id]={k:k0==='azi'?'pod':k0==='vsp'?'vsp':'multi',n:m.props.length,x:m.props.map(p=>p.p[0]*s),y:m.props.map(p=>p.p[2]*s),rate:0.12};
+    }
+  }catch(e){console.warn('PRCFG',e);}
+})();
+const GLB_PROC={gliser2:'gliser',tug38:'tug'};   // procedurni nadomestni model, dokler se GLB ne naloži
+/* vrinemo v buildVessel (pred navfix.js, ki ovije buildVessel): če je model naložen, ga uporabimo; sicer procedurni + zahteva za nalaganje */
+const _buildVessel_pre=buildVessel;
+buildVessel=function(id,opt){
+  opt=opt||{};
+  if(glbHas(id,!!opt.lod)){try{return buildGlb(id,opt);}catch(e){console.warn('buildGlb',id,e);}}
+  const pid=GLB_PROC[id];
+  if(pid){const r=_buildVessel_pre(pid,opt);r.P=VESSELS[id];return r;}
+  return _buildVessel_pre(id,opt);
+};
+
 /* ---------- navigacijske luči, pritrjene na plovilo (v10.16) ----------
    Prej so bile luči samo svetleče točke na ugibanih mestih – ponoči so lebdele v zraku nad ladjo. Zdaj:
    - navPoints(m): položaji luči v koordinatah modela (x desno, y gor, f naprej): levi (rdeč) in desni (zelen) bočni svetilki na
@@ -8707,6 +9332,7 @@ function navFixBuild(res,pts,spec){
   mesh.castShadow=true;res.g.add(mesh);res.navMesh=mesh;
 }
 function navFixApply(res,id,opt){
+  if(res.glb)return;   // model GLB ima luči iz svojih podatkov (glbships.js)
   res.nav=navPoints(res);
   if(opt.lod||!res.nav.length)return;
   let spec=NAVFIX[id];
@@ -9048,7 +9674,7 @@ function crewTick(dt,E){
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('krmar2_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('krmar2_'+k,JSON.stringify(v));}catch(e){}}};
 const SHIPS_OK=typeof SHIP_LIST!=='undefined';
-const SMALL_LIST=VESSEL_LIST.concat(typeof VESSELS.tug!=='undefined'?['tug']:[]);
+const SMALL_LIST=VESSEL_LIST.concat(typeof VESSELS.tug!=='undefined'?['tug']:[]).concat(typeof VESSELS.tug38!=='undefined'?['tug38']:[]);
 const ALL_VESSELS=SMALL_LIST.concat(SHIPS_OK?SHIP_LIST:[]);
 const MAPS=[
   {id:'zaliv',name:'Piranski zaliv',blurb:'Odprt zaliv z otoki, svetilnikom in mestom. Šibki tokovi.',tag:'Regata · prosta plovba'},
@@ -9436,9 +10062,13 @@ function spawnFor(W,P){
 }
 function startRun(){WAKES.length=0;
   $('load').classList.remove('hide');
+  const go=()=>{try{doStart();}catch(e){console.error(e);}$('load').classList.add('hide');};
   setTimeout(()=>{
-    try{doStart();}catch(e){console.error(e);}
-    $('load').classList.add('hide');
+    // 3D modeli (GLB): igralčevo plovilo se naloži vnaprej, da se ne vidi zamenjave
+    if(typeof glbPreload==='function'){
+      const v=((GS.mission==='tugdrive'||GS.mission==='tugtow')&&VESSELS.tug&&tugMissionOK(GS.map))?'tug':GS.vessel;
+      glbPreload([v,{id:'tug',lod:1}]).then(go,go);
+    }else go();
   },30);
 }
 function doStart(){
@@ -9460,6 +10090,7 @@ function doStart(){
   GS.ap=null;UI.apTxt=null;GS.fail=null;
   GS.t=0;env.t=0;GS.track=[];GS.depthHist=[];GS.hits=0;GS.dmg=0;GS.capT=0;GS.groundT=0;
   GS.inp={rudder:0,throttle:0,sheet:0.45,thruster:0,bowT:0,sternT:0,sailsUp:true};GS.sheetAuto=0.5;GS.ts=1;
+  if(typeof propSetup==='function')propSetup();
   // začetek: jadrnice z malo hitrosti naprej
   if(P.sail){B.vx=1.0;}
   GS.screen='play';GS.paused=false;
@@ -9489,7 +10120,7 @@ function physStep(dt0){
   if(GS.m&&GS.m.type==='tugd'&&B.ext)B.ext=null;   // naloge remorkerja: tugPre ne čisti sil na igralcu, zato vrv sicer pusti zastarelo silo (remorker se vrti in pospešuje)
   if(typeof towPre==='function')towPre(B,dt);
   const nt=GS.m&&GS.m.noThr;
-  const di=dmgInputs({rudder:inp.rudder,throttle:inp.throttle,thruster:nt?0:inp.thruster,bowT:nt?0:inp.bowT,sternT:nt?0:inp.sternT});
+  const di=dmgInputs({rudder:inp.rudder,throttle:inp.throttle,thruster:nt?0:inp.thruster,bowT:nt?0:inp.bowT,sternT:nt?0:inp.sternT,pt:inp.pt?inp.pt.slice():null,az:inp.az||null,vs:inp.vs?{x:inp.vs.x,y:inp.vs.y,r:inp.vs.r}:null});
   {const B0=GS.B,P0=B0.p;if(P0.tmax>0&&!B0.moored){
     const en=P0.endur||(P0.ship?40:P0.plane>0.5?3:P0.sail?16:8),a=Math.abs(B0.eng);
     if(B0.fuel==null)B0.fuel=1;
@@ -9497,14 +10128,14 @@ function physStep(dt0){
     if(B0.fuel<0.1&&!B0.fuelW1){B0.fuelW1=1;toast('Gorivo pod 10 %',2.4);}
     if(B0.fuel<=0&&!B0.fuelW2){B0.fuelW2=1;toast('GORIVA JE ZMANJKALO – motor je odpovedal',3.5);}
   }else if(P0.tmax>0&&B0.moored){B0.fuel=Math.min(1,(B0.fuel==null?1:B0.fuel)+dt*0.008);if(B0.fuel>0.3){B0.fuelW1=0;B0.fuelW2=0;}}}
-  if(GS.B.fuel!=null&&GS.B.fuel<=0){di.throttle=0;di.thruster=0;di.bowT=0;di.sternT=0;}
-  if(GS.fail){if(GS.fail.eng){di.throttle=0;di.thruster=0;di.bowT=0;di.sternT=0;}if(GS.fail.rudLock!=null)di.rudder=GS.fail.rudLock;}
+  if(GS.B.fuel!=null&&GS.B.fuel<=0){di.throttle=0;di.thruster=0;di.bowT=0;di.sternT=0;di.pt=null;di.vs=null;}
+  if(GS.fail){if(GS.fail.eng){di.throttle=0;di.thruster=0;di.bowT=0;di.sternT=0;di.pt=null;di.vs=null;}if(GS.fail.rudLock!=null)di.rudder=GS.fail.rudLock;}
   // podkoraki: pri veliki hitrosti ali časovnem pospešku trup ne sme preskočiti tankih ovir (pomoli, valobrani)
   const spd=Math.hypot(B.gx||0,B.gy||0)+Math.abs(B.w||0)*B.p.len*0.5,nSub=clamp(Math.ceil(spd*dt/0.9),1,10),sdt=dt/nSub;
   let imp=0,hitP=null,hitK=null;
   B.int=shipInteract(B);
   for(let si=0;si<nSub;si++){
-    stepBoat(B,{rudder:di.rudder,throttle:di.throttle,sheet,thruster:di.thruster,bowT:di.bowT,sternT:di.sternT,sdown:!inp.sailsUp},playerEnv(),sdt);
+    stepBoat(B,{rudder:di.rudder,throttle:di.throttle,sheet,thruster:di.thruster,bowT:di.bowT,sternT:di.sternT,sdown:!inp.sailsUp,pt:di.pt,az:di.az,vs:di.vs},playerEnv(),sdt);
     const ii=collideBoat(B,GS.W);if(ii>imp){imp=ii;hitP=B.hitP;hitK=B.hitK;}
   }
   B.hitP=hitP;B.hitK=hitK;
@@ -10012,13 +10643,15 @@ function hudUpdate(dt){
   {const pd=$('thr-pad'),av=tugAvail(),ta=av&&TUGS.called;
    if(pd){const Pn=B.p,has=Pn.bow>0||Pn.stern>0;if(UI.tugAv!==av||UI.tugCalled!==ta||UI.thrHas!==has){UI.tugAv=av;UI.tugCalled=ta;UI.thrHas=has;
       pd.classList.toggle('hide',!(has||av));$('tg-h').style.display=av?'':'none';
-      $('tg-row').classList.toggle('hide',!ta);$('tp-dp').style.display=ta?'none':'';$('b-tauto').classList.toggle('hide',!ta);
+      $('tg-row').classList.add('hide');$('tp-dp').style.display='';$('b-tauto').classList.add('hide');
       $('b-tcall').firstChild.nodeValue=ta?'Odpusti rem.':'Pokliči rem.';$('b-tcall').classList.toggle('on',ta);}
    if(av){$('b-tauto').classList.toggle('on',!!TUGS.auto);
-     if(ta){const rd=TUGS.list.filter(a=>a.ready).length;$('b-tcall').title=rd+'/4';}}}}
+     if(ta){const rd=TUGS.list.filter(a=>a&&a.ready).length;$('b-tcall').title=rd+'/'+TUGS.list.filter(Boolean).length;}}}
+  if(typeof tugPadUpdate==='function')tugPadUpdate();}
   {const pd=$('thr-pad');if(pd&&!pd.classList.contains('hide')&&(B.p.bow>0||B.p.stern>0)){const te=1-sstep(0.9,3.6,Math.abs(B.vx));pd.classList.toggle('dim',te<0.35);
     const set=(id,v,act)=>{const e=$(id),i=e.querySelector('i'),k=e.querySelector('u');i.style.left=(v<0?50+v*50:50)+'%';i.style.width=Math.abs(v)*50+'%';k.style.left=(50+(act!=null?act:v)*50)+'%';};
     set('tv-bow',B.tb||0,UI.sBow);set('tv-stern',B.ts||0,UI.sStern);set('tv-side',((B.tb||0)+(B.ts||0))/2,UI.sSide);drawThrIcon(B,B.p);}}
+  if(typeof propDraw==='function')propDraw(B);
   // težke platnene prikaze osvežujemo izmenično (≈10 Hz), da ne grizejo sličic
   UI.rdt=(UI.rdt||0)+dt;UI.hf=((UI.hf||0)+1)%3;
   if(UI.hf===0){drawChart();drawDock();}else if(UI.hf===1){drawSonar();drawDials();}else{drawRadar(UI.rdt);UI.rdt=0;}
@@ -10090,6 +10723,7 @@ function updateInputs(dt){
      else{tb=ts=0;}}
    inp.bowT=P.bow>0?tb:0;inp.sternT=P.stern>0?ts:0;inp.thruster=0;
    if(GS.dp&&P.tmax>0){if(up||dn||manual){GS.dp.x=B.x;GS.dp.y=B.y;}else if(Math.abs(B.vx)<2.2){inp.throttle=dpSurge(B,P,GS.dp);UI.thr.set(inp.throttle,false);}}}
+  if(typeof propInputs==='function')propInputs(dt,K,inp,B,P);
   {const T=TUGS.cmd,u=UI,kk=K;
    const b=(kk.Digit2||u.tgbR?1:0)-(kk.Digit1||u.tgbL?1:0),st=(kk.Digit4||u.tgsR?1:0)-(kk.Digit3||u.tgsL?1:0),pl=(kk.Digit6||u.tgpU?1:0)-(kk.Digit5||u.tgpD?1:0);
    T.bow=b;T.stern=st;T.pull=pl;
@@ -10181,7 +10815,7 @@ function zoomCam(s){
   else if(GS.cam==='chase'||GS.cam==='sub')G.camS.dist=clamp(G.camS.dist*(s>0?1.12:0.89),0.35,3);
   if(UI.panelBig==='chart')UI.chartMpp=clamp(UI.chartMpp*(s>0?1.25:0.8),0.2,40);
 }
-function anchorNew(B){const q=0.85+0.3*((Math.sin(B.x*0.013+B.y*0.017)*43758.5453)%1+1)%1;return {x:B.x,y:B.y,L:Math.max(12,(B.depth+2)*4),q,drag:false};}
+function anchorNew(B){const q=0.85+0.3*((Math.sin(B.x*0.013+B.y*0.017)*43758.5453)%1+1)%1,hf=B.p.len*0.44;return {x:B.x+Math.sin(B.h)*hf,y:B.y+Math.cos(B.h)*hf,L:Math.max(12,(B.depth+2)*4),q,drag:false};}
 function anchorChain(dir){const B=GS.B;if(!B||!B.anchor)return;const a=B.anchor,d=Math.max(3,B.depth+2),sc=a.L/d,steps=[3,4,5,6,8,10],cur=steps.reduce((bi,v,i)=>Math.abs(v-sc)<Math.abs(steps[bi]-sc)?i:bi,0);let ni=dir>0?Math.min(steps.length-1,cur+1):dir<0?Math.max(0,cur-1):(cur>=steps.length-1?1:cur+1);const nx=steps[ni];a.L=Math.max(10,d*nx);toast('Veriga '+nx+':1 · '+Math.round(a.L)+' m',1.6);}
 function anchorBtnTxt(){const b=$('b-anchor'),B=GS.B;if(!b||!B)return;b.textContent=B.anchor?('Sidro '+Math.round(B.anchor.L/Math.max(3,B.depth+2))+':1'):'Sidro';}
 function telegraph(v){const a=Math.abs(v);if(a<0.06)return 'STOP';const w=a>0.8?'POLNA':a>0.52?'POL':a>0.25?'POČASI':'ZELO POČ.';return w+(v>0?' NAPREJ':' NAZAJ');}
@@ -10358,7 +10992,7 @@ function specLine(id){const P=VESSELS[id];const vt=(P.vspec||P.vtop*1)/KT;return
 function buildMenuState(){
   if(typeof carRender==='function')carRender();
   if(!$('m-vessels'))return;
-  const cats=[{id:'small',n:'Čolni in jadrnice',ids:SMALL_LIST}];if(SHIPS_OK&&SHIP_LIST.length)cats.push({id:'ships',n:'Ladje',ids:SHIP_LIST});
+  const cats=[{id:'small',n:'Čolni in jadrnice',ids:SMALL_LIST}];if(SHIPS_OK&&SHIP_LIST.length)cats.push({id:'ships',n:'Ladje',ids:SHIP_LIST.filter(x=>!(typeof MENU_HIDE!=='undefined'&&MENU_HIDE[x]&&x!==GS.vessel))});
   if(!GS.cat)GS.cat=SHIPS_OK&&SHIP_LIST.indexOf(GS.vessel)>=0?'ships':'small';
   $('m-cats').innerHTML=cats.length>1?cats.map(c=>'<button class="pill'+(GS.cat===c.id?' sel':'')+'" data-c="'+c.id+'">'+c.n+'</button>').join(''):'';
   $('m-cats').querySelectorAll('.pill').forEach(b=>b.onclick=()=>{GS.cat=b.dataset.c;buildMenuState();});
@@ -10541,6 +11175,270 @@ function boot(){
   $('load').classList.add('hide');
   requestAnimationFrame(frame);
 }
+
+/* ---------- Pogon: kontrole za posamezne propelerje, azipode in VSP vlečnike (v11.3) ----------
+   Plošča #prop-pad se prikaže, ko ima plovilo več propelerjev ali azipode / VSP (PRCFG v phys2.js):
+   - več propelerjev: ločena ročica plina za vsak propeler (po vrsti od levega do desnega boka); gumb "Skupaj" ročice poveže (privzeto);
+   - azipodi (križarke): za vsak pod okroglo številčnico smeri potiska (vleci okoli 360°) + ročica plina; "Kolo" vrne krmiljenje na volan;
+   - VSP vlečnik (Voith-Schneider): palica vektorja potiska (naprej / desno) + drsnik vrtenja; "Kolo" vrne klasično krmiljenje.
+   Plošča piše v GS.inp: pt[] (plin po propelerju), az[] (azimut potiska, rad; 0 naprej, + na desni bok), vs {x,y,r}. Ročice se zadržijo (kot prave). */
+const PP={cfg:null,link:true,man:false,vsOn:false,pt:[],az:[],vs:{x:0,y:0,r:0},latch:false,el:null,dials:[],levers:[],drag:null,T:0};
+function propSetup(){
+  if(typeof hudCleanInit==='function')hudCleanInit();
+  const pad=$('prop-pad');if(!pad)return;
+  const B=GS.B,P=B&&B.p,PR=P&&typeof prCfg==='function'?prCfg(P):null;
+  PP.cfg=PR;PP.link=true;PP.man=false;PP.vsOn=false;PP.latch=false;PP.pt=[];PP.az=[];PP.vs={x:0,y:0,r:0};PP.dials=[];PP.levers=[];PP.drag=null;
+  if(GS.inp){GS.inp.pt=null;GS.inp.az=null;GS.inp.vs=null;}
+  if(!PR){pad.classList.add('hide');pad.innerHTML='';return;}
+  const n=PR.n,order=PR.y.map((y,i)=>[y,i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);   // od levega do desnega boka
+  const names=n===2?['Levi','Desni']:n===3?['Levi','Sredinski','Desni']:n===4?['Zun. levi','Not. levi','Not. desni','Zun. desni']:order.map((_,i)=>'P'+(i+1));
+  let h='<button class="xb" id="pp-x" aria-label="Skrij">▾</button><span class="tlab">POGON</span><div class="ppb">';
+  if(PR.k==='vsp'){
+    PP.vsOn=true;
+    h+='<div class="pph"><b>VSP · vektor potiska</b><button class="ppt on" id="pp-vs">Palica</button></div>'
+      +'<div class="vsp"><canvas id="pp-stick" width="170" height="170"></canvas><div class="vsr"><label>Vrtenje</label><div class="tv" id="pp-rot"><i></i><u></u></div></div></div>'
+      +'<div class="pph"><button class="ppt" id="pp-latch">Zadrži</button><button class="ppt" id="pp-zero">STOP</button></div>'
+      +'<div class="pphint">Enoti sta '+(PR.x[0]<0?'na krmi':'na premcu')+': stranski potisk vlečnik tudi zavrti. Vrtenje popravi smer.</div>';
+  }else if(PR.k==='pod'){
+    h+='<div class="pph"><b>Azipodi · smer potiska</b><button class="ppt" id="pp-man">Kolo</button><button class="ppt on" id="pp-link">Skupaj</button></div><div class="ppr">';
+    for(const i of order)h+='<div class="pod pd"><canvas class="dial" data-i="'+i+'" width="108" height="108"></canvas><div class="lv" data-i="'+i+'"><i></i><u></u></div><em>'+names[order.indexOf(i)]+'</em><s class="lvv" data-i="'+i+'">0%</s></div>';
+    h+='</div><div class="pphint">Vleci puščico: potisk gre v to smer (zgoraj = naprej). Kolo = azipodi sledijo volanu.</div>';
+  }else{
+    h+='<div class="pph"><b>Propelerji · plin</b><button class="ppt on" id="pp-link">Skupaj</button><button class="ppt" id="pp-zero">STOP</button></div><div class="ppr">';
+    for(const i of order)h+='<div class="pod"><div class="lv" data-i="'+i+'"><i></i><u></u></div><em>'+names[order.indexOf(i)]+'</em><s class="lvv" data-i="'+i+'">0%</s></div>';
+    h+='</div><div class="pphint">Ločen plin: eden naprej, drugi nazaj zavrti ladjo na mestu.</div>';
+  }
+  h+='</div>';
+  pad.innerHTML=h;pad.classList.remove('hide','col');
+  pad.querySelector('#pp-x').onclick=()=>{pad.classList.toggle('col');};pad.querySelector('.tlab').onclick=()=>pad.classList.toggle('col');
+  const g=id=>pad.querySelector(id);
+  if(PR.k==='vsp'){
+    const cv=g('#pp-stick'),pos=e=>{const r=cv.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width*0.42;let dx=(e.clientX-cx)/R,dy=(e.clientY-cy)/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}if(m<0.06){dx=dy=0;}PP.vs.x=-dy;PP.vs.y=dx;};
+    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);PP.drag='stick';PP.vsOn=true;g('#pp-vs').classList.add('on');pos(e);e.preventDefault();});
+    cv.addEventListener('pointermove',e=>{if(PP.drag==='stick')pos(e);});
+    const end=()=>{if(PP.drag==='stick'){PP.drag=null;if(!PP.latch){PP.vs.x=0;PP.vs.y=0;}}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+    const rot=g('#pp-rot'),setr=e=>{const r=rot.getBoundingClientRect();let v=((e.clientX-r.left)/r.width-0.5)*2;v=Math.abs(v)<0.1?0:clamp(v*1.08,-1,1);PP.vs.r=v;};
+    rot.addEventListener('pointerdown',e=>{rot.setPointerCapture(e.pointerId);PP.drag='rot';PP.vsOn=true;g('#pp-vs').classList.add('on');setr(e);e.preventDefault();});
+    rot.addEventListener('pointermove',e=>{if(PP.drag==='rot')setr(e);});
+    const end2=()=>{if(PP.drag==='rot'){PP.drag=null;PP.vs.r=0;}};rot.addEventListener('pointerup',end2);rot.addEventListener('pointercancel',end2);
+    g('#pp-vs').onclick=()=>{PP.vsOn=!PP.vsOn;g('#pp-vs').classList.toggle('on',PP.vsOn);g('#pp-vs').textContent=PP.vsOn?'Palica':'Kolo';if(!PP.vsOn){PP.vs.x=PP.vs.y=PP.vs.r=0;}};
+    g('#pp-latch').onclick=()=>{PP.latch=!PP.latch;g('#pp-latch').classList.toggle('on',PP.latch);if(!PP.latch){PP.vs.x=PP.vs.y=0;}};
+    g('#pp-zero').onclick=()=>{PP.vs.x=PP.vs.y=PP.vs.r=0;};
+  }else{
+    const lk=g('#pp-link');
+    if(lk)lk.onclick=()=>{PP.link=!PP.link;lk.classList.toggle('on',PP.link);if(PP.link){const m=PP.pt.length?PP.pt.reduce((a,b)=>a+(b||0),0)/PR.n:(GS.inp.throttle||0);propSetAll(m);}};
+    const zr=g('#pp-zero');if(zr)zr.onclick=()=>propSetAll(0);
+    pad.querySelectorAll('.lv').forEach(el=>{
+      const i=+el.dataset.i,setv=e=>{const r=el.getBoundingClientRect();let v=-((e.clientY-r.top)/r.height-0.5)*2;v=Math.abs(v)<0.07?0:clamp(v*1.06,-1,1);propLever(i,v);};
+      el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);PP.drag='lv'+i;el.classList.add('act');setv(e);e.preventDefault();});
+      el.addEventListener('pointermove',e=>{if(PP.drag==='lv'+i)setv(e);});
+      const end=()=>{if(PP.drag==='lv'+i)PP.drag=null;el.classList.remove('act');};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+      el.addEventListener('dblclick',()=>propLever(i,0));
+    });
+    if(PR.k==='pod'){
+      const mn=g('#pp-man');if(mn)mn.onclick=()=>{PP.man=!PP.man;mn.classList.toggle('on',PP.man);mn.textContent=PP.man?'Ročno':'Kolo';if(PP.man&&!PP.az.length)for(let i=0;i<PR.n;i++)PP.az[i]=(GS.B.pa&&GS.B.pa[i])||0;};
+      pad.querySelectorAll('.dial').forEach(cv=>{
+        const i=+cv.dataset.i,seta=e=>{const r=cv.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);if(Math.hypot(dx,dy)<r.width*0.12)return;let a=Math.atan2(dx,-dy);
+          if(Math.abs(a)<0.09)a=0;
+          if(!PP.man){PP.man=true;const mb=g('#pp-man');if(mb){mb.classList.add('on');mb.textContent='Ročno';}for(let k=0;k<PR.n;k++)PP.az[k]=(GS.B.pa&&GS.B.pa[k])||0;}
+          if(PP.link)for(let k=0;k<PR.n;k++)PP.az[k]=a;else PP.az[i]=a;};
+        cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);PP.drag='dial'+i;seta(e);e.preventDefault();});
+        cv.addEventListener('pointermove',e=>{if(PP.drag==='dial'+i)seta(e);});
+        const end=()=>{if(PP.drag==='dial'+i)PP.drag=null;};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+        cv.addEventListener('dblclick',()=>{if(PP.link)for(let k=0;k<PR.n;k++)PP.az[k]=0;else PP.az[i]=0;});
+      });
+    }
+  }
+}
+function propSetAll(v){const n=PP.cfg.n;for(let i=0;i<n;i++)PP.pt[i]=v;GS.inp.throttle=v;if(UI.thr)UI.thr.set(v,false);}
+function propLever(i,v){
+  const n=PP.cfg.n;
+  if(PP.link){propSetAll(v);return;}
+  if(!PP.pt.length){for(let k=0;k<n;k++)PP.pt[k]=GS.inp.throttle||0;}
+  PP.pt[i]=v;
+}
+/* vsakokrat: prenese stanje plošče v GS.inp (kličeta ga updateInputs in ročno testi) */
+function propInputs(dt,K,inp,B,P){
+  const PR=PP.cfg;if(!PR||!B){inp.pt=null;inp.az=null;inp.vs=null;return;}
+  if(PR.k==='vsp'){
+    if(PP.vsOn){
+      // tipkovnica: W/S naprej-nazaj, Q/E bočno, A/D vrtenje (drži); preslednica = stop
+      const kx=((K.KeyW||K.ArrowUp)?1:0)-((K.KeyS||K.ArrowDown)?1:0),ky=(K.KeyE?1:0)-(K.KeyQ?1:0),kr=((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0);
+      if(K.Space){PP.vs.x=PP.vs.y=PP.vs.r=0;}
+      const vs={x:PP.vs.x,y:PP.vs.y,r:PP.vs.r};
+      if(kx)vs.x=clamp(vs.x+kx,-1,1);if(ky)vs.y=clamp(vs.y+ky,-1,1);if(kr)vs.r=clamp(vs.r+kr,-1,1);
+      inp.vs=vs;inp.pt=null;inp.az=null;
+    }else{inp.vs=null;}
+    return;
+  }
+  inp.vs=null;
+  if(!PP.link&&PP.pt.length)inp.pt=PP.pt.slice();else inp.pt=null;
+  inp.az=(PR.k==='pod'&&PP.man)?PP.az.slice():null;
+}
+function propDraw(B){
+  const pad=$('prop-pad'),PR=PP.cfg;if(!pad||!PR||pad.classList.contains('hide')||pad.classList.contains('col'))return;
+  const P=B.p;
+  if(PR.k==='vsp'){
+    const cv=pad.querySelector('#pp-stick');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,Hh=cv.height,R=W*0.42,cx=W/2,cy=Hh/2;
+    c.clearRect(0,0,W,Hh);
+    c.fillStyle='rgba(8,22,32,.75)';c.beginPath();c.arc(cx,cy,R+8,0,7);c.fill();c.strokeStyle='rgba(238,246,243,.28)';c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.beginPath();c.arc(cx,cy,R*0.5,0,7);c.stroke();
+    c.beginPath();c.moveTo(cx-R,cy);c.lineTo(cx+R,cy);c.moveTo(cx,cy-R);c.lineTo(cx,cy+R);c.stroke();
+    // ikona vlečnika (pogled od zgoraj, premec gor) in vektorja enot
+    const sc=R*0.9/Math.max(P.len*0.5,1),hl=P.len*0.5*sc,hb=P.beam*0.5*sc;
+    c.strokeStyle='rgba(238,246,243,.55)';c.fillStyle='rgba(238,246,243,.1)';c.lineWidth=1.5;c.beginPath();c.moveTo(cx,cy-hl);c.quadraticCurveTo(cx+hb*1.1,cy-hl*0.45,cx+hb,cy+hl*0.55);c.lineTo(cx+hb*0.7,cy+hl);c.lineTo(cx-hb*0.7,cy+hl);c.lineTo(cx-hb,cy+hl*0.55);c.quadraticCurveTo(cx-hb*1.1,cy-hl*0.45,cx,cy-hl);c.closePath();c.fill();c.stroke();
+    for(let i=0;i<PR.n;i++){
+      const px=cx+PR.y[i]*sc,py=cy-PR.x[i]*sc,q=B.pu&&B.pu[i]?B.pu[i]:[0,0];
+      c.fillStyle='rgba(53,224,138,.9)';c.beginPath();c.arc(px,py,4,0,7);c.fill();
+      const ex=px+q[1]*R*0.5,ey=py-q[0]*R*0.5;if(Math.hypot(q[0],q[1])>0.04){c.strokeStyle='#35e08a';c.lineWidth=3;c.beginPath();c.moveTo(px,py);c.lineTo(ex,ey);c.stroke();c.fillStyle='#35e08a';c.beginPath();c.arc(ex,ey,3.5,0,7);c.fill();}
+    }
+    // palica
+    const vx=PP.vs.y,vy=-PP.vs.x;c.fillStyle=PP.vsOn?'rgba(255,176,0,.95)':'rgba(238,246,243,.35)';c.beginPath();c.arc(cx+vx*R,cy+vy*R,11,0,7);c.fill();
+    c.strokeStyle='rgba(10,18,24,.8)';c.lineWidth=2;c.stroke();
+    const rt=pad.querySelector('#pp-rot');if(rt){const v=PP.vs.r,i=rt.querySelector('i'),u=rt.querySelector('u');i.style.left=(v<0?50+v*50:50)+'%';i.style.width=Math.abs(v)*50+'%';u.style.left=(50+v*50)+'%';u.style.opacity=PP.drag==='rot'||Math.abs(v)>0.02?'.9':'0';}
+    return;
+  }
+  // ročice
+  pad.querySelectorAll('.lv').forEach(el=>{
+    const i=+el.dataset.i,v=B.pe&&B.pe[i]!=null?B.pe[i]:(B.eng||0),set=PP.link?(GS.inp.throttle||0):(PP.pt[i]!=null?PP.pt[i]:(GS.inp.throttle||0));
+    const fi=el.querySelector('i'),u=el.querySelector('u');fi.style.bottom=(v>=0?50:50+v*50)+'%';fi.style.height=Math.abs(v)*50+'%';fi.style.background=v>=0?'rgba(53,224,138,.6)':'rgba(255,90,31,.65)';
+    u.style.bottom=(50+set*50)+'%';
+    const t=pad.querySelector('.lvv[data-i="'+i+'"]');if(t){const s=Math.round(set*100)+'%';if(t.textContent!==s)t.textContent=s;}
+  });
+  if(PR.k==='pod'){
+    pad.querySelectorAll('.dial').forEach(cv=>{
+      const i=+cv.dataset.i,c=cv.getContext('2d'),W=cv.width,R=W*0.42,cx=W/2,cy=W/2,a=B.pa&&B.pa[i]!=null?B.pa[i]:0,ta=PP.man?(PP.az[i]||0):a;
+      c.clearRect(0,0,W,W);c.fillStyle='rgba(8,22,32,.75)';c.beginPath();c.arc(cx,cy,R+4,0,7);c.fill();c.strokeStyle='rgba(238,246,243,.3)';c.lineWidth=1.2;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();
+      for(let k=0;k<12;k++){const t=k*Math.PI/6;c.beginPath();c.moveTo(cx+Math.sin(t)*R*0.88,cy-Math.cos(t)*R*0.88);c.lineTo(cx+Math.sin(t)*R,cy-Math.cos(t)*R);c.stroke();}
+      // ladja (premec gor)
+      const hl=R*0.58,hb=R*0.17;c.strokeStyle='rgba(238,246,243,.4)';c.fillStyle='rgba(238,246,243,.08)';c.beginPath();c.moveTo(cx,cy-hl);c.quadraticCurveTo(cx+hb*1.2,cy-hl*0.4,cx+hb,cy+hl*0.7);c.lineTo(cx-hb,cy+hl*0.7);c.quadraticCurveTo(cx-hb*1.2,cy-hl*0.4,cx,cy-hl);c.fill();c.stroke();
+      // ciljna smer (rumena) in dejanska (zelena)
+      const arrow=(an,col,len,w)=>{const ex=cx+Math.sin(an)*len,ey=cy-Math.cos(an)*len;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(cx,cy);c.lineTo(ex,ey);c.stroke();
+        c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-Math.sin(an-0.4)*9,ey+Math.cos(an-0.4)*9);c.lineTo(ex-Math.sin(an+0.4)*9,ey+Math.cos(an+0.4)*9);c.closePath();c.fill();};
+      if(PP.man&&Math.abs(wrapPi(ta-a))>0.03)arrow(ta,'rgba(255,176,0,.55)',R*0.95,2);
+      arrow(a,'#35e08a',R*0.86,3.5);
+      c.fillStyle='#0a1218';c.beginPath();c.arc(cx,cy,4,0,7);c.fill();
+      const aD=Math.round(a*180/Math.PI);c.fillStyle='rgba(238,246,243,.85)';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText((aD>0?'+':'')+aD+'°',cx,W-3);
+    });
+  }
+}
+
+/* ---------- Plošča za remorkerje (v11.3): klic (potisk/vlek + smer) in stranske kontrole, ko so na položaju ---------- */
+const TP={open:false,mode:'push',dir:null,col:false,key:'',built:false};
+function tugPadBuild(){
+  const pad=$('tug-pad');if(!pad||TP.built)return;TP.built=true;
+  pad.innerHTML='<div class="th"><b>REMORKERJI</b><span id="tg-st"></span><button class="xb" id="tg-x" aria-label="Zapri">✕</button></div>'
+   +'<div class="tr1"><div class="seg"><button data-m="push">Potisk</button><button data-m="pull">Vlek</button></div><div class="tw" id="tg-pwrow"><div class="tv" id="tg-pow"><i></i><u></u></div><s id="tg-pw">70%</s></div></div>'
+   +'<div class="dg"><button data-d="RL" title="Zasuk levo">↺</button><button data-d="L" title="Levo">◀</button><button data-d="F" title="Naprej">▲</button><button data-d="B" title="Nazaj">▼</button><button data-d="R" title="Desno">▶</button><button data-d="RR" title="Zasuk desno">↻</button></div>'
+   +'<div class="tf"><button id="tg-go" class="dpb"></button><button id="tg-auto" class="dpb">Avto privez</button></div>';
+  const g=s=>pad.querySelector(s);
+  pad.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{TP.mode=b.dataset.m;if(TUGS.called&&TP.dir)tugReplan(TP.mode,TP.dir);TP.key='';});
+  pad.querySelectorAll('.dg button').forEach(b=>b.onclick=()=>{TP.dir=b.dataset.d;if(TUGS.called)tugReplan(TP.mode,TP.dir);TP.key='';});
+  g('#tg-x').onclick=()=>{if(TUGS.called)TP.col=!TP.col;else TP.open=false;TP.key='';};
+  g('#tg-go').onclick=()=>{
+    if(TUGS.called){tugRelease();TP.key='';return;}
+    if(!TP.dir){toast('Izberite smer (puščice)',1.4);return;}
+    tugCall(false,TP.mode,TP.dir);TP.open=false;TP.col=false;TP.key='';};
+  g('#tg-auto').onclick=()=>{if(TUGS.called)tugToggleAuto();else{tugCall(true);TP.open=false;}TP.key='';};
+  const pw=g('#tg-pow'),setp=e=>{const r=pw.getBoundingClientRect();TUGS.pow=clamp((e.clientX-r.left)/r.width,0.05,1);};
+  let dr=false;pw.addEventListener('pointerdown',e=>{pw.setPointerCapture(e.pointerId);dr=true;setp(e);e.preventDefault();});
+  pw.addEventListener('pointermove',e=>{if(dr)setp(e);});pw.addEventListener('pointerup',()=>{dr=false;});pw.addEventListener('pointercancel',()=>{dr=false;});
+}
+function tugPadCall(){tugPadBuild();if(!tugAvail()){toast('Remorkerji so na voljo za večje ladje v pristanišču',1.8);return;}TP.open=!TP.open;TP.key='';}
+function tugPadUpdate(){
+  const pad=$('tug-pad');if(!pad)return;
+  const av=tugAvail(),called=av&&TUGS.called,nr=called?TUGS.list.filter(a=>a&&a.ready).length:0,nt=called?TUGS.list.filter(Boolean).length:0;
+  const show=av&&((!called&&TP.open)||(called&&(nr>=1)));
+  if(!av)TP.open=false;
+  if(called&&TUGS.plan){TP.mode=TUGS.plan.mode;TP.dir=TUGS.plan.dir;}
+  const key=[show,called,nr,nt,TP.mode,TP.dir,TP.col,TUGS.auto,TUGS.plan?1:0].join('|');
+  if(key!==TP.key){TP.key=key;tugPadBuild();pad.classList.toggle('hide',!show);pad.classList.toggle('col',show&&called&&TP.col);
+    pad.classList.toggle('calling',!called);
+    pad.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===TP.mode));
+    pad.querySelectorAll('.dg button').forEach(b=>b.classList.toggle('on',b.dataset.d===TP.dir&&!TUGS.auto));
+    const st=pad.querySelector('#tg-st');st.textContent=called?(nr+'/'+nt+' na položaju'+(TUGS.auto?' · avto':TUGS.plan?' · '+(TUGS.plan.mode==='pull'?'vlek':'potisk')+' '+TUG_PLAN[TUGS.plan.dir].n.toLowerCase():'')):'izberite smer';
+    const go=pad.querySelector('#tg-go');go.textContent=called?'Pošlji stran':'Pokliči';go.classList.toggle('bad',called);
+    const au=pad.querySelector('#tg-auto');au.classList.toggle('on',!!TUGS.auto);au.textContent=called?'Avto privez':'Samodejno';
+    pad.querySelector('#tg-x').textContent=called?(TP.col?'▾':'▴'):'✕';
+  }
+  if(show&&called){const pw=pad.querySelector('#tg-pow'),v=TUGS.pow;pw.querySelector('i').style.width=(v*100)+'%';pw.querySelector('u').style.left=(v*100)+'%';const t=Math.round(v*100)+'%',e=pad.querySelector('#tg-pw');if(e.textContent!==t)e.textContent=t;}
+}
+
+/* ---------- Čist pogled (v11.3): tipka Tab ali gumb ▭ obrača prikaz: 0 vse → 1 pogled (skrite karte, naloga, veter; plošče bledo) → 2 čisto (samo volan in plin) ---------- */
+const HC={m:0,built:false,last:0};
+function hudCleanSet(m,quiet){
+  HC.m=((m%3)+3)%3;const b=document.body;b.classList.toggle('hc1',HC.m===1);b.classList.toggle('hc2',HC.m===2);
+  const bt=$('b-clean');if(bt)bt.classList.toggle('on',HC.m>0);
+  try{GS.set.hudm=HC.m;if(typeof saveState==='function')saveState();}catch(e){}
+  if(!quiet)toast(['Prikaz: vse','Prikaz: pogled na ladjo (Tab)','Prikaz: čisto – samo volan in plin (Tab)'][HC.m],1.5);
+}
+function hudCleanInit(){
+  if(HC.built)return;const bs=$('btns');if(!bs)return;HC.built=true;
+  const bt=document.createElement('button');bt.className='rb';bt.id='b-clean';bt.title='Skrij prikaz (Tab)';bt.textContent='▭';bt.onclick=()=>hudCleanSet(HC.m+1);
+  bs.insertBefore(bt,$('b-pan')||null);
+  addEventListener('keydown',e=>{if(e.code==='Tab'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;e.preventDefault();if($('menu')&&$('menu').offsetParent)return;hudCleanSet(HC.m+1);}});
+  // samodejno zbledenje plošč, ko jih ne uporabljaš (nikoli ne zakrivajo pogleda dlje kot nekaj sekund)
+  const act=()=>{HC.last=performance.now();document.body.classList.remove('idle');};
+  for(const ev of['pointerdown','pointermove','keydown','wheel'])addEventListener(ev,act,{passive:true});act();
+  setInterval(()=>{if(performance.now()-HC.last>6000)document.body.classList.add('idle');},1000);
+  hudCleanSet((GS.set&&GS.set.hudm)|0,true);
+}
+try{hudCleanInit();}catch(e){}
+
+/* ---------- Sidro in veriga (v11.3): viden spust sidra iz kluze na premcu, veriga do dna, dvig sidra; velja za vsa plovila s B.anchor ---------- */
+const AVM={anc:new THREE.MeshStandardMaterial({color:0x474c52,roughness:0.5,metalness:0.7}),ch:new THREE.MeshStandardMaterial({color:0x555b62,roughness:0.4,metalness:0.8})};
+function avAnchorMesh(){
+  const g=new THREE.Group(),add=(geo,x,y,z,rz)=>{const m=new THREE.Mesh(geo,AVM.anc);m.position.set(x,y,z);if(rz)m.rotation.z=rz;m.castShadow=false;g.add(m);return m;};
+  add(new THREE.BoxGeometry(0.17,2.1,0.22),0,1.05,0);            // vreteno
+  add(new THREE.BoxGeometry(1.5,0.2,0.3),0,0.1,0);               // krona
+  add(new THREE.BoxGeometry(0.75,0.12,0.62),-0.68,0.28,0,0.52);  // kremplja
+  add(new THREE.BoxGeometry(0.75,0.12,0.62),0.68,0.28,0,-0.52);
+  const r=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.045,6,14),AVM.anc);r.position.set(0,2.2,0);g.add(r);
+  return g;
+}
+function avHawse(e,B,m,out){
+  const P=B.p,H=m.H,fd=(H&&H.fd)||2.5,y=clamp(fd*0.55,0.5,12);
+  out.set(0.36*P.beam,y,-0.44*P.len);e.g.updateMatrixWorld(true);return e.g.localToWorld(out);   // desni bok premca
+}
+const _avH=new THREE.Vector3();
+function anchorVisUpd(e,B,m,dt,t,wv){
+  const an=B.anchor;let av=e.av;
+  if(!an&&!(av&&av.k>0))return;
+  const P=B.p;
+  if(!av){
+    const S=clamp(P.len*0.0125,0.32,4.2);
+    av=e.av={k:an&&e.ai?1:0,S,g:new THREE.Group(),anc:avAnchorMesh(),chain:null,cd:0,ax:0,ay:0,az:0,splash:false,last:null,rad:Math.max(0.05,P.len*0.0006)};
+    av.anc.scale.setScalar(S);av.g.add(av.anc);av.g.visible=false;G.S.add(av.g);
+  }
+  if(an){av.last={x:an.x,y:an.y,L:an.L};if(av.k<1){av.k=Math.min(1,av.k+dt/(3.2+P.len*0.006));}}
+  else{av.k=Math.max(0,av.k-dt/(2.6+P.len*0.005));}
+  const a=av.last;
+  if(!a||av.k<=0){av.g.visible=false;if(!an){if(av.chain){av.g.remove(av.chain);av.chain.geometry.dispose();av.chain=null;}}return;}
+  av.g.visible=true;
+  const H=avHawse(e,B,m,_avH),hx=H.x,hy=H.y,hz=H.z;
+  const sb=(GS.W&&GS.W.zAt)?GS.W.zAt(a.x,a.y):-10,seabed=(isFinite(sb)?Math.min(sb,-1):-10)+0.05;
+  // sidro pada z lastne teže (padanje je pospešeno), veriga ga sledi
+  const u=av.k,fall=an?u*u*(3-2*u):1-Math.pow(1-u,2);
+  const ex=a.x,ez=-a.y;
+  const Ax=hx+(ex-hx)*fall,Ay=hy+(seabed-hy)*(an?Math.pow(u,1.35):fall),Az=hz+(ez-hz)*fall;
+  av.anc.position.set(Ax,Ay,Az);
+  // smer verige: sidro je obrnjeno proti ladji, vreteno se nagne, ko leži na dnu
+  const dxl=hx-Ax,dzl=hz-Az,yaw=Math.atan2(dxl,dzl),lean=an&&u>=1?0.85:Math.min(0.85,Math.hypot(dxl,dzl)/Math.max(2,hy-Ay)*0.5);
+  av.anc.rotation.order='YXZ';av.anc.rotation.set(lean,yaw,0);
+  // pljusk ob vstopu v vodo
+  const wy=Ay-(waveH?waveH(wv,Ax,-Az,t):0);
+  if(an&&!av.splash&&wy<0.2){av.splash=true;for(let i=0;i<8;i++){const ang=Math.random()*6.28,sp=1.2+Math.random()*2.2;G.emitFoam(Ax,-Az,Math.cos(ang)*sp,Math.sin(ang)*sp,0.6+av.S*0.35,0.5,1.8+Math.random(),0.8);}}
+  if(!an)av.splash=false;
+  // veriga: katenarna (povesi se, ko ima več dolžine kot razdalje; leži po dnu, kjer jo seže)
+  av.cd-=dt;
+  if(av.cd<=0){av.cd=an&&u>=1&&!(B.moored)&&Math.hypot(B.vx,B.vy)<0.05?0.35:0.06;
+    const Lc=Math.max(3,a.L*(an?Math.min(1,u*1.15):1-Math.pow(1-u,1.2)*0.0)),D=Math.hypot(hx-Ax,hy-Ay,hz-Az),slack=Math.max(0,Lc-D),f=Math.sqrt(3*D*slack/8),N=26,pts=[];
+    for(let i=0;i<=N;i++){const s=i/N,px=Ax+(hx-Ax)*s,py=Ay+(hy-Ay)*s-4*f*s*(1-s),pz=Az+(hz-Az)*s;pts.push(new THREE.Vector3(px,Math.max(py,seabed+av.rad),pz));}
+    // ko je veriga napeta in daljša od razdalje, izravnamo; sicer zgornji del visi iz kluze navpično
+    if(av.chain){av.g.remove(av.chain);av.chain.geometry.dispose();av.chain=null;}
+    try{const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),N*2,av.rad,5,false);const mesh=new THREE.Mesh(geo,AVM.ch);mesh.frustumCulled=false;av.g.add(mesh);av.chain=mesh;}catch(er){}
+  }
+}
+function anchorVisClear(e){const av=e.av;if(!av)return;G.S.remove(av.g);if(av.chain)av.chain.geometry.dispose();av.anc.traverse(o=>{if(o.geometry)o.geometry.dispose();});e.av=null;}
 
 
 window.addEventListener('error',function(e){try{console.log('ERR',e.message,e.lineno)}catch(_){}});
