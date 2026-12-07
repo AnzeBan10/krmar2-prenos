@@ -1,0 +1,6 @@
+node_modules/
+out/
+www/models/*.task
+www/models/*.tflite
+www/_preview.html
+.DS_Store

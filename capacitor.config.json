@@ -1,0 +1,14 @@
+{
+  "appId": "si.fitpro.ai",
+  "appName": "FitPro AI",
+  "webDir": "www",
+  "backgroundColor": "#0b0d12",
+  "android": {
+    "backgroundColor": "#0b0d12",
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": { "backgroundColor": "#0b0d12" },
+    "LocalNotifications": { "iconColor": "#c6ff3d" }
+  }
+}

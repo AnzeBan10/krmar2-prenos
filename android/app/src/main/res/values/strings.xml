@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FitPro AI</string>
+    <string name="title_activity_main">FitPro AI</string>
+    <string name="package_name">si.fitpro.ai</string>
+    <string name="custom_url_scheme">si.fitpro.ai</string>
+    <string name="accessibility_desc">FitPro AI zazna, katera aplikacija se odpre, in zaklene izbrana družbena omrežja, dokler ne opraviš treninga s pravilno tehniko. Vsebina zaslona se ne bere in noben podatek ne zapusti telefona.</string>
+    <string name="accessibility_label">FitPro AI blokada omrežij</string>
+</resources>

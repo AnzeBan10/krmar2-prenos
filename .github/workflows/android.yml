@@ -1,0 +1,71 @@
+name: Zgradi Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Namesti odvisnosti
+        run: npm ci
+
+      - name: Test AI logike (štetje ponovitev, pravila tehnike)
+        run: node test/engine.test.mjs
+
+      - name: Prenesi AI modele (vključeni v APK – deluje brez interneta)
+        run: |
+          set -e
+          M=https://storage.googleapis.com/mediapipe-models
+          curl -fL -o www/models/pose_landmarker_full.task $M/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
+          curl -fL -o www/models/pose_landmarker_lite.task $M/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+          curl -fL -o www/models/image_classifier.tflite $M/image_classifier/efficientnet_lite2/float32/1/efficientnet_lite2.tflite \
+            || curl -fL -o www/models/image_classifier.tflite $M/image_classifier/efficientnet_lite0/float32/1/efficientnet_lite0.tflite
+          ls -la www/models
+
+      - name: Sinhroniziraj Capacitor
+        run: npx cap sync android
+
+      - name: Zgradi APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Pripravi datoteko
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/FitPro-AI-v1.0.${{ github.run_number }}.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FitPro-AI-APK
+          path: out/*.apk
+
+      - name: Objavi izdajo (Release) za prenos na telefon
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: FitPro AI v1.0.${{ github.run_number }}
+          body: |
+            📱 Prenesi **FitPro-AI-v1.0.${{ github.run_number }}.apk** spodaj na Android telefon in ga odpri za namestitev.
+            (Ob prvi namestitvi dovoli »Namestitev iz neznanih virov«.)
+          files: out/*.apk
+          make_latest: true

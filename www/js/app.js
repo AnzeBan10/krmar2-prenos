@@ -1,0 +1,613 @@
+import { EXERCISES, EQUIPMENT, MUSCLES, byId, availableFor, canTrack } from './exercises.js';
+import { Animator, staticThumb } from './animator.js';
+import { PROGRAMS, programById, quickWorkout, estimateMinutes } from './programs.js';
+import { state, save, resetAll, today, daysBetween, addDays, levelInfo, streak, bestStreak, BADGES, checkBadges, totalCorrect, dailyKcal } from './store.js';
+import { runCoach } from './coach-ui.js';
+import { AppBlocker, isNative, SOCIAL_PACKAGES, speak, vibrate, scheduleReminder } from './native.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const app = $('#app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtTime = (ts) => new Date(ts).toLocaleTimeString('sl-SI', { hour: '2-digit', minute: '2-digit' });
+const fmtDate = (d) => new Date(d + 'T12:00').toLocaleDateString('sl-SI', { day: 'numeric', month: 'short' });
+let animators = [];
+const stopAnims = () => { animators.forEach((a) => a.stop()); animators = []; };
+function mountAnims(root = app) {
+  $$('[data-anim]', root).forEach((el) => { const a = new Animator(el, byId[el.dataset.anim], { labelEl: el.parentElement.querySelector('.anim-label') }); a.start(); animators.push(a); });
+}
+
+function toast(msg, ms = 2600) {
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = msg;
+  document.body.appendChild(t); requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, ms);
+}
+function confetti() {
+  const c = document.createElement('div'); c.className = 'confetti';
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement('i');
+    s.style.left = Math.random() * 100 + '%'; s.style.background = ['#c6ff3d', '#3dd6ff', '#ff3d6e', '#ffd23d', '#b03dff'][i % 5];
+    s.style.animationDelay = Math.random() * 0.6 + 's'; s.style.transform = `rotate(${Math.random() * 360}deg)`;
+    c.appendChild(s);
+  }
+  document.body.appendChild(c); setTimeout(() => c.remove(), 3500);
+}
+function announceBadges() {
+  for (const b of checkBadges()) { toast(`<b>${b.icon} Nov dosežek!</b><br>${b.name}`, 3500); confetti(); }
+}
+
+// ================= NAVIGACIJA =================
+const NAV = [['home', '🏠', 'Domov'], ['programs', '📅', 'Programi'], ['scan', '📸', 'Skener'], ['progress', '📈', 'Napredek'], ['blocker', '🔒', 'Blokada']];
+function shell(active, html) {
+  return `<main class="page">${html}</main>
+  <nav class="tabbar">${NAV.map(([id, ic, lb]) => `<a href="#${id}" class="${active === id ? 'on' : ''} ${id === 'scan' ? 'center' : ''}"><span>${ic}</span><small>${lb}</small></a>`).join('')}</nav>`;
+}
+
+const routes = {};
+function route() {
+  stopAnims();
+  if (!state.onboarded) return onboarding();
+  const [name, ...args] = (location.hash.slice(1) || 'home').split('/');
+  (routes[name] || routes.home)(...args.map(decodeURIComponent));
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+const go = (h) => { if (location.hash === '#' + h) route(); else location.hash = h; };
+
+// ================= ONBOARDING =================
+let ob = { step: 0 };
+function onboarding() {
+  const p = state.profile;
+  const steps = [
+    () => `<div class="ob-hero"><div class="logo">FIT<span>PRO</span> AI</div>
+      <h1>Tvoj osebni AI trener</h1>
+      <ul class="ob-feat"><li>📸 Poslikaj opremo – dobiš vaje zanjo</li><li>🤖 Kamera preveri, ali vajo delaš pravilno</li><li>👑 90-dnevni izziv in drugi programi</li><li>🔒 Družbena omrežja se odklenejo šele po treningu</li></ul></div>`,
+    () => `<h2>Kaj je tvoj cilj?</h2>${choice('goal', [['lose', '🔥', 'Hujšanje', 'Kurjenje maščob in kondicija'], ['muscle', '💪', 'Mišična masa', 'Moč in večje mišice'], ['fit', '⚡', 'Biti v formi', 'Zdravje, energija, gibljivost']], p.goal)}`,
+    () => `<h2>Tvoja raven?</h2>${choice('level', [[1, '🌱', 'Začetnik', 'Malo ali nič treninga'], [2, '🌿', 'Srednji', 'Treniram občasno'], [3, '🌳', 'Napreden', 'Redno treniram']], p.level)}`,
+    () => `<h2>O tebi</h2><p class="muted">Za izračun kalorij in napredka.</p>
+      <div class="seg" data-f="gender"><button data-v="m" class="${p.gender === 'm' ? 'on' : ''}">Moški</button><button data-v="f" class="${p.gender === 'f' ? 'on' : ''}">Ženska</button></div>
+      <label class="field">Ime<input id="f-name" value="${esc(p.name)}" placeholder="Tvoje ime"></label>
+      <div class="row3"><label class="field">Starost<input id="f-age" type="number" value="${p.age}"></label>
+      <label class="field">Višina (cm)<input id="f-height" type="number" value="${p.height}"></label>
+      <label class="field">Teža (kg)<input id="f-weight" type="number" value="${p.weight}"></label></div>`,
+    () => `<h2>Katero opremo imaš?</h2><p class="muted">Lahko jo tudi kasneje poslikaš s skenerjem.</p>${eqPicker(state.equipment)}`,
+    () => `<h2>Koliko dni na teden?</h2><div class="days-pick">${[2, 3, 4, 5, 6].map((n) => `<button data-days="${n}" class="${p.daysPerWeek === n ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <h2 style="margin-top:28px">Priporočen začetek</h2>
+      <div class="card prog-mini" style="--c:#c6ff3d"><b>👑 90-dnevni izziv preobrazbe</b><p class="muted">Prilagojen tvoji opremi in ravni. Lahko ga zamenjaš kadarkoli.</p></div>`,
+  ];
+  app.innerHTML = `<div class="onboard"><div class="ob-prog"><i style="width:${((ob.step + 1) / steps.length) * 100}%"></i></div>
+    <div class="ob-body">${steps[ob.step]()}</div>
+    <div class="ob-actions">${ob.step ? '<button class="btn ghost" data-ob="back">Nazaj</button>' : ''}<button class="btn primary" data-ob="next">${ob.step === steps.length - 1 ? 'Začni 🚀' : 'Naprej'}</button></div></div>`;
+  app.onclick = (e) => {
+    const c = e.target.closest('[data-choice]');
+    if (c) { const v = c.dataset.v; p[c.dataset.choice] = isNaN(+v) ? v : +v; save(); onboarding(); return; }
+    const s = e.target.closest('.seg[data-f] button');
+    if (s) { p[s.parentElement.dataset.f] = s.dataset.v; save(); onboarding(); return; }
+    const eq = e.target.closest('[data-eq]');
+    if (eq) { toggleEq(eq.dataset.eq); eq.classList.toggle('on'); return; }
+    const d = e.target.closest('[data-days]');
+    if (d) { p.daysPerWeek = +d.dataset.days; save(); onboarding(); return; }
+    const a = e.target.closest('[data-ob]');
+    if (!a) return;
+    if (ob.step === 3) { p.name = $('#f-name').value.trim(); p.age = +$('#f-age').value || 30; p.height = +$('#f-height').value || 175; p.weight = +$('#f-weight').value || 75; if (!state.weights.length) state.weights.push({ date: today(), kg: p.weight }); }
+    if (a.dataset.ob === 'back') ob.step--;
+    else if (ob.step === steps.length - 1) {
+      state.onboarded = true; state.activeProgram = { id: 'c90', start: today(), done: {} }; save(); app.onclick = null; location.hash = 'home'; route(); return;
+    } else ob.step++;
+    save(); onboarding();
+  };
+}
+function choice(f, opts, cur) {
+  return `<div class="choices">${opts.map(([v, ic, t, d]) => `<button class="choice ${String(cur) === String(v) ? 'on' : ''}" data-choice="${f}" data-v="${v}"><span class="ci">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`;
+}
+function eqPicker(sel) {
+  return `<div class="eq-grid">${Object.entries(EQUIPMENT).filter(([k]) => k !== 'none').map(([k, v]) => `<button class="eq ${sel.includes(k) ? 'on' : ''}" data-eq="${k}"><span>${v.icon}</span>${v.name}</button>`).join('')}</div>`;
+}
+function toggleEq(k) {
+  const i = state.equipment.indexOf(k);
+  if (i >= 0) state.equipment.splice(i, 1); else state.equipment.push(k);
+  save();
+}
+
+// ================= DOMOV =================
+function todayPlan() {
+  const ap = state.activeProgram; if (!ap) return null;
+  const prog = programById[ap.id]; if (!prog) return null;
+  let d = Math.max(0, daysBetween(ap.start, today()));
+  // če je današnji dan že narejen, ostane prikazan kot opravljen
+  if (d >= prog.days) return { prog, d: prog.days - 1, finished: true, plan: prog.day(prog.days - 1) };
+  return { prog, d, plan: prog.day(d), done: !!ap.done[d] };
+}
+routes.home = () => {
+  const p = state.profile, li = levelInfo(), st = streak(), tp = todayPlan();
+  const h = new Date().getHours(), hi = h < 10 ? 'Dobro jutro' : h < 18 ? 'Dober dan' : 'Dober večer';
+  const week = [...Array(7)].map((_, i) => { const d = addDays(today(), i - 6); return { d, n: state.history.filter((x) => x.date === d).length }; });
+  const water = state.water[today()] || 0;
+  const unlocked = state.blocker.unlockedUntil > Date.now();
+  app.innerHTML = shell('home', `
+    <header class="home-head"><div><small class="muted">${hi}${p.name ? ', ' + esc(p.name) : ''} 👋</small><h1>Pripravljen na trening?</h1></div>
+      <a href="#profile" class="icon-btn">⚙️</a></header>
+    <div class="stats-row">
+      <div class="stat flame"><b>🔥 ${st}</b><small>dni zapored</small></div>
+      <div class="stat"><b>Lv ${li.lvl}</b><small>${li.title}</small><div class="xpbar"><i style="width:${li.pct * 100}%"></i></div></div>
+      <div class="stat"><b>${totalCorrect()}</b><small>AI ponovitev</small></div>
+    </div>
+    ${tp ? `<section class="card today" style="--c:${tp.prog.color}">
+      <div class="today-top"><span class="pill">${tp.prog.emoji} ${tp.prog.name}</span><span class="muted">Dan ${tp.d + 1}/${tp.prog.days}</span></div>
+      <div class="prog-bar"><i style="width:${((Object.keys(state.activeProgram.done).length) / tp.prog.days) * 100}%"></i></div>
+      ${tp.plan.rest ? `<h2>😌 ${tp.plan.title}</h2><p class="muted">${tp.plan.note || 'Počitek je del napredka.'}</p><button class="btn ghost" data-act="quick">Vseeno naredi hiter trening</button>`
+      : `<h2>${esc(tp.plan.title)}</h2><p class="muted">${tp.plan.items.length} vaj · ~${estimateMinutes(tp.plan.items)} min · ${tp.plan.items.filter((i) => canTrack(byId[i.id])).length} z AI preverjanjem</p>
+        <div class="thumbs">${tp.plan.items.slice(0, 5).map((i) => `<div class="thumb">${staticThumb(byId[i.id])}</div>`).join('')}</div>
+        ${tp.done ? '<div class="done-badge">✅ Današnji trening opravljen</div><button class="btn ghost" data-act="today">Ponovi trening</button>' : '<button class="btn primary big" data-act="today">▶ Začni današnji trening</button>'}`}
+    </section>` : `<section class="card"><h2>Izberi program</h2><p class="muted">Začni 90-dnevni izziv ali kateri drug program.</p><a class="btn primary" href="#programs">Programi</a></section>`}
+    ${state.blocker.enabled ? `<a href="#blocker" class="card lock-chip ${unlocked ? 'open' : ''}"><span>${unlocked ? '🔓' : '🔒'}</span><div><b>${unlocked ? 'Družbena omrežja odklenjena' : 'Družbena omrežja zaklenjena'}</b><small>${unlocked ? 'do ' + fmtTime(state.blocker.unlockedUntil) : 'Opravi trening s pravilno tehniko za odklep'}</small></div></a>` : ''}
+    <div class="quick">
+      <button class="qa" data-act="quick"><span>⚡</span>Hitri trening<small>15 min</small></button>
+      <a class="qa" href="#scan"><span>📸</span>Skeniraj opremo<small>vaje zanjo</small></a>
+      <a class="qa" href="#library"><span>🤖</span>AI preverjanje<small>izberi vajo</small></a>
+    </div>
+    <section class="card"><div class="card-h"><h3>Ta teden</h3><a href="#progress" class="muted">Več ›</a></div>
+      <div class="week">${week.map((w) => `<div class="wd ${w.n ? 'on' : ''} ${w.d === today() ? 'today' : ''}"><i></i><small>${'NPTSČPS'[new Date(w.d + 'T12:00').getDay()]}</small></div>`).join('')}</div></section>
+    <section class="card water"><div class="card-h"><h3>💧 Voda</h3><span class="muted">${water}/8 kozarcev</span></div>
+      <div class="glasses">${[...Array(8)].map((_, i) => `<button class="glass ${i < water ? 'on' : ''}" data-water="${i + 1}"></button>`).join('')}</div>
+      <p class="muted small">Dnevni cilj kalorij: <b>${dailyKcal()} kcal</b> (${{ lose: 'hujšanje', muscle: 'pridobivanje mase', fit: 'vzdrževanje' }[p.goal]})</p></section>
+  `);
+  app.onclick = (e) => {
+    const a = e.target.closest('[data-act]')?.dataset.act;
+    if (a === 'today') startSession({ title: tp.plan.title, items: tp.plan.items, programId: tp.prog.id, day: tp.d });
+    if (a === 'quick') startSession({ title: 'Hitri trening', items: quickWorkout(state.equipment, 15) });
+    const w = e.target.closest('[data-water]');
+    if (w) { const n = +w.dataset.water; state.water[today()] = (state.water[today()] || 0) === n ? n - 1 : n; save(); announceBadges(); routes.home(); }
+  };
+};
+
+// ================= PROGRAMI =================
+routes.programs = () => {
+  app.innerHTML = shell('programs', `
+    <header class="ph"><h1>Programi</h1><div class="seg"><button class="on">Programi</button><button onclick="location.hash='library'">Vaje</button></div></header>
+    ${PROGRAMS.map((p) => {
+      const active = state.activeProgram?.id === p.id, missing = (p.needs || []).filter((q) => !state.equipment.includes(q));
+      return `<a class="card prog" href="#program/${p.id}" style="--c:${p.color}"><div class="prog-emoji">${p.emoji}</div><div><b>${p.name}</b><p class="muted">${p.desc}</p>
+      <div class="tags"><span>${p.days} dni</span>${active ? '<span class="on">AKTIVEN</span>' : ''}${missing.length ? `<span class="warn">potrebuješ: ${missing.map((m) => EQUIPMENT[m].name).join(', ')}</span>` : ''}</div></div></a>`;
+    }).join('')}`);
+};
+routes.program = (id) => {
+  const p = programById[id]; if (!p) return go('programs');
+  const active = state.activeProgram?.id === id;
+  const cur = active ? Math.max(0, daysBetween(state.activeProgram.start, today())) : -1;
+  app.innerHTML = shell('programs', `
+    <header class="ph"><a href="#programs" class="icon-btn">‹</a><h1>${p.emoji} ${p.name}</h1></header>
+    <p class="muted">${p.desc}</p>
+    ${active ? `<button class="btn ghost" data-act="stop">Prekini program</button>` : `<button class="btn primary big" data-act="start">Začni program danes</button>`}
+    <div class="days">${[...Array(p.days)].map((_, d) => {
+      const pl = p.day(d), done = active && state.activeProgram.done[d];
+      return `<button class="day ${pl.rest ? 'rest' : ''} ${done ? 'done' : ''} ${d === cur ? 'cur' : ''}" data-day="${d}"><small>${d + 1}</small>${done ? '✅' : pl.rest ? '😌' : '🏋️'}</button>`;
+    }).join('')}</div>
+    <div id="day-detail"></div>`);
+  const showDay = (d) => {
+    const pl = p.day(d);
+    $('#day-detail').innerHTML = `<section class="card"><h3>Dan ${d + 1}: ${esc(pl.title)}</h3>${pl.rest ? `<p class="muted">${pl.note || 'Počitek'}</p>` : `${itemList(pl.items)}<button class="btn primary" data-act="do" data-d="${d}">▶ Začni ta trening</button>`}</section>`;
+  };
+  showDay(Math.max(0, Math.min(p.days - 1, cur)));
+  app.onclick = (e) => {
+    const t = e.target.closest('[data-day]'); if (t) { showDay(+t.dataset.day); return; }
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    if (a.dataset.act === 'start') { state.activeProgram = { id, start: today(), done: {} }; save(); toast('Program začet! 💪'); go('home'); }
+    if (a.dataset.act === 'stop' && confirm('Res prekinem program? Napredek v programu bo izgubljen.')) { state.activeProgram = null; save(); routes.program(id); }
+    if (a.dataset.act === 'do') { const d = +a.dataset.d, pl = p.day(d); startSession({ title: pl.title, items: pl.items, programId: active ? id : null, day: d }); }
+  };
+};
+function itemList(items) {
+  return `<div class="items">${items.map((it) => { const ex = byId[it.id]; return `<a class="item" href="#exercise/${ex.id}"><div class="thumb">${staticThumb(ex)}</div><div><b>${ex.name}</b><small>${it.sets} × ${it.sec ? it.sec + ' s' : it.reps + ' ponovitev'}</small></div>${canTrack(ex) ? '<span class="ai">AI</span>' : ''}</a>`; }).join('')}</div>`;
+}
+
+// ================= KNJIŽNICA VAJ =================
+let libFilter = { q: '', eq: 'all', mu: 'all' };
+routes.library = () => {
+  const list = EXERCISES.filter((e) => (libFilter.eq === 'all' || (libFilter.eq === 'mine' ? availableFor(state.equipment).includes(e) : libFilter.eq === 'none' ? e.eq.length === 0 : e.eq.includes(libFilter.eq)))
+    && (libFilter.mu === 'all' || e.muscles.includes(libFilter.mu)) && e.name.toLowerCase().includes(libFilter.q.toLowerCase()));
+  app.innerHTML = shell('programs', `
+    <header class="ph"><h1>Vaje</h1><div class="seg"><button onclick="location.hash='programs'">Programi</button><button class="on">Vaje</button></div></header>
+    <input class="search" placeholder="🔍 Išči vajo…" value="${esc(libFilter.q)}" id="q">
+    <div class="chips">${[['all', 'Vse'], ['mine', '✓ Moja oprema'], ...Object.entries(EQUIPMENT).filter(([k]) => k !== 'mat').map(([k, v]) => [k, v.icon + ' ' + v.name])].map(([k, n]) => `<button data-feq="${k}" class="${libFilter.eq === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="chips">${[['all', 'Vse mišice'], ...Object.entries(MUSCLES)].map(([k, n]) => `<button data-fmu="${k}" class="${libFilter.mu === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="lib">${list.map((e) => `<a class="lib-card" href="#exercise/${e.id}"><div class="thumb">${staticThumb(e)}</div><b>${e.name}</b><small>${e.muscles.map((m) => MUSCLES[m]).slice(0, 2).join(' · ')}</small>${canTrack(e) ? '<span class="ai">AI</span>' : ''}</a>`).join('') || '<p class="muted">Ni zadetkov.</p>'}</div>`);
+  $('#q').oninput = (e) => { libFilter.q = e.target.value; const pos = e.target.selectionStart; routes.library(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); };
+  app.onclick = (e) => {
+    const a = e.target.closest('[data-feq]'); if (a) { libFilter.eq = a.dataset.feq; routes.library(); }
+    const m = e.target.closest('[data-fmu]'); if (m) { libFilter.mu = m.dataset.fmu; routes.library(); }
+  };
+};
+routes.exercise = (id) => {
+  const e = byId[id]; if (!e) return go('library');
+  const pr = state.prs[id];
+  app.innerHTML = shell('programs', `
+    <header class="ph"><a href="javascript:history.back()" class="icon-btn">‹</a><h1>${e.name}</h1></header>
+    <div class="anim-box"><div class="anim" data-anim="${e.id}"></div><div class="anim-label"></div><div class="anim-ctrl"><button data-speed="0.5">0.5×</button><button data-speed="1" class="on">1×</button></div></div>
+    <div class="tags">${e.muscles.map((m) => `<span>${MUSCLES[m]}</span>`).join('')}<span>${'★'.repeat(e.level)}${'☆'.repeat(3 - e.level)}</span>${e.eq.map((q) => `<span>${EQUIPMENT[q].icon} ${EQUIPMENT[q].name}</span>`).join('') || '<span>🤸 Brez opreme</span>'}</div>
+    ${canTrack(e) ? `<button class="btn primary big" data-act="ai">🤖 Preizkusi z AI trenerjem</button><p class="muted small center">Kamera: ${e.cam === 'front' ? 'od spredaj' : 'bočno'} · AI šteje ${e.type === 'time' ? 'čas s pravilno držo' : 'samo pravilne ponovitve'}</p>` : '<p class="muted small">Ta vaja nima AI preverjanja (kardio naprava).</p>'}
+    ${pr ? `<div class="card pr">🏆 Osebni rekord: <b>${pr} ${e.type === 'time' ? 's' : 'ponovitev'}</b></div>` : ''}
+    <section class="card"><h3>Kako pravilno</h3><ol class="steps">${e.steps.map((s) => `<li>${s}</li>`).join('')}</ol></section>
+    <section class="card"><h3>⚠️ Pogoste napake</h3><ul class="mistakes">${e.mistakes.map((s) => `<li>${s}</li>`).join('')}</ul></section>`);
+  mountAnims();
+  app.onclick = async (ev) => {
+    const sp = ev.target.closest('[data-speed]');
+    if (sp) { animators.forEach((a) => (a.speed = +sp.dataset.speed)); $$('[data-speed]').forEach((b) => b.classList.toggle('on', b === sp)); }
+    if (ev.target.closest('[data-act="ai"]')) {
+      stopAnims();
+      const target = e.type === 'time' ? 30 : 10;
+      const r = await runCoach({ ex: e, target, setLabel: 'Prosti trening' });
+      if (!r.cancelled && (r.reps || r.okSec)) recordPractice(e, r);
+      routes.exercise(id);
+      if (!r.cancelled) showSetResult(e, r, null);
+    }
+  };
+};
+function recordPractice(ex, r) {
+  const correct = r.hold ? 0 : r.correct;
+  const entry = { date: today(), ts: Date.now(), title: 'Vadba: ' + ex.name, durationSec: r.hold ? r.okSec + r.badSec : r.reps * 3, kcal: Math.round((ex.met * state.profile.weight * ((r.hold ? r.okSec : r.reps * 3) / 3600))), verified: true, correctReps: correct, totalReps: r.hold ? 0 : r.reps, score: r.score, exercises: [{ id: ex.id, sets: [{ reps: r.reps, correct, sec: r.okSec }] }], practice: true };
+  state.history.push(entry);
+  state.xp += correct * 2 + (r.okSec || 0);
+  updatePR(ex, r.hold ? r.okSec : correct);
+  save(); announceBadges();
+}
+function updatePR(ex, v) { if (v && v > (state.prs[ex.id] || 0)) { const had = state.prs[ex.id]; state.prs[ex.id] = v; if (had) toast(`🏆 Nov osebni rekord: ${ex.name} – ${v}`); } }
+
+// ================= TRENING (seja) =================
+let S = null;
+function startSession({ title, items, programId = null, day = null }) {
+  if (!items || !items.length) return toast('Za ta trening ni na voljo vaj s tvojo opremo.');
+  S = { title, items, programId, day, idx: 0, set: 0, results: items.map((i) => ({ id: i.id, sets: [] })), start: Date.now() };
+  location.hash = 'session';
+}
+routes.session = () => {
+  if (!S) return go('home');
+  if (S.idx >= S.items.length) return finishSession();
+  const it = S.items[S.idx], ex = byId[it.id];
+  const tgt = it.sec ? `${it.sec} s` : `${it.reps} ponovitev`;
+  app.innerHTML = `<main class="page session">
+    <header class="ph"><button class="icon-btn" data-act="quit">✕</button><div class="sess-prog"><i style="width:${(S.idx / S.items.length) * 100}%"></i></div><span class="muted">${S.idx + 1}/${S.items.length}</span></header>
+    <div class="anim-box big"><div class="anim" data-anim="${ex.id}"></div><div class="anim-label"></div></div>
+    <h1 class="center">${ex.name}</h1>
+    <p class="center set-info">Serija <b>${S.set + 1}/${it.sets}</b> · <b>${tgt}</b></p>
+    <div class="set-dots">${[...Array(it.sets)].map((_, i) => { const r = S.results[S.idx].sets[i]; return `<i class="${r ? (r.verified ? 'v' : 'm') : ''} ${i === S.set ? 'cur' : ''}"></i>`; }).join('')}</div>
+    ${canTrack(ex) ? `<button class="btn primary big" data-act="ai">🤖 Začni z AI trenerjem</button>` : ''}
+    ${ex.type === 'time' ? `<button class="btn ${canTrack(ex) ? 'ghost' : 'primary big'}" data-act="timer">⏱ Odštevaj ${it.sec} s (brez kamere)</button>` : `<button class="btn ghost" data-act="manual">✔ Opravil brez kamere</button>`}
+    ${canTrack(ex) ? '<p class="muted small center">Za odklep družbenih omrežij štejejo samo ponovitve, preverjene s kamero.</p>' : ''}
+    <details class="card"><summary>Navodila in pogoste napake</summary><ol class="steps">${ex.steps.map((s) => `<li>${s}</li>`).join('')}</ol><ul class="mistakes">${ex.mistakes.map((s) => `<li>${s}</li>`).join('')}</ul></details>
+    <button class="btn link" data-act="skip">Preskoči vajo ›</button>
+  </main>`;
+  mountAnims();
+  app.onclick = async (e) => {
+    const a = e.target.closest('[data-act]')?.dataset.act;
+    if (a === 'quit') { if (confirm('Končam trening? Opravljene serije bodo shranjene.')) finishSession(); }
+    if (a === 'skip') { S.idx++; S.set = 0; routes.session(); }
+    if (a === 'manual') { recordSet({ reps: it.reps, correct: 0, verified: false }); }
+    if (a === 'timer') { stopAnims(); await timerScreen(it.sec, ex); recordSet({ sec: it.sec, verified: false }); }
+    if (a === 'ai') {
+      stopAnims();
+      const target = it.sec || it.reps;
+      const r = await runCoach({ ex, target, setLabel: `Serija ${S.set + 1}/${it.sets}` });
+      if (r.cancelled) return routes.session();
+      const setRes = r.hold ? { sec: r.okSec, verified: true, score: r.score, correct: 0 } : { reps: r.reps, correct: r.correct, verified: true, score: r.score };
+      await showSetResult(ex, r, setRes);
+      recordSet(setRes);
+    }
+  };
+};
+function recordSet(res) {
+  const it = S.items[S.idx], ex = byId[it.id];
+  S.results[S.idx].sets.push(res);
+  updatePR(ex, res.sec || res.correct || 0);
+  S.set++;
+  const last = S.set >= it.sets;
+  if (last) { S.idx++; S.set = 0; }
+  if (S.idx >= S.items.length) return finishSession();
+  restScreen(last ? S.items[S.idx] : it, it.rest ?? state.settings.restSec);
+}
+function showSetResult(ex, r, setRes) {
+  return new Promise((resolve) => {
+    const ov = $('#overlay');
+    const good = r.score >= 70;
+    ov.innerHTML = `<div class="sheet"><div class="sheet-body">
+      <div class="score-ring ${good ? 'good' : 'bad'}" style="--p:${r.score}"><b>${r.score}%</b><small>tehnika</small></div>
+      <h2>${good ? 'Odlična serija! 💪' : 'Dobro, a lahko bolje'}</h2>
+      ${r.hold ? `<p><b>${r.okSec} s</b> pravilne drže · ${r.badSec} s napačne</p>` : `<p><b>${r.correct}</b> pravilnih od <b>${r.reps}</b> ponovitev</p>`}
+      ${r.tips && r.tips.length ? `<div class="tips"><b>Popravi:</b>${r.tips.slice(0, 3).map((t) => `<div>⚠️ ${t.m} <small>(${t.n}×)</small></div>`).join('')}</div>` : ''}
+      ${r.recUrl ? `<video src="${r.recUrl}" controls playsinline class="replay"></video><a class="btn ghost" download="fitpro-${ex.id}.webm" href="${r.recUrl}">💾 Shrani posnetek</a>` : ''}
+      <button class="btn primary big" data-ok>Nadaljuj</button></div></div>`;
+    ov.classList.add('show');
+    if (good) confetti();
+    $('[data-ok]', ov).onclick = () => { ov.classList.remove('show'); ov.innerHTML = ''; resolve(); };
+  });
+}
+function timerScreen(sec, ex) {
+  return new Promise((resolve) => {
+    const ov = $('#overlay');
+    ov.innerHTML = `<div class="sheet"><div class="sheet-body"><h2>${ex.name}</h2><div class="anim-box"><div class="anim" data-anim="${ex.id}"></div><div class="anim-label"></div></div><div class="timer-big">${sec}</div><button class="btn ghost" data-stop>Končaj</button></div></div>`;
+    ov.classList.add('show'); mountAnims(ov);
+    let left = sec;
+    const iv = setInterval(() => {
+      left--; $('.timer-big', ov).textContent = left;
+      if (left <= 3 && left > 0) { speak(String(left), true); vibrate(30); }
+      if (left <= 0) done();
+    }, 1000);
+    const done = () => { clearInterval(iv); stopAnims(); speak('Konec', true); ov.classList.remove('show'); ov.innerHTML = ''; resolve(); };
+    $('[data-stop]', ov).onclick = done;
+  });
+}
+function restScreen(nextIt, sec) {
+  const ex = byId[nextIt.id];
+  app.innerHTML = `<main class="page session rest-screen"><h2 class="center muted">Počitek</h2>
+    <div class="rest-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" id="rr"/></svg><b id="rt">${sec}</b></div>
+    <div class="rest-btns"><button class="btn ghost" data-r="15">+15 s</button><button class="btn primary" data-r="skip">Preskoči</button></div>
+    <section class="card next"><small class="muted">NASLEDNJE</small><div class="item"><div class="thumb">${staticThumb(ex)}</div><div><b>${ex.name}</b><small>${nextIt.sec ? nextIt.sec + ' s' : nextIt.reps + ' ponovitev'}</small></div></div></section></main>`;
+  let total = sec, left = sec;
+  const C = 2 * Math.PI * 44;
+  const upd = () => { $('#rt').textContent = left; $('#rr').style.strokeDasharray = C; $('#rr').style.strokeDashoffset = C * (1 - left / total); };
+  upd();
+  const iv = setInterval(() => { left--; if (left <= 3 && left > 0) vibrate(25); if (left <= 0) { end(); return; } upd(); }, 1000);
+  const end = () => { clearInterval(iv); if (location.hash === '#session') routes.session(); };
+  app.onclick = (e) => { const r = e.target.closest('[data-r]')?.dataset.r; if (r === 'skip') end(); if (r === '15') { left += 15; total += 15; upd(); } };
+  const onHash = () => { clearInterval(iv); window.removeEventListener('hashchange', onHash); };
+  window.addEventListener('hashchange', onHash);
+}
+async function finishSession() {
+  const s = S; S = null;
+  const dur = Math.round((Date.now() - s.start) / 1000);
+  let correct = 0, total = 0, verifiedSets = 0, allSets = 0, kcal = 0;
+  for (const r of s.results) {
+    const ex = byId[r.id];
+    for (const st of r.sets) {
+      allSets++; if (st.verified) verifiedSets++;
+      correct += st.correct || 0; if (st.verified && st.reps) total += st.reps;
+      const secs = st.sec || (st.reps || 0) * 3;
+      kcal += ex.met * state.profile.weight * (secs / 3600) * 1.15;
+    }
+  }
+  if (!allSets) { go('home'); return; }
+  const holdScore = s.results.flatMap((r) => r.sets).filter((x) => x.verified && x.sec).map((x) => x.score);
+  const score = total ? Math.round((correct / total) * 100) : holdScore.length ? Math.round(holdScore.reduce((a, b) => a + b, 0) / holdScore.length) : 0;
+  const verified = verifiedSets > 0;
+  const entry = { date: today(), ts: Date.now(), programId: s.programId, day: s.day, title: s.title, durationSec: dur, kcal: Math.round(kcal), verified, correctReps: correct, totalReps: total, score, exercises: s.results.filter((r) => r.sets.length) };
+  state.history.push(entry);
+  const xp = 50 + correct * 2 + verifiedSets * 5;
+  state.xp += xp;
+  if (s.programId && state.activeProgram?.id === s.programId) {
+    state.activeProgram.done[s.day] = true;
+    const prog = programById[s.programId];
+    const workDays = [...Array(prog.days).keys()].filter((d) => !prog.day(d).rest);
+    if (workDays.every((d) => state.activeProgram.done[d]) || s.day >= prog.days - 1) {
+      if (prog.days >= 90) state.badges._c90 = today(); else state.badges._c30 = today();
+      toast(`👑 Program »${prog.name}« zaključen!`, 4000);
+    }
+  }
+  // odklep družbenih omrežij
+  const B = state.blocker;
+  let unlockMsg = '';
+  if (B.enabled) {
+    const holdSec = s.results.flatMap((r) => r.sets).filter((x) => x.verified && x.sec).reduce((t, x) => t + x.sec, 0);
+    // ponovitve s kamero ALI (za vaje drže) sekunde pravilne drže: 1 ponovitev = 2 s
+    const pass = score >= B.minScore && (correct >= B.minCorrectReps || (!total && holdSec >= B.minCorrectReps * 2));
+    if (pass) {
+      const now = Date.now();
+      if (B.mode === 'day') { const e = new Date(); e.setHours(23, 59, 59, 0); B.unlockedUntil = e.getTime(); }
+      else B.unlockedUntil = Math.max(now, B.unlockedUntil) + B.minutes * 60000;
+      await syncBlocker();
+      unlockMsg = `<div class="unlock ok">🔓 Družbena omrežja odklenjena do <b>${fmtTime(B.unlockedUntil)}</b></div>`;
+    } else {
+      unlockMsg = `<div class="unlock no">🔒 Za odklep potrebuješ vsaj <b>${B.minCorrectReps}</b> pravilnih ponovitev (preverjenih s kamero) in ${B.minScore}% tehniko. Ta trening: ${correct} pravilnih, ${score}%.</div>`;
+    }
+  }
+  save();
+  app.innerHTML = `<main class="page finish">
+    <div class="trophy">🏆</div><h1 class="center">Trening opravljen!</h1><p class="center muted">${esc(s.title)}</p>
+    <div class="fin-grid"><div><b>${Math.floor(dur / 60)}:${String(dur % 60).padStart(2, '0')}</b><small>čas</small></div><div><b>${Math.round(kcal)}</b><small>kcal</small></div>
+      <div><b>${correct}</b><small>pravilnih ponovitev</small></div><div><b>${verified ? score + '%' : '–'}</b><small>tehnika</small></div></div>
+    <div class="xp-gain">+${xp} XP</div>
+    ${verified ? '<div class="verified">🤖 Trening preverjen z AI</div>' : '<div class="unverified">Trening ni bil preverjen s kamero</div>'}
+    ${unlockMsg}
+    <button class="btn primary big" onclick="location.hash='home'">Domov</button>
+    <button class="btn ghost" data-share>📤 Deli rezultat</button></main>`;
+  confetti(); speak('Trening opravljen! Bravo!', true);
+  setTimeout(announceBadges, 1200);
+  $('[data-share]').onclick = async () => {
+    const text = `Pravkar sem opravil trening »${s.title}« v FitPro AI 💪 ${correct} pravilnih ponovitev, ${score}% tehnika, ${Math.round(kcal)} kcal. 🔥 Niz: ${streak()} dni`;
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('Kopirano v odložišče'); } } catch { /* */ }
+  };
+}
+
+// ================= SKENER OPREME =================
+routes.scan = () => {
+  app.innerHTML = shell('scan', `
+    <header class="ph"><h1>📸 Skener opreme</h1></header>
+    <p class="muted">Usmeri kamero v fitnes opremo (ročke, palica, drog, klop, kolo …) in jo poslikaj. AI jo prepozna in predlaga vaje.</p>
+    <div class="scan-box"><video playsinline muted autoplay id="sv"></video><div class="scan-frame"></div><canvas id="sc" hidden></canvas><img id="si" hidden></div>
+    <div class="scan-btns"><label class="btn ghost">🖼 Galerija<input type="file" accept="image/*" id="sf" hidden></label><button class="btn primary big" id="shot">📸 Poslikaj</button></div>
+    <div id="scan-res"></div>`);
+  let stream = null;
+  const v = $('#sv');
+  navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then((s) => { stream = s; v.srcObject = s; }).catch(() => { $('.scan-box').classList.add('nocam'); });
+  const stop = () => stream && stream.getTracks().forEach((t) => t.stop());
+  const onHash = () => { stop(); window.removeEventListener('hashchange', onHash); };
+  window.addEventListener('hashchange', onHash);
+  const analyze = async (src) => {
+    const res = $('#scan-res');
+    res.innerHTML = `<div class="card center"><div class="spinner"></div><p id="sp">Analiziram sliko…</p></div>`;
+    try {
+      const { classifyImage } = await import('./scanner.js');
+      const out = await classifyImage(src, (p) => { const el = $('#sp'); if (el) el.textContent = `Prenašam AI model (samo prvič)… ${Math.round(p * 100)} %`; });
+      state.badges._scan = today(); save(); announceBadges();
+      if (!res.isConnected) return;
+      showScanResult(out);
+    } catch (e) { if (!res.isConnected) return; res.innerHTML = `<div class="card"><p>⚠️ ${esc(e.message)}</p>${manualEq([])}<div id="scan-ex"></div></div>`; bindScan([]); }
+  };
+  $('#shot').onclick = () => {
+    if (!v.videoWidth) { toast('Kamera ni na voljo – izberi sliko iz galerije'); return; }
+    const c = $('#sc'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+    $('.scan-box').classList.add('frozen'); const img = $('#si'); img.src = c.toDataURL('image/jpeg', 0.85); img.hidden = false;
+    vibrate(30); analyze(c);
+  };
+  $('#sf').onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = $('#si'); img.onload = () => { $('.scan-box').classList.add('frozen'); img.hidden = false; analyze(img); };
+    img.src = URL.createObjectURL(f);
+  };
+};
+function manualEq(sel) {
+  return `<h3>Izberi/popravi opremo</h3><div class="eq-grid small">${Object.entries(EQUIPMENT).filter(([k]) => !['none'].includes(k)).map(([k, v]) => `<button class="eq ${sel.includes(k) ? 'on' : ''}" data-seq="${k}"><span>${v.icon}</span>${v.name}</button>`).join('')}</div>`;
+}
+function showScanResult(out) {
+  const sel = out.found.map((f) => f.eq);
+  $('#scan-res').innerHTML = `<section class="card">
+    ${out.found.length ? `<h3>✅ Prepoznano</h3><div class="found">${out.found.map((f) => `<div class="found-it"><span>${EQUIPMENT[f.eq].icon}</span><b>${EQUIPMENT[f.eq].name}</b><small>${Math.round(f.score * 100)} %</small></div>`).join('')}</div>`
+    : `<h3>🤔 Opreme nisem prepoznal</h3><p class="muted small">Videl sem: ${out.raw.slice(0, 3).map((r) => esc(r.label)).join(', ')}. Poskusi z boljšo svetlobo ali izberi ročno.</p>`}
+    ${manualEq(sel)}
+    <div id="scan-ex"></div></section>`;
+  bindScan(sel);
+}
+function bindScan(sel) {
+  const render = () => {
+    const exs = EXERCISES.filter((e) => e.eq.length && e.eq.every((q) => sel.includes(q) || state.equipment.includes(q)) && e.eq.some((q) => sel.includes(q)));
+    $('#scan-ex').innerHTML = sel.length ? `<h3>Vaje za to opremo (${exs.length})</h3>${exs.length ? itemList(exs.map((e) => ({ id: e.id, sets: 3, reps: 12, sec: e.type === 'time' ? 60 : 0 }))) : '<p class="muted">Za to kombinacijo še ni vaj.</p>'}
+      <button class="btn primary" data-sact="save">💾 Dodaj v mojo opremo</button>${exs.length ? '<button class="btn ghost" data-sact="go">▶ Začni trening s to opremo</button>' : ''}` : '';
+  };
+  render();
+  $('#scan-res').onclick = (e) => {
+    const b = e.target.closest('[data-seq]');
+    if (b) { const k = b.dataset.seq, i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else sel.push(k); b.classList.toggle('on'); render(); return; }
+    const a = e.target.closest('[data-sact]')?.dataset.sact;
+    if (a === 'save') { for (const k of sel) if (!state.equipment.includes(k)) state.equipment.push(k); save(); toast('Oprema shranjena ✅ Programi se prilagodijo.'); }
+    if (a === 'go') { for (const k of sel) if (!state.equipment.includes(k)) state.equipment.push(k); save(); startSession({ title: 'Trening: ' + sel.map((k) => EQUIPMENT[k].name).join(' + '), items: quickWorkout(sel, 20) }); }
+  };
+}
+
+// ================= NAPREDEK =================
+routes.progress = () => {
+  const H = state.history, li = levelInfo();
+  const mins = Math.round(H.reduce((t, h) => t + h.durationSec, 0) / 60), kcal = H.reduce((t, h) => t + (h.kcal || 0), 0);
+  const days = [...Array(14)].map((_, i) => addDays(today(), i - 13));
+  const perDay = days.map((d) => Math.round(H.filter((h) => h.date === d).reduce((t, h) => t + h.durationSec, 0) / 60));
+  const maxD = Math.max(10, ...perDay);
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+  const doneDays = new Set(H.map((h) => h.date));
+  const W = state.weights.slice(-20);
+  let wChart = '<p class="muted small">Vpiši težo za graf.</p>';
+  if (W.length >= 2) {
+    const ks = W.map((w) => w.kg), mn = Math.min(...ks) - 1, mx = Math.max(...ks) + 1;
+    const pts = W.map((w, i) => [10 + (i / (W.length - 1)) * 280, 90 - ((w.kg - mn) / (mx - mn)) * 75]);
+    wChart = `<svg viewBox="0 0 300 100" class="wchart"><polyline points="${pts.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#c6ff3d" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#c6ff3d"/>${i === pts.length - 1 || i === 0 ? `<text x="${p[0]}" y="${p[1] - 8}" fill="#aab" font-size="10" text-anchor="middle">${W[i].kg}</text>` : ''}`).join('')}</svg>
+      <p class="muted small">Sprememba: <b>${(W[W.length - 1].kg - W[0].kg > 0 ? '+' : '') + (W[W.length - 1].kg - W[0].kg).toFixed(1)} kg</b></p>`;
+  }
+  app.innerHTML = shell('progress', `
+    <header class="ph"><h1>Napredek</h1></header>
+    <section class="card level"><div class="lv-badge">${li.lvl}</div><div><b>${li.title}</b><div class="xpbar"><i style="width:${li.pct * 100}%"></i></div><small class="muted">${state.xp} XP · še ${li.toNext} XP do naslednjega nivoja</small></div></section>
+    <div class="tiles"><div><b>${H.length}</b><small>treningov</small></div><div><b>${totalCorrect()}</b><small>AI ponovitev</small></div><div><b>${mins}</b><small>minut</small></div><div><b>${kcal}</b><small>kcal</small></div><div><b>🔥 ${streak()}</b><small>trenutni niz</small></div><div><b>${bestStreak()}</b><small>najdaljši niz</small></div></div>
+    <section class="card"><h3>Zadnjih 14 dni (min)</h3><div class="bars">${perDay.map((v, i) => `<div class="b"><i style="height:${(v / maxD) * 100}%"></i><small>${new Date(days[i] + 'T12:00').getDate()}</small></div>`).join('')}</div></section>
+    <section class="card"><h3>${now.toLocaleDateString('sl-SI', { month: 'long', year: 'numeric' })}</h3><div class="cal">${['P', 'T', 'S', 'Č', 'P', 'S', 'N'].map((d) => `<small>${d}</small>`).join('')}${'<span></span>'.repeat(first)}${[...Array(nd)].map((_, i) => { const d = today(new Date(y, m, i + 1)); return `<span class="${doneDays.has(d) ? 'on' : ''} ${d === today() ? 'today' : ''}">${i + 1}</span>`; }).join('')}</div></section>
+    <section class="card"><div class="card-h"><h3>⚖️ Teža</h3></div>${wChart}<div class="inline"><input type="number" step="0.1" id="wkg" placeholder="kg" value="${state.profile.weight}"><button class="btn primary" id="wadd">Vpiši</button></div></section>
+    <section class="card"><h3>🏅 Dosežki (${BADGES.filter((b) => state.badges[b.id]).length}/${BADGES.length})</h3><div class="badges">${BADGES.map((b) => `<div class="badge ${state.badges[b.id] ? 'on' : ''}" title="${b.desc}"><span>${b.icon}</span><b>${b.name}</b><small>${b.desc}</small></div>`).join('')}</div></section>
+    <section class="card"><h3>🏆 Osebni rekordi</h3>${Object.keys(state.prs).length ? Object.entries(state.prs).map(([id, v]) => `<div class="pr-row"><span>${byId[id]?.name || id}</span><b>${v} ${byId[id]?.type === 'time' ? 's' : '×'}</b></div>`).join('') : '<p class="muted small">Še ni rekordov.</p>'}</section>
+    <section class="card"><h3>Zgodovina</h3>${H.length ? H.slice().reverse().slice(0, 30).map((h) => `<div class="hist"><div><b>${esc(h.title)}</b><small>${fmtDate(h.date)} · ${Math.round(h.durationSec / 60)} min · ${h.kcal} kcal</small></div>${h.verified ? `<span class="ai">${h.score}%</span>` : '<span class="muted small">ročno</span>'}</div>`).join('') : '<p class="muted small">Še ni treningov. Začni danes! 💪</p>'}</section>`);
+  $('#wadd').onclick = () => {
+    const kg = parseFloat($('#wkg').value); if (!kg) return;
+    const ex = state.weights.find((w) => w.date === today());
+    if (ex) ex.kg = kg; else state.weights.push({ date: today(), kg });
+    state.profile.weight = kg; save(); announceBadges(); routes.progress();
+  };
+};
+
+// ================= BLOKADA DRUŽBENIH OMREŽIJ =================
+async function syncBlocker() {
+  const B = state.blocker;
+  try { await AppBlocker.configure({ enabled: !!B.enabled, packages: B.apps, unlockedUntil: B.unlockedUntil || 0 }); } catch (e) { console.warn(e); }
+}
+routes.blocker = async () => {
+  const B = state.blocker;
+  let acc = false, apps = [];
+  try { acc = (await AppBlocker.isAccessibilityEnabled()).enabled; } catch { /* */ }
+  const unlocked = B.unlockedUntil > Date.now();
+  app.innerHTML = shell('blocker', `
+    <header class="ph"><h1>🔒 Blokada omrežij</h1></header>
+    <section class="card lock-hero ${B.enabled ? (unlocked ? 'open' : 'locked') : ''}">
+      <div class="lock-ic">${!B.enabled ? '📱' : unlocked ? '🔓' : '🔒'}</div>
+      <h2>${!B.enabled ? 'Blokada je izklopljena' : unlocked ? 'Odklenjeno' : 'Zaklenjeno'}</h2>
+      <p class="muted">${!B.enabled ? 'Vklopi in izbrane aplikacije se odklenejo šele po pravilno opravljenem treningu.' : unlocked ? `Aplikacije lahko uporabljaš do <b>${fmtTime(B.unlockedUntil)}</b> <span id="cd"></span>` : `Opravi trening z vsaj <b>${B.minCorrectReps}</b> pravilnimi ponovitvami (preverjeno s kamero) in ${B.minScore}% tehniko.`}</p>
+      ${B.enabled && !unlocked ? '<a href="#home" class="btn primary">▶ Na trening</a>' : ''}
+    </section>
+    <div class="toggle-row card"><div><b>Vklopi blokado</b><small class="muted">Blokira izbrane aplikacije</small></div><label class="switch"><input type="checkbox" id="ben" ${B.enabled ? 'checked' : ''}><i></i></label></div>
+    ${isNative ? `<section class="card perm ${acc ? 'ok' : ''}"><b>${acc ? '✅ Dovoljenje za dostopnost je vklopljeno' : '⚠️ Potrebno je dovoljenje za dostopnost'}</b>
+      <p class="muted small">FitPro AI uporablja storitev dostopnosti samo za zaznavanje, katera aplikacija se odpre, da lahko zaklene izbrana omrežja. Ne bere vsebine zaslona in ne pošilja podatkov nikamor.</p>
+      ${acc ? '' : '<button class="btn primary" id="bacc">Odpri nastavitve → FitPro AI → Vklopi</button>'}</section>` : '<section class="card perm"><p class="muted small">ℹ️ Blokada deluje v Android aplikaciji. V brskalniku je prikazan samo predogled.</p></section>'}
+    <section class="card"><h3>Pravila odklepa</h3>
+      <div class="seg" id="bmode"><button data-v="minutes" class="${B.mode === 'minutes' ? 'on' : ''}">Čas za trening</button><button data-v="day" class="${B.mode === 'day' ? 'on' : ''}">Do konca dneva</button></div>
+      ${B.mode === 'minutes' ? `<label class="field">Minut odklepa na trening <b id="bmv">${B.minutes}</b><input type="range" min="15" max="240" step="15" value="${B.minutes}" id="bmin"></label>` : ''}
+      <label class="field">Najmanj pravilnih ponovitev <b id="brv">${B.minCorrectReps}</b><input type="range" min="5" max="100" step="5" value="${B.minCorrectReps}" id="breps"></label>
+      <label class="field">Najmanjša ocena tehnike <b id="bsv">${B.minScore}%</b><input type="range" min="50" max="100" step="5" value="${B.minScore}" id="bscore"></label>
+    </section>
+    <section class="card"><h3>Aplikacije za blokado</h3><div id="apps"><div class="spinner"></div></div></section>`);
+  try { apps = (await AppBlocker.getInstalledApps()).apps || []; } catch { apps = []; }
+  apps.sort((a, b) => (SOCIAL_PACKAGES.includes(b.packageName) - SOCIAL_PACKAGES.includes(a.packageName)) || a.label.localeCompare(b.label));
+  if (!B.apps.length) { B.apps = apps.filter((a) => SOCIAL_PACKAGES.includes(a.packageName)).map((a) => a.packageName); save(); }
+  const appsEl = $('#apps');
+  if (appsEl) appsEl.innerHTML = apps.map((a) => `<label class="app-row"><span class="app-ic">${a.icon ? `<img src="data:image/png;base64,${a.icon}">` : '📱'}</span><span>${esc(a.label)}${SOCIAL_PACKAGES.includes(a.packageName) ? ' <small class="pill">družbeno</small>' : ''}</span><input type="checkbox" data-pkg="${a.packageName}" ${B.apps.includes(a.packageName) ? 'checked' : ''}></label>`).join('') || '<p class="muted">Ni aplikacij.</p>';
+  if (unlocked) {
+    const tick = () => { const el = $('#cd'); if (!el) return; const s = Math.max(0, Math.round((B.unlockedUntil - Date.now()) / 1000)); el.textContent = `(še ${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}min)`; setTimeout(tick, 30000); };
+    tick();
+  }
+  const upd = async () => { save(); await syncBlocker(); };
+  $('#ben').onchange = async (e) => {
+    B.enabled = e.target.checked;
+    if (B.enabled && isNative && !acc) { toast('Vklopi še dovoljenje za dostopnost'); }
+    await upd(); announceBadges(); routes.blocker();
+  };
+  $('#bacc') && ($('#bacc').onclick = () => AppBlocker.openAccessibilitySettings());
+  $('#bmode').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; B.mode = b.dataset.v; await upd(); routes.blocker(); };
+  $('#bmin') && ($('#bmin').oninput = (e) => { B.minutes = +e.target.value; $('#bmv').textContent = B.minutes; save(); });
+  $('#breps').oninput = (e) => { B.minCorrectReps = +e.target.value; $('#brv').textContent = B.minCorrectReps; save(); };
+  $('#bscore').oninput = (e) => { B.minScore = +e.target.value; $('#bsv').textContent = B.minScore + '%'; save(); };
+  appsEl && (appsEl.onchange = async (e) => {
+    const p = e.target.dataset.pkg; if (!p) return;
+    if (e.target.checked) { if (!B.apps.includes(p)) B.apps.push(p); } else B.apps = B.apps.filter((x) => x !== p);
+    await upd();
+  });
+};
+
+// ================= PROFIL / NASTAVITVE =================
+routes.profile = () => {
+  const p = state.profile, st = state.settings;
+  app.innerHTML = shell('home', `
+    <header class="ph"><a href="#home" class="icon-btn">‹</a><h1>Profil in nastavitve</h1></header>
+    <section class="card"><h3>Profil</h3>
+      <label class="field">Ime<input id="p-name" value="${esc(p.name)}"></label>
+      <div class="row3"><label class="field">Starost<input id="p-age" type="number" value="${p.age}"></label><label class="field">Višina<input id="p-height" type="number" value="${p.height}"></label><label class="field">Teža<input id="p-weight" type="number" value="${p.weight}"></label></div>
+      <label class="field">Cilj<select id="p-goal"><option value="lose" ${p.goal === 'lose' ? 'selected' : ''}>Hujšanje</option><option value="muscle" ${p.goal === 'muscle' ? 'selected' : ''}>Mišična masa</option><option value="fit" ${p.goal === 'fit' ? 'selected' : ''}>Biti v formi</option></select></label>
+      <label class="field">Raven<select id="p-level"><option value="1" ${p.level == 1 ? 'selected' : ''}>Začetnik</option><option value="2" ${p.level == 2 ? 'selected' : ''}>Srednji</option><option value="3" ${p.level == 3 ? 'selected' : ''}>Napreden</option></select></label>
+      <label class="field">Dni na teden<select id="p-days">${[2, 3, 4, 5, 6].map((n) => `<option ${p.daysPerWeek === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    </section>
+    <section class="card"><h3>Moja oprema</h3>${eqPicker(state.equipment)}</section>
+    <section class="card"><h3>Nastavitve</h3>
+      <div class="toggle-row"><span>🔊 Glasovni trener</span><label class="switch"><input type="checkbox" id="s-voice" ${st.voice ? 'checked' : ''}><i></i></label></div>
+      <div class="toggle-row"><span>📳 Vibracija</span><label class="switch"><input type="checkbox" id="s-vib" ${st.vibrate ? 'checked' : ''}><i></i></label></div>
+      <div class="toggle-row"><span>⏺ Samodejno snemaj serije</span><label class="switch"><input type="checkbox" id="s-rec" ${st.record ? 'checked' : ''}><i></i></label></div>
+      <label class="field">Privzeti počitek (s)<input id="s-rest" type="number" value="${st.restSec}"></label>
+      <label class="field">⏰ Dnevni opomnik<input id="s-rem" type="time" value="${st.reminder || ''}"></label>
+    </section>
+    <button class="btn primary big" id="psave">Shrani</button>
+    <button class="btn link danger" id="preset">Izbriši vse podatke</button>
+    <p class="muted small center">FitPro AI v1.0 · Vsi podatki ostanejo na tvoji napravi.</p>`);
+  app.onclick = (e) => { const eq = e.target.closest('[data-eq]'); if (eq) { toggleEq(eq.dataset.eq); eq.classList.toggle('on'); } };
+  $('#psave').onclick = async () => {
+    Object.assign(p, { name: $('#p-name').value.trim(), age: +$('#p-age').value, height: +$('#p-height').value, weight: +$('#p-weight').value, goal: $('#p-goal').value, level: +$('#p-level').value, daysPerWeek: +$('#p-days').value });
+    Object.assign(st, { voice: $('#s-voice').checked, vibrate: $('#s-vib').checked, record: $('#s-rec').checked, restSec: +$('#s-rest').value || 45, reminder: $('#s-rem').value || null });
+    save();
+    if (isNative) { const ok = await scheduleReminder(st.reminder); if (st.reminder && !ok) toast('Obvestila niso dovoljena'); }
+    toast('Shranjeno ✅');
+  };
+  $('#preset').onclick = () => { if (confirm('Res izbrišem vse podatke? Tega ni mogoče razveljaviti.')) resetAll(); };
+};
+
+// ================= ZAGON =================
+route();
+syncBlocker();
