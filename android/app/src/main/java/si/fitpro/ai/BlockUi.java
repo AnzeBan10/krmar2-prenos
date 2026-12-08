@@ -57,7 +57,7 @@ public final class BlockUi {
         root.addView(title);
 
         TextView msg = new TextView(c);
-        msg.setText("Najprej opravi trening s pravilno tehniko (preverjeno s kamero). 💪\nPotem se družbena omrežja odklenejo.");
+        msg.setText("Najprej opravi današnji trening s pravilno tehniko (preverjeno s kamero). 💪\nNa dan počitka zadostuje kratek izziv, npr. 50 sklec.");
         msg.setTextColor(Color.parseColor("#8A93A6"));
         msg.setTextSize(16);
         msg.setGravity(Gravity.CENTER);

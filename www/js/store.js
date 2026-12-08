@@ -18,7 +18,7 @@ const DEFAULT = {
   saved: [], // shranjeni lastni treningi
   loadLog: {}, // exId -> [{date, kg, reps, target}]
   settings: { voice: true, vibrate: true, reminder: null, frontCam: true, record: false, restSec: 45 },
-  blocker: { enabled: false, apps: [], mode: 'minutes', minutes: 60, minCorrectReps: 20, minScore: 70, unlockedUntil: 0 },
+  blocker: { enabled: false, apps: [], mode: 'minutes', minutes: 60, minCorrectReps: 20, minScore: 70, unlockedUntil: 0, restEx: 'pushup', restCount: 50, restProg: { date: '', count: 0 }, sick: { month: '', used: 0 } },
 };
 
 function merge(def, val) {

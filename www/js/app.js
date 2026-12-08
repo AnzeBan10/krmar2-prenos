@@ -153,7 +153,7 @@ routes.home = () => {
         <div class="thumbs">${tp.plan.items.slice(0, 5).map((i) => `<div class="thumb">${staticThumb(byId[i.id])}</div>`).join('')}</div>
         ${tp.done ? '<div class="done-badge">✅ Današnji trening opravljen</div><button class="btn ghost" data-act="today">Ponovi trening</button>' : '<button class="btn primary big" data-act="today">▶ Začni današnji trening</button>'}`}
     </section>` : `<section class="card"><h2>Izberi program</h2><p class="muted">Začni 90-dnevni izziv ali kateri drug program.</p><a class="btn primary" href="#programs">Programi</a></section>`}
-    ${state.blocker.enabled ? `<a href="#blocker" class="card lock-chip ${unlocked ? 'open' : ''}"><span>${unlocked ? '🔓' : '🔒'}</span><div><b>${unlocked ? 'Družbena omrežja odklenjena' : 'Družbena omrežja zaklenjena'}</b><small>${unlocked ? 'do ' + fmtTime(state.blocker.unlockedUntil) : 'Opravi trening s pravilno tehniko za odklep'}</small></div></a>` : ''}
+    ${state.blocker.enabled ? `<a href="#blocker" class="card lock-chip ${unlocked ? 'open' : ''}"><span>${unlocked ? '🔓' : '🔒'}</span><div><b>${unlocked ? 'Družbena omrežja odklenjena' : 'Družbena omrežja zaklenjena'}</b><small>${unlocked ? 'do ' + fmtTime(state.blocker.unlockedUntil) : isRestDay() ? `Dan počitka: ${state.blocker.restCount} ${REST_TASKS[state.blocker.restEx]} za odklep` : 'Opravi trening s pravilno tehniko za odklep'}</small></div></a>` : ''}
     <div class="quick">
       <a class="qa" href="#build"><span>🛠️</span>Sestavi trening<small>prsi, roke, noge …</small></a>
       <a class="qa" href="#scan"><span>📸</span>Skeniraj opremo<small>vaje zanjo</small></a>
@@ -596,10 +596,7 @@ async function finishSession() {
     // ponovitve s kamero ALI (za vaje drže) sekunde pravilne drže: 1 ponovitev = 2 s
     const pass = score >= B.minScore && (correct >= B.minCorrectReps || (!total && holdSec >= B.minCorrectReps * 2));
     if (pass) {
-      const now = Date.now();
-      if (B.mode === 'day') { const e = new Date(); e.setHours(23, 59, 59, 0); B.unlockedUntil = e.getTime(); }
-      else B.unlockedUntil = Math.max(now, B.unlockedUntil) + B.minutes * 60000;
-      await syncBlocker();
+      await grantUnlock();
       unlockMsg = `<div class="unlock ok">🔓 Družbena omrežja odklenjena do <b>${fmtTime(B.unlockedUntil)}</b></div>`;
     } else {
       unlockMsg = `<div class="unlock no">🔒 Za odklep potrebuješ vsaj <b>${B.minCorrectReps}</b> pravilnih ponovitev (preverjenih s kamero) in ${B.minScore}% tehniko. Ta trening: ${correct} pravilnih, ${score}%.</div>`;
@@ -725,6 +722,19 @@ routes.progress = () => {
 };
 
 // ================= BLOKADA DRUŽBENIH OMREŽIJ =================
+const SICK_MAX = 5;
+const REST_TASKS = { pushup: 'sklec', squat: 'počepov', jumping_jack: 'poskokov (jumping jacks)', crunch: 'trebušnjakov', lunge: 'izpadnih korakov' };
+const monthKey = () => today().slice(0, 7);
+const sickLeft = () => { const k = state.blocker.sick || {}; return SICK_MAX - (k.month === monthKey() ? k.used : 0); };
+const isLocked = () => state.blocker.enabled && !(state.blocker.unlockedUntil > Date.now());
+function isRestDay() { const tp = todayPlan(); return !!(tp && tp.plan && tp.plan.rest && !tp.finished); }
+async function grantUnlock(untilEndOfDay = false) {
+  const B = state.blocker, now = Date.now();
+  if (untilEndOfDay || B.mode === 'day') { const e = new Date(); e.setHours(23, 59, 59, 0); B.unlockedUntil = Math.max(B.unlockedUntil, e.getTime()); }
+  else B.unlockedUntil = Math.max(now, B.unlockedUntil) + B.minutes * 60000;
+  save(); await syncBlocker();
+}
+
 async function syncBlocker() {
   const B = state.blocker;
   try { await AppBlocker.configure({ enabled: !!B.enabled, packages: B.apps, unlockedUntil: B.unlockedUntil || 0 }); } catch (e) { console.warn(e); }
@@ -736,14 +746,19 @@ routes.blocker = async () => {
   const acc = P.enabled;
   const ready = !isNative || acc || (P.usage && P.overlay);
   const unlocked = B.unlockedUntil > Date.now();
+  const locked = B.enabled && !unlocked, rest = isRestDay();
+  const restDone = B.restProg?.date === today() ? B.restProg.count : 0;
   app.innerHTML = shell('blocker', `
     <header class="ph"><h1>🔒 Blokada omrežij</h1></header>
     <section class="card lock-hero ${B.enabled ? (unlocked ? 'open' : 'locked') : ''}">
       <div class="lock-ic">${!B.enabled ? '📱' : unlocked ? '🔓' : '🔒'}</div>
       <h2>${!B.enabled ? 'Blokada je izklopljena' : unlocked ? 'Odklenjeno' : 'Zaklenjeno'}</h2>
-      <p class="muted">${!B.enabled ? 'Vklopi in izbrane aplikacije se odklenejo šele po pravilno opravljenem treningu.' : unlocked ? `Aplikacije lahko uporabljaš do <b>${fmtTime(B.unlockedUntil)}</b> <span id="cd"></span>` : `Opravi trening z vsaj <b>${B.minCorrectReps}</b> pravilnimi ponovitvami (preverjeno s kamero) in ${B.minScore}% tehniko.`}</p>
-      ${B.enabled && !unlocked ? '<a href="#home" class="btn primary">▶ Na trening</a>' : ''}
+      <p class="muted">${!B.enabled ? 'Vklopi in izbrane aplikacije se odklenejo šele po pravilno opravljenem treningu.' : unlocked ? `Aplikacije lahko uporabljaš do <b>${fmtTime(B.unlockedUntil)}</b> <span id="cd"></span>` : rest ? `Danes je <b>dan počitka</b> 😌 Za odklep naredi <b>${B.restCount} ${REST_TASKS[B.restEx]}</b> (preverjeno s kamero, lahko v več serijah).` : `Opravi današnji trening z vsaj <b>${B.minCorrectReps}</b> pravilnimi ponovitvami (preverjeno s kamero) in ${B.minScore}% tehniko.`}</p>
+      ${locked && rest ? `<div class="rest-prog"><div class="bar"><i style="width:${Math.min(100, (restDone / B.restCount) * 100)}%"></i></div><small>${restDone} / ${B.restCount} ${REST_TASKS[B.restEx]}</small></div><button class="btn primary big" id="brest">🤖 Naredi ${B.restCount - restDone} ${REST_TASKS[B.restEx]} z AI</button>` : ''}
+      ${locked && !rest ? '<a href="#home" class="btn primary">▶ Na trening</a>' : ''}
+      ${locked ? `<button class="btn ghost" id="bsick" ${sickLeft() <= 0 ? 'disabled' : ''}>🤒 Bolan sem – odkleni danes (še ${sickLeft()}/${SICK_MAX} ta mesec)</button>` : ''}
     </section>
+    ${locked ? '<p class="muted small center">🔒 Med zaklepom blokade ni mogoče izklopiti ali omiliti pravil. Spremembe so možne, ko je odklenjeno.</p>' : ''}
     <div class="toggle-row card"><div><b>Vklopi blokado</b><small class="muted">Blokira izbrane aplikacije</small></div><label class="switch"><input type="checkbox" id="ben" ${B.enabled ? 'checked' : ''}><i></i></label></div>
     ${isNative ? `<section class="card perm ${ready ? 'ok' : ''}">
       <b>${ready ? '✅ Blokada ima vsa dovoljenja' : '⚠️ Blokada potrebuje 2 dovoljenji'}</b>
@@ -759,6 +774,11 @@ routes.blocker = async () => {
       ${B.mode === 'minutes' ? `<label class="field">Minut odklepa na trening <b id="bmv">${B.minutes}</b><input type="range" min="15" max="240" step="15" value="${B.minutes}" id="bmin"></label>` : ''}
       <label class="field">Najmanj pravilnih ponovitev <b id="brv">${B.minCorrectReps}</b><input type="range" min="5" max="100" step="5" value="${B.minCorrectReps}" id="breps"></label>
       <label class="field">Najmanjša ocena tehnike <b id="bsv">${B.minScore}%</b><input type="range" min="50" max="100" step="5" value="${B.minScore}" id="bscore"></label>
+      <h3 style="margin-top:14px">Dan počitka 😌</h3>
+      <p class="muted small">Na dneve počitka v tvojem programu zadostuje kratek izziv.</p>
+      <div class="row2"><label class="field">Vaja<select id="brex">${Object.entries(REST_TASKS).map(([k, v]) => `<option value="${k}" ${B.restEx === k ? 'selected' : ''}>${byId[k].name}</option>`).join('')}</select></label>
+      <label class="field">Število <b id="brcv">${B.restCount}</b><input type="range" min="10" max="150" step="5" value="${B.restCount}" id="brc"></label></div>
+      <p class="muted small">🤒 Bolniški odklep: največ ${SICK_MAX}-krat na mesec (ta mesec še ${sickLeft()}).</p>
     </section>
     <section class="card"><h3>Aplikacije za blokado</h3><div id="apps"><div class="spinner"></div></div></section>`);
   try { apps = (await AppBlocker.getInstalledApps()).apps || []; } catch { apps = []; }
@@ -771,7 +791,10 @@ routes.blocker = async () => {
     tick();
   }
   const upd = async () => { save(); await syncBlocker(); };
+  // med zaklepom: ni izklopa in pravila se lahko le zaostrijo
+  const guard = (msg = 'Med zaklepom tega ni mogoče spremeniti – najprej opravi trening.') => { toast('🔒 ' + msg); routes.blocker(); };
   $('#ben').onchange = async (e) => {
+    if (!e.target.checked && locked) return guard('Blokade ni mogoče izklopiti, dokler je zaklenjeno. Opravi trening ali uporabi bolniški dan.');
     B.enabled = e.target.checked;
     if (B.enabled && isNative && !ready) { toast('Dovoli še obe dovoljenji spodaj 👇'); }
     await upd(); announceBadges(); routes.blocker();
@@ -784,14 +807,44 @@ routes.blocker = async () => {
     if (k === 'app') AppBlocker.openAppSettings();
     if (k === 'acc') AppBlocker.openAccessibilitySettings();
   });
-  $('#bmode').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; B.mode = b.dataset.v; await upd(); routes.blocker(); };
-  $('#bmin') && ($('#bmin').oninput = (e) => { B.minutes = +e.target.value; $('#bmv').textContent = B.minutes; save(); });
-  $('#breps').oninput = (e) => { B.minCorrectReps = +e.target.value; $('#brv').textContent = B.minCorrectReps; save(); };
-  $('#bscore').oninput = (e) => { B.minScore = +e.target.value; $('#bsv').textContent = B.minScore + '%'; save(); };
+  $('#bmode').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; if (locked && b.dataset.v === 'day') return guard(); B.mode = b.dataset.v; await upd(); routes.blocker(); };
+  const stricter = (el, key, label, fmt = (v) => v, higherIsStricter = true) => el && (el.oninput = (e) => {
+    const v = +e.target.value;
+    if (locked && (higherIsStricter ? v < B[key] : v > B[key])) { e.target.value = B[key]; toast('🔒 Med zaklepom lahko pravila samo zaostriš'); return; }
+    B[key] = v; $(label).textContent = fmt(v); save();
+  });
+  stricter($('#bmin'), 'minutes', '#bmv', (v) => v, false);
+  stricter($('#breps'), 'minCorrectReps', '#brv');
+  stricter($('#bscore'), 'minScore', '#bsv', (v) => v + '%');
+  stricter($('#brc'), 'restCount', '#brcv');
+  $('#brex').onchange = (e) => { if (locked) return guard(); B.restEx = e.target.value; save(); };
   appsEl && (appsEl.onchange = async (e) => {
     const p = e.target.dataset.pkg; if (!p) return;
-    if (e.target.checked) { if (!B.apps.includes(p)) B.apps.push(p); } else B.apps = B.apps.filter((x) => x !== p);
+    if (e.target.checked) { if (!B.apps.includes(p)) B.apps.push(p); }
+    else { if (locked) { e.target.checked = true; return toast('🔒 Med zaklepom aplikacij ni mogoče odstraniti s seznama'); } B.apps = B.apps.filter((x) => x !== p); }
     await upd();
+  });
+  $('#bsick') && ($('#bsick').onclick = async () => {
+    if (sickLeft() <= 0) return toast('Ta mesec si porabil vseh 5 bolniških dni.');
+    if (!confirm(`Res si bolan? Omrežja se odklenejo do konca dneva.\nTa mesec ti ostane še ${sickLeft() - 1} bolniških dni.`)) return;
+    const k = B.sick && B.sick.month === monthKey() ? B.sick : { month: monthKey(), used: 0 };
+    k.used++; B.sick = k;
+    await grantUnlock(true);
+    toast('🤒 Odklenjeno do konca dneva. Hitro okrevanje!');
+    routes.blocker();
+  });
+  $('#brest') && ($('#brest').onclick = async () => {
+    const ex = byId[B.restEx];
+    const done0 = B.restProg?.date === today() ? B.restProg.count : 0;
+    stopAnims();
+    const r = await runCoach({ ex, target: B.restCount - done0, setLabel: `Dan počitka · ${done0}/${B.restCount}` });
+    if (!r.cancelled && r.correct) {
+      B.restProg = { date: today(), count: done0 + r.correct };
+      recordPractice(ex, r);
+      if (B.restProg.count >= B.restCount) { await grantUnlock(); confetti(); toast(`🔓 Odklenjeno do ${fmtTime(B.unlockedUntil)}!`); }
+      else { save(); toast(`Še ${B.restCount - B.restProg.count} ${REST_TASKS[B.restEx]} do odklepa 💪`); }
+    }
+    routes.blocker();
   });
 };
 
@@ -844,7 +897,7 @@ routes.profile = () => {
     if (isNative) { const ok = await scheduleAll(); if (!ok) toast('Obvestila niso dovoljena – vklopi jih v nastavitvah telefona'); }
     toast('Shranjeno ✅');
   };
-  $('#preset').onclick = () => { if (confirm('Res izbrišem vse podatke? Tega ni mogoče razveljaviti.')) resetAll(); };
+  $('#preset').onclick = () => { if (isLocked()) return toast('🔒 Med zaklepom blokade podatkov ni mogoče izbrisati. Najprej se odkleni.'); if (confirm('Res izbrišem vse podatke? Tega ni mogoče razveljaviti.')) resetAll(); };
 };
 
 // ================= ZAGON =================

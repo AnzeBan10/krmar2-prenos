@@ -315,3 +315,8 @@ button.item { width: 100%; text-align: left; border: 0; }
 .ob-credit { margin-top: 4px; }
 .quote { border-color: rgba(61,214,255,.35); background: linear-gradient(150deg, rgba(61,214,255,.12), var(--card) 65%); }
 .quote small { color: var(--blue); font-weight: 800; letter-spacing: .6px; font-size: 11px; } .quote p { margin: 6px 0 0; font-size: 17px; font-weight: 600; font-style: italic; }
+
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
+.rest-prog { margin: 10px 0; } .rest-prog .bar { height: 10px; background: var(--card2); border-radius: 9px; overflow: hidden; }
+.rest-prog .bar i { display: block; height: 100%; background: var(--acc); } .rest-prog small { color: var(--muted); }
+.btn[disabled] { opacity: .4; }
