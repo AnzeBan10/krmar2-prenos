@@ -181,8 +181,8 @@ export const EXERCISES = [
     steps: ['Kolena rahlo pokrči, boke potisni nazaj, trup nagni naprej (~45°).', 'Hrbet drži raven.', 'Ročki povleci proti bokom, lopatice stisni.', 'Počasi spusti do iztegnjenih rok.'],
     mistakes: ['Okrogel hrbet', 'Vlečenje s sunkom', 'Trup preveč pokončen'],
     anim: { frames: [
-      { p: { hip: [82, 112], torso: 128, legN: { t: [104, ST] }, legF: { t: [98, ST] }, armN: { a: 2, b: 0 }, armF: { a: -2, b: 0 } }, d: 700, hold: 150, label: 'Povleci k bokom' },
-      { p: { hip: [82, 112], torso: 128, legN: { t: [104, ST] }, legF: { t: [98, ST] }, armN: { a: -82, b: 12 }, armF: { a: -78, b: 10 } }, d: 800, hold: 250, label: 'Spusti' },
+      { p: { hip: [82, 112], torso: 128, legN: { t: [104, ST] }, legF: { t: [98, ST] }, armN: { el: [123, 108], wr: [123, 134] }, armF: { el: [121, 108], wr: [121, 134] } }, d: 700, hold: 150, label: 'Povleci k bokom' },
+      { p: { hip: [82, 112], torso: 128, legN: { t: [104, ST] }, legF: { t: [98, ST] }, armN: { el: [101, 82], wr: [102, 108] }, armF: { el: [99, 82], wr: [100, 108] } }, d: 800, hold: 250, label: 'Spusti' },
     ] },
     track: { metric: 'elbow', dir: -1, start: 145, end: 100, target: 90, targetMsg: 'Povleci višje – komolec nazaj', returnMsg: 'Popolnoma iztegni roke',
       rules: [{ phase: 'always', check: 'torsoLeanMin', min: 30, msg: 'Nagni trup bolj naprej' }] },
@@ -215,8 +215,8 @@ export const EXERCISES = [
     steps: ['Lezi na klop, stopala trdno na tleh.', 'Ročki drži nad prsmi.', 'Spusti ročki ob prsi, komolci ~45° od telesa.', 'Potisni nazaj gor.'],
     mistakes: ['Odbijanje od prsi', 'Dvigovanje zadnjice', 'Komolci široko'],
     anim: { frames: [
-      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { t: [134, 91], bend: 1 } }, d: 800, hold: 150, label: 'Vdih – spusti' },
-      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { t: [126, 128], bend: 1 } }, d: 800, hold: 200, label: 'Izdih – potisni' },
+      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { el: [134, 118], wr: [134, 91] } }, d: 800, hold: 150, label: 'Vdih – spusti' },
+      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { el: [126, 160], wr: [127, 134] } }, d: 800, hold: 200, label: 'Izdih – potisni' },
     ] },
     track: { metric: 'elbow', dir: 1, start: 100, end: 150, target: 160, targetMsg: 'Potisni do iztegnjenih rok', returnMsg: 'Spusti ročki do prsi', rules: [] },
   },
@@ -248,8 +248,8 @@ export const EXERCISES = [
     steps: ['Lezi na klop, oči pod palico.', 'Prijem malo širši od ramen, lopatice stisnjene.', 'Spusti palico na spodnji del prsi.', 'Potisni navzgor do iztegnjenih rok.'],
     mistakes: ['Odbijanje palice od prsi', 'Dvigovanje zadnjice s klopi', 'Neenakomeren potisk'],
     anim: { frames: [
-      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { t: [134, 91], bend: 1 }, plate: 18 }, d: 900, hold: 150, label: 'Spusti do prsi' },
-      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { t: [126, 128], bend: 1 }, plate: 18 }, d: 900, hold: 200, label: 'Potisni gor' },
+      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { el: [134, 118], wr: [134, 91] }, plate: 13 }, d: 900, hold: 150, label: 'Spusti do prsi' },
+      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { el: [126, 160], wr: [127, 134] }, plate: 13 }, d: 900, hold: 200, label: 'Potisni gor' },
     ] },
     track: { metric: 'elbow', dir: 1, start: 100, end: 150, target: 160, targetMsg: 'Potisni do iztegnjenih rok', returnMsg: 'Spusti palico do prsi', rules: [] },
   },

@@ -24,6 +24,7 @@ function ik(p, t, a, b, bend) {
 
 function limb(root, spec, la, lb, named) {
   if (!spec) spec = { a: 0, b: 0 };
+  if (spec.el) return [spec.el, spec.wr]; // neposredni položaji (pogled pod kotom, npr. potisk na klopi)
   if (spec.t !== undefined) {
     let t = spec.t;
     if (typeof t === 'string') t = named[t];
@@ -337,7 +338,7 @@ export class Animator {
     this.onPhase = opts.onPhase || null;
     const vb = fitBox(ex, opts.aspect || 1.25);
     // prosojni »duhovi« skrajnih položajev (začetek / konec giba)
-    const ghosts = opts.ghosts === false ? '' : ex.anim.frames.slice(0, 2).map((f) => `<g opacity=".13">${renderPose(f.p, { ...ex, noGround: true, scene: [], muscles: [] })}</g>`).join('');
+    const ghosts = !opts.ghosts ? '' : ex.anim.frames.slice(0, 2).map((f) => `<g opacity=".13">${renderPose(f.p, { ...ex, noGround: true, scene: [], muscles: [] })}</g>`).join('');
     el.innerHTML = `<svg viewBox="${vb.join(' ')}" class="anim-svg" xmlns="http://www.w3.org/2000/svg"><g class="ghost">${ghosts}</g><g class="fig"></g><g class="arr"></g></svg>`;
     this.g = el.querySelector('.fig'); this.arr = el.querySelector('.arr');
     this.showArrow = opts.arrow !== false;
@@ -387,5 +388,10 @@ export class Animator {
 
 export function staticThumb(ex) {
   const f = ex.anim.frames[ex.anim.thumb ?? 1] || ex.anim.frames[0];
+  return `<svg viewBox="${fitBox(ex, 1).join(' ')}" xmlns="http://www.w3.org/2000/svg">${renderPose(f.p, ex)}</svg>`;
+}
+
+export function frameThumb(ex, i) {
+  const f = ex.anim.frames[i] || ex.anim.frames[0];
   return `<svg viewBox="${fitBox(ex, 1).join(' ')}" xmlns="http://www.w3.org/2000/svg">${renderPose(f.p, ex)}</svg>`;
 }

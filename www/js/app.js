@@ -1,5 +1,5 @@
 import { EXERCISES, EQUIPMENT, MUSCLES, byId, availableFor, canTrack, alternatives } from './exercises.js';
-import { Animator, staticThumb, isTall } from './animator.js';
+import { Animator, staticThumb, isTall, frameThumb } from './animator.js';
 import { PROGRAMS, programById, quickWorkout, estimateMinutes, FOCUS, buildWorkout, itemFor, prefs, GOALS, goalById, goalStatus } from './programs.js';
 import { REP_GOALS, suggestWeight, recommend, repRange, logSet, adjustStep, fmtLoad, epley1RM, progressOf, sessionsOf } from './weights.js';
 import { scheduleAll, notifDefaults } from './notify.js';
@@ -417,6 +417,11 @@ routes.program = (id) => {
     if (a.dataset.act === 'do') { const d = +a.dataset.d, pl = p.day(d); startSession({ title: pl.title, items: pl.items, programId: active ? id : null, day: d }); }
   };
 };
+function phasesHtml(ex) {
+  const fr = ex.anim.frames;
+  if (fr.length > 6 || fr.every((f) => f.label === fr[0].label)) return '';
+  return `<div class="phases">${fr.map((f, i) => `<div class="phase"><div class="ph-img">${frameThumb(ex, i)}</div><span><b>${i + 1}</b>${f.label || ''}</span></div>`).join('<i>→</i>')}</div>`;
+}
 const setTxt = (it) => (it.max ? (it.sec ? 'do odpovedi (čim dlje)' : 'do odpovedi (čim več)') : `${it.sets} × ${it.sec ? it.sec + ' s' : it.reps + ' ponovitev'}`);
 function itemList(items) {
   return `<div class="items">${items.map((it) => { const ex = byId[it.id]; const w = !it.sec && suggestWeight(ex, it.reps); return `<a class="item" href="#exercise/${ex.id}"><div class="thumb">${staticThumb(ex)}</div><div><b>${ex.name}</b><small>${setTxt(it)}${w ? ` · ${w.text}` : ''}${it.note ? ` · ${esc(it.note)}` : ''}</small></div>${canTrack(ex) ? '<span class="ai">AI</span>' : ''}</a>`; }).join('')}</div>`;
@@ -572,7 +577,7 @@ routes.exercise = (id) => {
   app.innerHTML = shell('programs', `
     <header class="ph"><a href="javascript:history.back()" class="icon-btn">‹</a><h1>${e.name}</h1></header>
     <div class="anim-box"><div class="anim" data-anim="${e.id}"></div><div class="anim-label"></div><div class="anim-ctrl"><button data-speed="0.5">0.5×</button><button data-speed="1" class="on">1×</button></div></div>
-    <div class="phases">${e.anim.frames.length <= 4 ? e.anim.frames.map((f, i) => `<span class="phase"><b>${i + 1}</b>${f.label || ''}</span>`).join('<i>→</i>') : ''}</div>
+    ${phasesHtml(e)}
     <div class="tags">${e.muscles.map((m) => `<span>${MUSCLES[m]}</span>`).join('')}<span>${'★'.repeat(e.level)}${'☆'.repeat(3 - e.level)}</span>${e.eq.map((q) => `<span>${EQUIPMENT[q].icon} ${EQUIPMENT[q].name}</span>`).join('') || '<span>🤸 Brez opreme</span>'}</div>
     ${canTrack(e) ? `<button class="btn primary big" data-act="ai">🤖 Preizkusi z AI trenerjem</button><p class="muted small center">Kamera: ${e.cam === 'front' ? 'od spredaj' : 'bočno'} · AI šteje ${e.type === 'time' ? 'čas s pravilno držo' : 'samo pravilne ponovitve'}</p>` : '<p class="muted small">Ta vaja nima AI preverjanja (kardio naprava).</p>'}
     ${pr ? `<div class="card pr">🏆 Osebni rekord: <b>${pr} ${e.type === 'time' ? 's' : 'ponovitev'}</b></div>` : ''}
@@ -667,7 +672,7 @@ routes.session = () => {
   app.innerHTML = `<main class="page session">
     <header class="ph"><button class="icon-btn" data-act="quit">✕</button><div class="sess-prog"><i style="width:${(S.idx / S.items.length) * 100}%"></i></div><span class="muted">${S.idx + 1}/${S.items.length}</span></header>
     <div class="anim-box big"><div class="anim" data-anim="${ex.id}"></div><div class="anim-label"></div></div>
-    <div class="phases">${ex.anim.frames.length <= 4 ? ex.anim.frames.map((f, i) => `<span class="phase"><b>${i + 1}</b>${f.label || ''}</span>`).join('<i>→</i>') : ''}</div>
+    ${phasesHtml(ex)}
     <div class="ex-head"><h1>${ex.name}</h1><button class="mini" data-act="swap">🔄 Zamenjaj</button></div>
     <p class="center set-info">Serija <b>${S.set + 1}/${it.sets}</b> · <b>${tgt}</b>${it.note ? `<br><small class="muted">${esc(it.note)}</small>` : ''}</p>
     ${!w && rc.why && !it.test ? `<p class="muted small center">💡 ${rc.why}</p>` : ''}

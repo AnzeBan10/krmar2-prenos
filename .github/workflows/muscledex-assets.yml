@@ -39,11 +39,36 @@ jobs:
             n=$(echo "$a" | sed 's#^/##; s#/#_#g'); curl -sfL -A "$UA" "https://muscledex.app$a" -o "asset_$n" && echo "OK $a $(wc -c < asset_$n)"
           done
           ls -la
+      - name: Seznami gradiv (precache, slike vaj)
+        run: |
+          cd md; UA="Mozilla/5.0 Chrome/131"
+          for p in /app/precache.json /app/pics/paths.json /app/rules/data/canon.json /app/strings/en.json /ver.json; do
+            n=$(echo "$p" | sed 's#^/##; s#/#_#g'); curl -sfL -A "$UA" "https://muscledex.app$p" -o "list_$n" && echo "OK $p $(wc -c < list_$n)" || echo "NI $p"
+          done
+          echo "== precache (vzorec) =="; head -c 3000 list_app_precache.json; echo
+          echo "== pics/paths (vzorec) =="; head -c 3000 list_app_pics_paths.json; echo
+          mkdir -p pics
+          python3 - <<'PY'
+          import json, re, subprocess, os
+          urls = set()
+          for f in ['list_app_precache.json', 'list_app_pics_paths.json']:
+              try: txt = open(f).read()
+              except Exception: continue
+              for m in re.findall(r'["\']([^"\']+\.(?:webp|png|jpg|jpeg|gif|mp4|webm|svg))["\']', txt): urls.add(m)
+          print('slik najdenih:', len(urls))
+          for u in sorted(urls)[:400]:
+              full = u if u.startswith('http') else 'https://muscledex.app' + (u if u.startswith('/') else '/app/pics/' + u)
+              out = 'pics/' + re.sub(r'[^A-Za-z0-9._-]', '_', u.strip('/'))
+              r = subprocess.run(['curl', '-sfL', '-A', 'Mozilla/5.0', full, '-o', out])
+              print('OK' if r.returncode == 0 else 'NI', full)
+          PY
+          ls pics | head -100; du -sh pics
+
       - name: Naloži kot izdajo
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cd md
           gh release view muscledex-assets -R ${{ github.repository }} >/dev/null 2>&1 || gh release create muscledex-assets -R ${{ github.repository }} --title "MuscledeX gradiva" --notes "Samodejno preneseno" --prerelease --target fitpro-ai
-          tar czf muscledex-all.tgz *
+          tar czf muscledex-all.tgz --exclude='*startup*' *
           gh release upload muscledex-assets muscledex-all.tgz img_* --clobber -R ${{ github.repository }} || true
