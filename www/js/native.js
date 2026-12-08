@@ -3,7 +3,10 @@ const Cap = window.Capacitor;
 export const isNative = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
 
 const webBlocker = {
-  async isAccessibilityEnabled() { return { enabled: false }; },
+  async isAccessibilityEnabled() { return { enabled: false, available: false, usage: false, overlay: false }; },
+  async openUsageSettings() { alert('Na telefonu se tu odprejo nastavitve »Dostop do podatkov o uporabi«.'); },
+  async openOverlaySettings() { alert('Na telefonu se tu odprejo nastavitve »Prikaz čez druge aplikacije«.'); },
+  async openAppSettings() { alert('Na telefonu se tu odprejo nastavitve aplikacije.'); },
   async openAccessibilitySettings() { alert('Na telefonu se tu odprejo nastavitve dostopnosti.'); },
   async getInstalledApps() {
     return { apps: [

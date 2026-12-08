@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.text.TextUtils;
@@ -54,17 +55,7 @@ public class AppBlockerPlugin extends Plugin {
     }
 
     private boolean accessibilityEnabled() {
-        Context c = getContext();
-        String enabled = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (TextUtils.isEmpty(enabled)) return false;
-        ComponentName mine = new ComponentName(c, BlockerAccessibilityService.class);
-        TextUtils.SimpleStringSplitter sp = new TextUtils.SimpleStringSplitter(':');
-        sp.setString(enabled);
-        while (sp.hasNext()) {
-            ComponentName cn = ComponentName.unflattenFromString(sp.next());
-            if (cn != null && cn.equals(mine)) return true;
-        }
-        return false;
+        return Perms.accessibilityEnabled(getContext());
     }
 
     private boolean serviceDeclared() {
@@ -85,6 +76,8 @@ public class AppBlockerPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("enabled", accessibilityEnabled());
         r.put("available", serviceDeclared());
+        r.put("usage", Perms.usageAccess(getContext()));
+        r.put("overlay", Perms.canOverlay(getContext()));
         call.resolve(r);
     }
 
@@ -94,6 +87,33 @@ public class AppBlockerPlugin extends Plugin {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         getContext().startActivity(i);
         call.resolve();
+    }
+
+    private void openSettings(PluginCall call, Intent i) {
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            getContext().startActivity(i);
+        } catch (Exception e) {
+            Intent f = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
+            f.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(f);
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void openUsageSettings(PluginCall call) {
+        openSettings(call, new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+    }
+
+    @PluginMethod
+    public void openOverlaySettings(PluginCall call) {
+        openSettings(call, new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getContext().getPackageName())));
+    }
+
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        openSettings(call, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName())));
     }
 
     @PluginMethod
@@ -150,6 +170,7 @@ public class AppBlockerPlugin extends Plugin {
             }
         }
         BlockerPrefs.save(getContext(), enabled, pk, until);
+        UsageMonitorService.sync(getContext());
         call.resolve();
     }
 

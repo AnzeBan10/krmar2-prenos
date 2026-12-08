@@ -10,6 +10,16 @@
 <body>
   <div id="app"><div class="splash"><div class="logo">FIT<span>PRO</span> AI</div></div></div>
   <div id="overlay"></div>
+  <script>
+    // Če se aplikacija ne zažene, pokaži napako namesto neskončnega nalaganja
+    window.__errs = [];
+    window.addEventListener('error', function (e) { window.__errs.push((e.message || 'napaka') + ' @ ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')); });
+    window.addEventListener('unhandledrejection', function (e) { window.__errs.push(String(e.reason && (e.reason.message || e.reason))); });
+    setTimeout(function () {
+      var s = document.querySelector('#app .splash');
+      if (s) s.innerHTML = '<div style="padding:24px;text-align:center"><div class="logo">FIT<span>PRO</span> AI</div><p style="color:#ff8fa3">Aplikacija se ni zagnala.</p><pre style="white-space:pre-wrap;color:#8a93a6;font-size:12px">' + (window.__errs.join('\n') || 'Brez sporočila – posodobi »Android System WebView« v Trgovini Play.') + '</pre><button onclick="location.reload()" style="margin-top:12px;padding:12px 20px;border-radius:12px;background:#c6ff3d;color:#000;font-weight:700">Poskusi znova</button></div>';
+    }, 9000);
+  </script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

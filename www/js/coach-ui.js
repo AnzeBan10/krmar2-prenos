@@ -1,5 +1,4 @@
 // Zaslon AI trenerja: kamera + zaznava drže + štetje + povratne informacije + snemanje
-import { getPose } from './vision.js';
 import { RepCounter, POSE_CONNECTIONS } from './coach-engine.js';
 import { Animator } from './animator.js';
 import { state, save } from './store.js';
@@ -161,6 +160,7 @@ export function runCoach({ ex, target, setLabel = '' }) {
       if (!(await startCam())) return;
       requestAnimationFrame(loop);
       try {
+        const { getPose } = await import('./vision.js');
         landmarker = await getPose((p) => { cueEl.textContent = `Prenašam AI model… ${Math.round(p * 100)} %`; });
       } catch (e) { cueEl.textContent = e.message; cueEl.className = 'coach-cue bad'; return; }
       if (recording) { startRec(); $('[data-act="rec"]', ov).classList.add('rec'); }

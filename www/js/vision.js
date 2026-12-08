@@ -1,5 +1,5 @@
 // Nalaganje MediaPipe modelov (lokalni WASM, modeli se prenesejo enkrat in shranijo v predpomnilnik)
-import { FilesetResolver, PoseLandmarker, ImageClassifier } from '../lib/mediapipe/vision_bundle.mjs';
+import { FilesetResolver, PoseLandmarker, ImageClassifier } from '../lib/mediapipe/vision_bundle.js';
 
 // Modeli so priloženi v APK (www/models, prenese jih GitHub Actions); internet je rezerva.
 const LOCAL = (f) => new URL('../models/' + f, import.meta.url).href;

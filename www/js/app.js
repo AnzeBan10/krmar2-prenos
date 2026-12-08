@@ -583,14 +583,10 @@ async function syncBlocker() {
 }
 routes.blocker = async () => {
   const B = state.blocker;
-  let acc = false, apps = [], available = true;
-  try { const st = await AppBlocker.isAccessibilityEnabled(); acc = st.enabled; available = st.available !== false; } catch { /* */ }
-  if (isNative && !available) {
-    app.innerHTML = shell('blocker', `<header class="ph"><h1>🔒 Blokada omrežij</h1></header>
-      <section class="card lock-hero"><div class="lock-ic">📱</div><h2>Ni na voljo v Lite različici</h2>
-      <p class="muted">Ta različica nima storitve dostopnosti, zato ne more zaklepati aplikacij. Vse ostalo (AI trener, programi, izzivi) deluje normalno.</p></section>`);
-    return;
-  }
+  let apps = [], P = { enabled: false, available: false, usage: false, overlay: false };
+  try { P = { ...P, ...(await AppBlocker.isAccessibilityEnabled()) }; } catch { /* */ }
+  const acc = P.enabled;
+  const ready = !isNative || acc || (P.usage && P.overlay);
   const unlocked = B.unlockedUntil > Date.now();
   app.innerHTML = shell('blocker', `
     <header class="ph"><h1>🔒 Blokada omrežij</h1></header>
@@ -601,9 +597,15 @@ routes.blocker = async () => {
       ${B.enabled && !unlocked ? '<a href="#home" class="btn primary">▶ Na trening</a>' : ''}
     </section>
     <div class="toggle-row card"><div><b>Vklopi blokado</b><small class="muted">Blokira izbrane aplikacije</small></div><label class="switch"><input type="checkbox" id="ben" ${B.enabled ? 'checked' : ''}><i></i></label></div>
-    ${isNative ? `<section class="card perm ${acc ? 'ok' : ''}"><b>${acc ? '✅ Dovoljenje za dostopnost je vklopljeno' : '⚠️ Potrebno je dovoljenje za dostopnost'}</b>
-      <p class="muted small">FitPro AI uporablja storitev dostopnosti samo za zaznavanje, katera aplikacija se odpre, da lahko zaklene izbrana omrežja. Ne bere vsebine zaslona in ne pošilja podatkov nikamor.</p>
-      ${acc ? '' : '<button class="btn primary" id="bacc">Odpri nastavitve → FitPro AI → Vklopi</button>'}</section>` : '<section class="card perm"><p class="muted small">ℹ️ Blokada deluje v Android aplikaciji. V brskalniku je prikazan samo predogled.</p></section>'}
+    ${isNative ? `<section class="card perm ${ready ? 'ok' : ''}">
+      <b>${ready ? '✅ Blokada ima vsa dovoljenja' : '⚠️ Blokada potrebuje 2 dovoljenji'}</b>
+      ${acc ? '<p class="muted small">Uporablja se storitev dostopnosti.</p>' : `
+      <div class="perm-row"><span>${P.usage ? '✅' : '1️⃣'} Dostop do podatkov o uporabi<small>da vidi, katera aplikacija je odprta</small></span>${P.usage ? '' : '<button class="btn primary sm" data-perm="usage">Dovoli</button>'}</div>
+      <div class="perm-row"><span>${P.overlay ? '✅' : '2️⃣'} Prikaz čez druge aplikacije<small>za zaklepni zaslon</small></span>${P.overlay ? '' : '<button class="btn primary sm" data-perm="overlay">Dovoli</button>'}</div>
+      <p class="muted small">V nastavitvah poišči <b>FitPro AI</b> in vklopi. Podatki ne zapustijo telefona.</p>
+      <div class="perm-row"><span>🔋 Xiaomi/Samsung: dovoli <b>samodejni zagon</b> in baterijo <b>brez omejitev</b><small>sicer telefon blokado ugasne</small></span><button class="btn ghost sm" data-perm="app">Odpri</button></div>
+      ${P.available ? '<p class="muted small">Ali pa (bolj zanesljivo): <a href="#" data-perm="acc" style="color:var(--acc)">vklopi storitev dostopnosti</a>.</p>' : ''}`}
+    </section>` : '<section class="card perm"><p class="muted small">ℹ️ Blokada deluje v Android aplikaciji. V brskalniku je prikazan samo predogled.</p></section>'}
     <section class="card"><h3>Pravila odklepa</h3>
       <div class="seg" id="bmode"><button data-v="minutes" class="${B.mode === 'minutes' ? 'on' : ''}">Čas za trening</button><button data-v="day" class="${B.mode === 'day' ? 'on' : ''}">Do konca dneva</button></div>
       ${B.mode === 'minutes' ? `<label class="field">Minut odklepa na trening <b id="bmv">${B.minutes}</b><input type="range" min="15" max="240" step="15" value="${B.minutes}" id="bmin"></label>` : ''}
@@ -623,10 +625,17 @@ routes.blocker = async () => {
   const upd = async () => { save(); await syncBlocker(); };
   $('#ben').onchange = async (e) => {
     B.enabled = e.target.checked;
-    if (B.enabled && isNative && !acc) { toast('Vklopi še dovoljenje za dostopnost'); }
+    if (B.enabled && isNative && !ready) { toast('Dovoli še obe dovoljenji spodaj 👇'); }
     await upd(); announceBadges(); routes.blocker();
   };
-  $('#bacc') && ($('#bacc').onclick = () => AppBlocker.openAccessibilitySettings());
+  $$('[data-perm]').forEach((b) => b.onclick = (e) => {
+    e.preventDefault();
+    const k = b.dataset.perm;
+    if (k === 'usage') AppBlocker.openUsageSettings();
+    if (k === 'overlay') AppBlocker.openOverlaySettings();
+    if (k === 'app') AppBlocker.openAppSettings();
+    if (k === 'acc') AppBlocker.openAccessibilitySettings();
+  });
   $('#bmode').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; B.mode = b.dataset.v; await upd(); routes.blocker(); };
   $('#bmin') && ($('#bmin').oninput = (e) => { B.minutes = +e.target.value; $('#bmv').textContent = B.minutes; save(); });
   $('#breps').oninput = (e) => { B.minCorrectReps = +e.target.value; $('#brv').textContent = B.minCorrectReps; save(); };
@@ -675,3 +684,9 @@ routes.profile = () => {
 // ================= ZAGON =================
 route();
 syncBlocker();
+// ko se uporabnik vrne iz nastavitev, osveži dovoljenja in znova zaženi blokado
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  syncBlocker();
+  if (location.hash === '#blocker') routes.blocker();
+});

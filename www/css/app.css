@@ -267,3 +267,7 @@ details summary { font-weight: 700; cursor: pointer; } details[open] summary { m
 .warn-txt { color: #ffb03d; font-size: 12px; display: block; margin-bottom: 6px; }
 .big-medal { font-size: 84px; animation: pop .6s; }
 .seg button { padding: 8px 10px; }
+
+.perm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.perm-row span { display: flex; flex-direction: column; font-weight: 600; font-size: 14px; } .perm-row small { color: var(--muted); font-weight: 400; font-size: 12px; }
+.btn.sm { width: auto; padding: 8px 14px; font-size: 14px; flex-shrink: 0; margin: 0 !important; }

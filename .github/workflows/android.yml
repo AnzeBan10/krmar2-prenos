@@ -104,6 +104,20 @@ jobs:
           script: |
             for f in apk/*.apk; do echo "== $f"; adb install -r "$f" 2>&1 || true; done
             adb shell pm list packages | grep fitpro || echo "NI NAMESCENO"
-            adb shell am start -n si.fitpro.ai/.MainActivity || true
-            sleep 15
-            adb logcat -d | grep -iE "fitpro|AndroidRuntime|FATAL|PackageManager|chromium" | tail -80 || true
+            adb logcat -c || true
+            adb shell am start -n si.fitpro.ai.lite/si.fitpro.ai.MainActivity || true
+            sleep 25
+            adb exec-out screencap -p > shot-lite.png || true
+            adb shell am start -n si.fitpro.ai/si.fitpro.ai.MainActivity || true
+            sleep 20
+            adb exec-out screencap -p > shot-full.png || true
+            adb logcat -d | grep -iE "Capacitor|chromium|Console|AndroidRuntime|FATAL" | tail -120 > logcat.txt || true
+            cat logcat.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-test
+          path: |
+            shot-*.png
+            logcat.txt

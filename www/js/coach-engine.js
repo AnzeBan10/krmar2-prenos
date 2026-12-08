@@ -179,7 +179,7 @@ export class RepCounter {
         this.state = 'ready'; this.midSince = null;
       } else if (!inMove) {
         // vmes med začetkom in koncem – morda se ne vrne do konca
-        this.midSince ??= t;
+        if (this.midSince == null) this.midSince = t;
         if (t - this.midSince > 2500 && c.returnMsg) out.cue = c.returnMsg;
       } else this.midSince = null;
     }

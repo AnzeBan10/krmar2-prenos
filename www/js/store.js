@@ -29,7 +29,7 @@ function merge(def, val) {
 }
 
 export const state = (() => {
-  try { return merge(DEFAULT, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return structuredClone(DEFAULT); }
+  try { return merge(DEFAULT, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return JSON.parse(JSON.stringify(DEFAULT)); }
 })();
 
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.error(e); } }
