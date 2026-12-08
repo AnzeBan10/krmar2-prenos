@@ -8,7 +8,12 @@
     "webContentsDebuggingEnabled": true
   },
   "plugins": {
-    "SplashScreen": { "backgroundColor": "#0b0d12" },
-    "LocalNotifications": { "iconColor": "#c6ff3d" }
+    "SplashScreen": {
+      "backgroundColor": "#0b0d12"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_fitpro",
+      "iconColor": "#c6ff3d"
+    }
   }
 }

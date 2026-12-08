@@ -13,7 +13,8 @@ input, select { font: inherit; color: var(--txt); background: var(--card2); bord
 input:focus, select:focus { border-color: var(--acc); }
 input[type=range] { padding: 0; accent-color: var(--acc); background: none; border: 0; }
 
-.splash { height: 100vh; display: grid; place-items: center; }
+.splash { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.splash-credit { color: var(--muted); font-size: 14px; letter-spacing: .3px; } .splash-credit b { color: var(--txt); }
 .logo { font-weight: 900; font-size: 34px; letter-spacing: 1px; font-style: italic; }
 .logo span { color: var(--acc); }
 
@@ -309,3 +310,8 @@ button.item { width: 100%; text-align: left; border: 0; }
 .howto .steps li { counter-increment: s; display: flex; gap: 10px; align-items: flex-start; }
 .howto .steps li::before { content: counter(s); flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--acc); color: #0b0d12; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
 .plan-link { margin-top: 4px; color: var(--acc) !important; }
+
+.credit { display: inline-block; color: var(--muted); font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; } .credit b { color: var(--acc); }
+.ob-credit { margin-top: 4px; }
+.quote { border-color: rgba(61,214,255,.35); background: linear-gradient(150deg, rgba(61,214,255,.12), var(--card) 65%); }
+.quote small { color: var(--blue); font-weight: 800; letter-spacing: .6px; font-size: 11px; } .quote p { margin: 6px 0 0; font-size: 17px; font-weight: 600; font-style: italic; }

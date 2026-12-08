@@ -2,6 +2,11 @@ import { EXERCISES, EQUIPMENT, MUSCLES, byId, availableFor, canTrack, alternativ
 import { Animator, staticThumb } from './animator.js';
 import { PROGRAMS, programById, quickWorkout, estimateMinutes, FOCUS, buildWorkout, itemFor, prefs, GOALS, goalById, goalStatus } from './programs.js';
 import { REP_GOALS, suggestWeight, logLoad, adjustStep, fmtLoad } from './weights.js';
+import { scheduleAll, notifDefaults } from './notify.js';
+import { quoteFor } from './quotes.js';
+const CREDIT = '<a class="credit" href="https://pikselj.si/" target="_blank" rel="noopener">Izdelal <b>Pikselj</b> · pikselj.si</a>';
+let notifTimer = null;
+const reschedule = () => { clearTimeout(notifTimer); notifTimer = setTimeout(() => scheduleAll(), 1500); };
 import { state, save, resetAll, today, daysBetween, addDays, levelInfo, streak, bestStreak, BADGES, checkBadges, totalCorrect, dailyKcal, SKILLS, TIERS, skillTier, skillMedals, caliRank } from './store.js';
 import { runCoach } from './coach-ui.js';
 import { AppBlocker, isNative, SOCIAL_PACKAGES, speak, vibrate, scheduleReminder } from './native.js';
@@ -67,6 +72,7 @@ function onboarding() {
   const steps = [
     () => `<div class="ob-hero"><div class="logo">FIT<span>PRO</span> AI</div>
       <h1>Tvoj osebni AI trener</h1>
+      <div class="ob-credit">${CREDIT}</div>
       <ul class="ob-feat"><li>📸 Poslikaj opremo – dobiš vaje zanjo</li><li>🤖 Kamera preveri, ali vajo delaš pravilno</li><li>👑 90-dnevni izziv in drugi programi</li><li>🔒 Družbena omrežja se odklenejo šele po treningu</li></ul></div>`,
     () => `<h2>Kaj je tvoj cilj?</h2>${choice('goal', [['lose', '🔥', 'Hujšanje', 'Kurjenje maščob in kondicija'], ['muscle', '💪', 'Mišična masa', 'Moč in večje mišice'], ['fit', '⚡', 'Biti v formi', 'Zdravje, energija, gibljivost']], p.goal)}`,
     () => `<h2>Tvoja raven?</h2>${choice('level', [[1, '🌱', 'Začetnik', 'Malo ali nič treninga'], [2, '🌿', 'Srednji', 'Treniram občasno'], [3, '🌳', 'Napreden', 'Redno treniram']], p.level)}`,
@@ -133,6 +139,7 @@ routes.home = () => {
   app.innerHTML = shell('home', `
     <header class="home-head"><div><small class="muted">${hi}${p.name ? ', ' + esc(p.name) : ''} 👋</small><h1>Pripravljen na trening?</h1></div>
       <a href="#profile" class="icon-btn">⚙️</a></header>
+    <section class="card quote"><small>💬 MISEL DNEVA</small><p>${quoteFor()}</p></section>
     <div class="stats-row">
       <div class="stat flame"><b>🔥 ${st}</b><small>dni zapored</small></div>
       <div class="stat"><b>Lv ${li.lvl}</b><small>${li.title}</small><div class="xpbar"><i style="width:${li.pct * 100}%"></i></div></div>
@@ -164,7 +171,7 @@ routes.home = () => {
     if (a === 'today') startSession({ title: tp.plan.title, items: tp.plan.items, programId: tp.prog.id, day: tp.d });
     if (a === 'quick') startSession({ title: 'Hitri trening', items: quickWorkout(state.equipment, 15) });
     const w = e.target.closest('[data-water]');
-    if (w) { const n = +w.dataset.water; state.water[today()] = (state.water[today()] || 0) === n ? n - 1 : n; save(); announceBadges(); routes.home(); }
+    if (w) { const n = +w.dataset.water; state.water[today()] = (state.water[today()] || 0) === n ? n - 1 : n; save(); announceBadges(); reschedule(); routes.home(); }
   };
 };
 
@@ -608,7 +615,7 @@ async function finishSession() {
     ${unlockMsg}
     <button class="btn primary big" onclick="location.hash='home'">Domov</button>
     <button class="btn ghost" data-share>📤 Deli rezultat</button></main>`;
-  confetti(); speak('Trening opravljen! Bravo!', true);
+  confetti(); speak('Trening opravljen! Bravo!', true); reschedule();
   setTimeout(announceBadges, 1200);
   $('[data-share]').onclick = async () => {
     const text = `Pravkar sem opravil trening »${s.title}« v FitPro AI 💪 ${correct} pravilnih ponovitev, ${score}% tehnika, ${Math.round(kcal)} kcal. 🔥 Niz: ${streak()} dni`;
@@ -790,7 +797,7 @@ routes.blocker = async () => {
 
 // ================= PROFIL / NASTAVITVE =================
 routes.profile = () => {
-  const p = state.profile, st = state.settings;
+  const p = state.profile, st = state.settings, N = notifDefaults();
   app.innerHTML = shell('home', `
     <header class="ph"><a href="#home" class="icon-btn">‹</a><h1>Profil in nastavitve</h1></header>
     <section class="card"><h3>Profil</h3>
@@ -812,18 +819,29 @@ routes.profile = () => {
       <div class="toggle-row"><span>📳 Vibracija</span><label class="switch"><input type="checkbox" id="s-vib" ${st.vibrate ? 'checked' : ''}><i></i></label></div>
       <div class="toggle-row"><span>⏺ Samodejno snemaj serije</span><label class="switch"><input type="checkbox" id="s-rec" ${st.record ? 'checked' : ''}><i></i></label></div>
       <label class="field">Privzeti počitek (s)<input id="s-rest" type="number" value="${st.restSec}"></label>
-      <label class="field">⏰ Dnevni opomnik<input id="s-rem" type="time" value="${st.reminder || ''}"></label>
+    </section>
+    <section class="card"><h3>🔔 Obvestila</h3>
+      <div class="toggle-row"><span>💧 Opomniki za vodo</span><label class="switch"><input type="checkbox" id="n-water" ${N.water ? 'checked' : ''}><i></i></label></div>
+      <div class="row3"><label class="field">Od<select id="n-wf">${[6, 7, 8, 9, 10, 11].map((h) => `<option value="${h}" ${N.waterFrom === h ? 'selected' : ''}>${h}:00</option>`).join('')}</select></label>
+        <label class="field">Do<select id="n-wt">${[18, 19, 20, 21, 22, 23].map((h) => `<option value="${h}" ${N.waterTo === h ? 'selected' : ''}>${h}:00</option>`).join('')}</select></label>
+        <label class="field">Vsakih<select id="n-we">${[1, 2, 3].map((h) => `<option value="${h}" ${N.waterEvery === h ? 'selected' : ''}>${h} h</option>`).join('')}</select></label></div>
+      <div class="toggle-row"><span>🏋️ Opomnik za trening<small class="muted" style="display:block">Pove, kaj je danes na sporedu</small></span><label class="switch"><input type="checkbox" id="n-work" ${N.workout ? 'checked' : ''}><i></i></label></div>
+      <label class="field">Ura treninga<input id="n-wtime" type="time" value="${N.workoutTime}"></label>
+      <div class="toggle-row"><span>💬 Misel dneva</span><label class="switch"><input type="checkbox" id="n-quote" ${N.quote ? 'checked' : ''}><i></i></label></div>
+      <label class="field">Ura<input id="n-qtime" type="time" value="${N.quoteTime}"></label>
     </section>
     <button class="btn primary big" id="psave">Shrani</button>
     <button class="btn link danger" id="preset">Izbriši vse podatke</button>
-    <p class="muted small center">FitPro AI v1.0 · Vsi podatki ostanejo na tvoji napravi.</p>`);
+    <p class="muted small center">FitPro AI · Vsi podatki ostanejo na tvoji napravi.</p>
+    <div class="center">${CREDIT}</div>`);
   app.onclick = (e) => { const eq = e.target.closest('[data-eq]'); if (eq) { toggleEq(eq.dataset.eq); eq.classList.toggle('on'); } };
   $('#psave').onclick = async () => {
     Object.assign(p, { name: $('#p-name').value.trim(), age: +$('#p-age').value, height: +$('#p-height').value, weight: +$('#p-weight').value, goal: $('#p-goal').value, level: +$('#p-level').value, daysPerWeek: +$('#p-days').value });
     state.prefs = { exCount: +$('#p-ex').value, sets: +$('#p-sets').value, repGoal: $('#p-rg').value };
-    Object.assign(st, { voice: $('#s-voice').checked, vibrate: $('#s-vib').checked, record: $('#s-rec').checked, restSec: +$('#s-rest').value || 45, reminder: $('#s-rem').value || null });
+    Object.assign(st, { voice: $('#s-voice').checked, vibrate: $('#s-vib').checked, record: $('#s-rec').checked, restSec: +$('#s-rest').value || 45 });
+    state.notif = { water: $('#n-water').checked, waterFrom: +$('#n-wf').value, waterTo: +$('#n-wt').value, waterEvery: +$('#n-we').value, workout: $('#n-work').checked, workoutTime: $('#n-wtime').value || '17:30', quote: $('#n-quote').checked, quoteTime: $('#n-qtime').value || '08:00' };
     save();
-    if (isNative) { const ok = await scheduleReminder(st.reminder); if (st.reminder && !ok) toast('Obvestila niso dovoljena'); }
+    if (isNative) { const ok = await scheduleAll(); if (!ok) toast('Obvestila niso dovoljena – vklopi jih v nastavitvah telefona'); }
     toast('Shranjeno ✅');
   };
   $('#preset').onclick = () => { if (confirm('Res izbrišem vse podatke? Tega ni mogoče razveljaviti.')) resetAll(); };
@@ -832,6 +850,7 @@ routes.profile = () => {
 // ================= ZAGON =================
 route();
 syncBlocker();
+setTimeout(() => scheduleAll(), 2500);
 // ko se uporabnik vrne iz nastavitev, osveži dovoljenja in znova zaženi blokado
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
