@@ -5,7 +5,7 @@ import { REP_GOALS, suggestWeight, recommend, repRange, logSet, adjustStep, fmtL
 import { scheduleAll, notifDefaults } from './notify.js';
 import { quoteFor } from './quotes.js';
 import { applyExLang, exLang, T } from './lang.js';
-import { REGIONS, regionName, weeklySets, laggingMuscles, missions, pinMission, unpinMission, bodyMapSvg, exercisesFor, EX_REGIONS, WEEK_TARGET, weekStart } from './muscles.js';
+import { REGIONS, regionName, weeklySets, laggingMuscles, missions, pinMission, unpinMission, bodyMapSvg, exercisesFor, EX_REGIONS, WEEK_TARGET, weekStart, exerciseMapSvg, MAPCOL } from './muscles.js';
 import { MEDIA, mediaHtml } from './media.js';
 applyExLang(state.settings.exLang);
 const setExLang = (l) => { state.settings.exLang = l; save(); location.reload(); };
@@ -190,7 +190,7 @@ routes.muscles = () => {
     <header class="ph"><a href="javascript:history.back()" class="icon-btn">‹</a><h1>🗺️ Mišice ta teden</h1></header>
     <p class="muted small">Barva pove, koliko serij je dobila mišica od ponedeljka (cilj ${WEEK_TARGET}). Tapni mišico.</p>
     <div class="map-wrap"><div class="map-flip ${mapSide}">${bodyMapSvg(mapSide, ws, sel)}</div>
-      <div class="legend">${[[0, '0'], [2, '1–2'], [5, '3–5'], [8, '6–9'], [10, '10+']].map(([v, t]) => `<span><i style="background:${v === 0 ? '#2a303c' : v < 3 ? '#3f5225' : v < 6 ? '#6b8f22' : v < 10 ? '#a3d12e' : '#c6ff3d'}"></i>${t}</span>`).join('')}</div>
+      <div class="legend">${[[0, '0'], [1, '1–2'], [2, '3–4'], [3, '5–7'], [4, '8–9'], [5, '10+']].map(([k, t]) => `<span><i style="background:${MAPCOL[k]}"></i>${t}</span>`).join('')}</div>
       <div class="seg"><button data-side="front" class="${mapSide === 'front' ? 'on' : ''}">Spredaj</button><button data-side="back" class="${mapSide === 'back' ? 'on' : ''}">Zadaj</button></div></div>
     ${sel ? `<section class="card"><div class="card-h"><h3>${regionName(sel, exLang)}</h3><b class="${ws[sel] >= WEEK_TARGET ? 'up' : ''}">${ws[sel]}/${WEEK_TARGET}</b></div>
       <button class="btn ${pinned ? 'ghost' : 'primary'}" data-pin="${sel}">${pinned ? '📌 Odpni misijo' : '📌 Pripni kot zaostalo mišico (misija)'}</button>
@@ -417,6 +417,12 @@ routes.program = (id) => {
     if (a.dataset.act === 'do') { const d = +a.dataset.d, pl = p.day(d); startSession({ title: pl.title, items: pl.items, programId: active ? id : null, day: d }); }
   };
 };
+function exMusclesCard(ex) {
+  const m = EX_REGIONS[ex.id]; if (!m) return '';
+  return `<section class="card ex-mus"><div class="map-pair">${exerciseMapSvg(ex.id, 'front')}${exerciseMapSvg(ex.id, 'back')}</div>
+    <div><h3>Mišice pri tej vaji</h3><div class="mus-list">${m.p.map((r) => `<span class="mp">● ${regionName(r, exLang)}</span>`).join('')}${m.s.map((r) => `<span class="ms">● ${regionName(r, exLang)}</span>`).join('')}</div>
+    <small class="muted"><b class="mp">●</b> glavne · <b class="ms">●</b> pomožne</small></div></section>`;
+}
 function phasesHtml(ex) {
   const fr = ex.anim.frames;
   if (fr.length > 6 || fr.every((f) => f.label === fr[0].label)) return '';
@@ -578,6 +584,7 @@ routes.exercise = (id) => {
     <header class="ph"><a href="javascript:history.back()" class="icon-btn">‹</a><h1>${e.name}</h1></header>
     <div class="anim-box"><div class="anim" data-anim="${e.id}"></div><div class="anim-label"></div><div class="anim-ctrl"><button data-speed="0.5">0.5×</button><button data-speed="1" class="on">1×</button></div></div>
     ${phasesHtml(e)}
+    ${exMusclesCard(e)}
     <div class="tags">${e.muscles.map((m) => `<span>${MUSCLES[m]}</span>`).join('')}<span>${'★'.repeat(e.level)}${'☆'.repeat(3 - e.level)}</span>${e.eq.map((q) => `<span>${EQUIPMENT[q].icon} ${EQUIPMENT[q].name}</span>`).join('') || '<span>🤸 Brez opreme</span>'}</div>
     ${canTrack(e) ? `<button class="btn primary big" data-act="ai">🤖 Preizkusi z AI trenerjem</button><p class="muted small center">Kamera: ${e.cam === 'front' ? 'od spredaj' : 'bočno'} · AI šteje ${e.type === 'time' ? 'čas s pravilno držo' : 'samo pravilne ponovitve'}</p>` : '<p class="muted small">Ta vaja nima AI preverjanja (kardio naprava).</p>'}
     ${pr ? `<div class="card pr">🏆 Osebni rekord: <b>${pr} ${e.type === 'time' ? 's' : 'ponovitev'}</b></div>` : ''}
@@ -673,6 +680,7 @@ routes.session = () => {
     <header class="ph"><button class="icon-btn" data-act="quit">✕</button><div class="sess-prog"><i style="width:${(S.idx / S.items.length) * 100}%"></i></div><span class="muted">${S.idx + 1}/${S.items.length}</span></header>
     <div class="anim-box big"><div class="anim" data-anim="${ex.id}"></div><div class="anim-label"></div></div>
     ${phasesHtml(ex)}
+    ${exMusclesCard(ex)}
     <div class="ex-head"><h1>${ex.name}</h1><button class="mini" data-act="swap">🔄 Zamenjaj</button></div>
     <p class="center set-info">Serija <b>${S.set + 1}/${it.sets}</b> · <b>${tgt}</b>${it.note ? `<br><small class="muted">${esc(it.note)}</small>` : ''}</p>
     ${!w && rc.why && !it.test ? `<p class="muted small center">💡 ${rc.why}</p>` : ''}

@@ -346,7 +346,7 @@ button.item { width: 100%; text-align: left; border: 0; }
 .lib-top { display: flex; gap: 8px; align-items: center; } .lib-top .search { flex: 1; }
 
 /* mišični zemljevid, misije, beleženje */
-.bodymap { width: 100%; height: 100%; } .mreg { cursor: pointer; transition: fill .3s; } .mreg.full { filter: drop-shadow(0 0 3px rgba(198,255,61,.7)); }
+.bodymap { width: 100%; height: 100%; } .mreg { cursor: pointer; transition: fill .3s; } .mreg.full { filter: drop-shadow(0 0 3px rgba(63,201,107,.8)); }
 .map-mini { display: flex; gap: 12px; align-items: center; } .map-mini b { display: block; } .map-mini .pill { display: inline-block; margin-top: 6px; }
 .map-pair { display: flex; gap: 2px; width: 120px; height: 150px; flex-shrink: 0; } .map-pair svg { flex: 1; }
 .map-pair.big { width: 100%; height: 300px; justify-content: center; }
@@ -374,3 +374,7 @@ button.item { width: 100%; text-align: left; border: 0; }
 .demo-media { width: 100%; height: 100%; object-fit: contain; background: #000; }
 
 .anim-box.tall .anim { aspect-ratio: .8; max-height: 62vh; margin: 0 auto; }
+
+.ex-mus { display: flex; gap: 12px; align-items: center; } .ex-mus .map-pair { width: 110px; height: 140px; }
+.mus-list { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.mp { color: #ff6b5e; } .ms { color: #ffb1a3; }

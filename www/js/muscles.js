@@ -65,7 +65,9 @@ export function pinMission(r) {
 export function unpinMission(r) { state.missions = (state.missions || []).filter((m) => m.r !== r); save(); }
 
 // ---- zemljevid telesa (SVG)
-const col = (v, t = WEEK_TARGET) => { const k = v / t; return v <= 0 ? '#2a303c' : k < 0.3 ? '#3f5225' : k < 0.6 ? '#6b8f22' : k < 1 ? '#a3d12e' : '#c6ff3d'; };
+// lestvica kot MuscledeX: 0 = bel model, malo serij = rdeča → rumena → zelena (cilj dosežen)
+export const MAPCOL = ['#e4e7eb', '#ef5b4c', '#f39a3d', '#e9c93a', '#9fd14a', '#3fc96b'];
+const col = (v, t = WEEK_TARGET) => { const k = v / t; return v <= 0 ? MAPCOL[0] : k < 0.25 ? MAPCOL[1] : k < 0.5 ? MAPCOL[2] : k < 0.75 ? MAPCOL[3] : k < 1 ? MAPCOL[4] : MAPCOL[5]; };
 const FRONT = {
   traps: 'M92 56 L78 66 L92 64 Z',
   delts: 'M78 64 C64 64 56 74 56 88 C62 90 70 86 76 80 C80 74 82 68 78 64 Z',
@@ -88,7 +90,7 @@ const BACK = {
   hamstrings: 'M78 216 C72 232 72 252 76 266 C82 270 90 270 94 264 C98 246 98 228 96 216 Z',
   calves: 'M74 280 C68 296 68 318 74 336 C80 342 86 340 88 332 C90 312 90 294 86 280 Z',
 };
-const SKIN = '#1b2029';
+const SKIN = '#d9dde2';
 function silhouette() {
   // osnova: glava, vrat, dlani, kolena, stopala
   return `<circle cx="100" cy="32" r="19" fill="${SKIN}"/><rect x="92" y="48" width="16" height="14" rx="5" fill="${SKIN}"/>
@@ -102,8 +104,21 @@ export function bodyMapSvg(side = 'front', sets = weeklySets(), highlight = null
   let s = silhouette();
   for (const [r, d] of Object.entries(map)) {
     const v = sets[r] || 0, c = col(v), hl = highlight === r;
-    const attrs = `fill="${c}" stroke="${hl ? '#fff' : '#0b0d12'}" stroke-width="${hl ? 2 : 1.2}" data-region="${r}" class="mreg${v >= WEEK_TARGET ? ' full' : ''}"`;
+    const attrs = `fill="${c}" stroke="${hl ? '#111' : '#9aa1aa'}" stroke-width="${hl ? 2.2 : 0.8}" data-region="${r}" class="mreg${v >= WEEK_TARGET ? ' full' : ''}"`;
     s += `<path d="${d}" ${attrs}/><path d="${d}" transform="translate(200 0) scale(-1 1)" ${attrs}/>`;
+  }
+  return `<svg viewBox="40 8 120 370" class="bodymap" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+
+// mišice ene vaje: glavne (koralno rdeče) in pomožne (svetlejše)
+export function exerciseMapSvg(exId, side = 'front') {
+  const m = EX_REGIONS[exId] || { p: [], s: [] }, map = side === 'front' ? FRONT : BACK;
+  let s = silhouette();
+  for (const [r, d] of Object.entries(map)) {
+    const role = m.p.includes(r) ? 'p' : m.s.includes(r) ? 's' : '';
+    const fill = role === 'p' ? '#ff5a4e' : role === 's' ? '#ffa08e' : '#e4e7eb';
+    const a = `fill="${fill}" stroke="#9aa1aa" stroke-width=".8"`;
+    s += `<path d="${d}" ${a}/><path d="${d}" transform="translate(200 0) scale(-1 1)" ${a}/>`;
   }
   return `<svg viewBox="40 8 120 370" class="bodymap" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
 }

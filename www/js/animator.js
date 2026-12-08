@@ -1,3 +1,4 @@
+import { EX_REGIONS } from './muscles.js';
 // Animator: 2D skeletna animacija z direktno in inverzno kinematiko (SVG)
 // Kot 0° = navzdol, 90° = naprej (desno), 180° = gor, -90° = nazaj (levo)
 
@@ -133,20 +134,26 @@ function sceneSvg(scene = []) {
   return s;
 }
 
-// ---------- risanje telesa (volumetrične oblike) ----------
-const BODY = { skin: '#f2c6a0', skinD: '#d9a27c', far: '#a8775b', farD: '#8a5f47', outline: '#0b0d12', shorts: '#1e2a44', shortsF: '#18213a', shirt: '#3b7bff', shirtF: '#2a59bd', hair: '#3a2a20', mus: '#c6ff3d', shoe: '#f5f7fb', shoeF: '#9aa3b5' };
+// ---------- risanje telesa: bel anatomski model (kot MuscledeX) z obarvanimi mišicami ----------
+const BODY = { skin: '#eceef1', skinD: '#d3d7dc', far: '#9fa5ad', farD: '#868c94', outline: '#1a1d22', trunk: '#e3e6ea', trunkF: '#9fa5ad', pelvis: '#d6dadf', hair: '#c9cdd3', shoe: '#e3e6ea', shoeF: '#8d939b', P: '#ff5a4e', S: '#ffa08e' };
+const COARSE = { chest: ['chest'], back: ['lats', 'traps'], shoulders: ['delts'], biceps: ['biceps'], triceps: ['triceps'], core: ['abs'], legs: ['quads', 'hamstrings'], glutes: ['glutes'], calves: ['calves'], cardio: [] };
+function regionsFor(ex) {
+  const m = EX_REGIONS[ex.id];
+  const H = {};
+  if (m) { for (const r of m.s) H[r] = 'S'; for (const r of m.p) H[r] = 'P'; }
+  else for (const c of ex.muscles || []) for (const r of COARSE[c] || []) H[r] = H[r] || 'P';
+  return H;
+}
 const norm = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
 const perp = (v) => [-v[1], v[0]];
 const f1 = (n) => n.toFixed(1);
 
-// stožčast »kapsulni« segment od a do b s polmeroma ra, rb
 function capsule(a, b, ra, rb, fill, extra = '') {
   const u = norm(sub(b, a)), n = perp(u);
   const p1 = add(a, [n[0] * ra, n[1] * ra]), p2 = add(b, [n[0] * rb, n[1] * rb]);
   const p3 = add(b, [-n[0] * rb, -n[1] * rb]), p4 = add(a, [-n[0] * ra, -n[1] * ra]);
   return `<path d="M${f1(p1[0])} ${f1(p1[1])} L${f1(p2[0])} ${f1(p2[1])} A${rb} ${rb} 0 0 1 ${f1(p3[0])} ${f1(p3[1])} L${f1(p4[0])} ${f1(p4[1])} A${ra} ${ra} 0 0 1 ${f1(p1[0])} ${f1(p1[1])} Z" fill="${fill}" ${extra}/>`;
 }
-// gladka zaprta krivulja skozi točke (Catmull-Rom)
 function smooth(pts, fill, extra = '') {
   const n = pts.length; let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
   for (let i = 0; i < n; i++) {
@@ -157,95 +164,99 @@ function smooth(pts, fill, extra = '') {
   return `<path d="${d} Z" fill="${fill}" ${extra}/>`;
 }
 const OL = `stroke="${BODY.outline}" stroke-width="1.5" stroke-linejoin="round"`;
-const GLOW = `filter="url(#glow)" opacity=".92"`;
-
-function sideTorso(j, p, mus) {
-  const u = norm(sub(j.sh, j.hip)), fr = dir((p.torso ?? 180) - 90, 1);
-  const at = (t, k) => add(add(j.hip, [u[0] * t, u[1] * t]), [fr[0] * k, fr[1] * k]);
-  const pts = [at(-3, 9.5), at(14, 9), at(30, 11.5), at(44, 12), at(52, 7.5), at(56, 0), at(52, -8), at(34, -8.5), at(16, -8), at(1, -10.5), at(-5, -3.5)];
-  let s = smooth(pts, BODY.shirt, OL);
-  // kratke hlače
-  s += smooth([at(-5, 10), at(10, 9.6), at(10, -9), at(-1, -11.2), at(-7, -2.5)], BODY.shorts, OL);
-  if (mus.has('chest')) s += smooth([at(34, 2), at(44, 9.6), at(50, 6), at(46, 1)], BODY.mus, GLOW);
-  if (mus.has('core')) s += smooth([at(12, 2.5), at(14, 7.2), at(29, 9), at(31, 3)], BODY.mus, GLOW);
-  if (mus.has('back')) s += smooth([at(22, -2), at(30, -6.8), at(50, -6.2), at(46, -1)], BODY.mus, GLOW);
-  if (mus.has('glutes')) s += smooth([at(-3, -3), at(1, -9.2), at(9, -7.2), at(7, -2)], BODY.mus, GLOW);
-  return s;
+const MUS = (role) => `fill="${BODY[role]}" opacity="${role === 'P' ? 0.95 : 0.85}" stroke="#b8352c" stroke-width=".5"`;
+// del okončine (od t0 do t1 vzdolž segmenta, odmik k strani)
+function part(a, b, t0, t1, off, ra, rb, role) {
+  const u = norm(sub(b, a)), n = perp(u), L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const p = add(a, [u[0] * L * t0 + n[0] * off, u[1] * L * t0 + n[1] * off]), q = add(a, [u[0] * L * t1 + n[0] * off, u[1] * L * t1 + n[1] * off]);
+  return capsule(p, q, ra, rb, '', MUS(role)).replace('fill="" ', '');
 }
 
-function sideArm(sh, el, wr, near, mus, torsoA) {
+function sideTorso(j, p, H) {
+  const u = norm(sub(j.sh, j.hip)), fr = dir((p.torso ?? 180) - 90, 1);
+  const at = (t, k) => add(add(j.hip, [u[0] * t, u[1] * t]), [fr[0] * k, fr[1] * k]);
+  let s = smooth([at(-3, 9.5), at(14, 9), at(30, 11.5), at(44, 12), at(52, 7.5), at(56, 0), at(52, -8), at(34, -8.5), at(16, -8), at(1, -10.5), at(-5, -3.5)], BODY.trunk, OL);
+  s += smooth([at(-5, 10), at(8, 9.4), at(8, -8.6), at(-1, -11.2), at(-7, -2.5)], BODY.pelvis, OL);
+  // anatomske črte (prsi, trebuh)
+  s += `<path d="M${f1(at(34, 2)[0])} ${f1(at(34, 2)[1])} Q${f1(at(36, 10)[0])} ${f1(at(36, 10)[1])} ${f1(at(46, 11)[0])} ${f1(at(46, 11)[1])}" stroke="#b9bec5" stroke-width="1" fill="none"/>`;
+  const M = (r, pts) => (H[r] ? smooth(pts, '', MUS(H[r])).replace('fill="" ', '') : '');
+  s += M('chest', [at(33, 2), at(36, 10.6), at(46, 11.4), at(51, 7), at(46, 1.5)]);
+  s += M('abs', [at(11, 3), at(13, 8.6), at(30, 11), at(31, 4)]);
+  if (!H.abs) s += M('obliques', [at(10, 1), at(12, 8), at(26, 9.5), at(27, 2)]);
+  s += M('lats', [at(22, -2), at(28, -8.2), at(47, -8.2), at(44, -1)]);
+  s += M('traps', [at(48, -1), at(50, -7.6), at(56, -2), at(55, 2)]);
+  s += M('lower_back', [at(8, -2), at(10, -8), at(22, -8.2), at(21, -2)]);
+  s += M('glutes', [at(-4, -3), at(0, -10.6), at(8, -8.4), at(6, -2)]);
+  return s;
+}
+function sideArm(sh, el, wr, near, H, torsoA) {
   const fill = near ? BODY.skin : BODY.far;
   let s = capsule(sh, el, 6.6, 5.2, fill, OL);
-  // rokav majice
-  { const u0 = norm(sub(el, sh)); s += capsule(sh, add(sh, [u0[0] * 10, u0[1] * 10]), 7.2, 6.4, near ? BODY.shirt : BODY.shirtF, OL); }
   s += capsule(el, wr, 5.1, 3.9, fill, OL);
   if (near) {
-    if (mus.has('shoulders')) s += `<circle cx="${f1(sh[0])}" cy="${f1(sh[1])}" r="6.6" fill="${BODY.mus}" ${GLOW}/>`;
-    const u = norm(sub(el, sh)), n = perp(u);
-    const mid = add(sh, [u[0] * 15, u[1] * 15]);
-    // biceps je na strani, kamor je obrnjena dlan (spredaj), triceps zadaj
-    const f = dir(torsoA - 90, 1), sign = n[0] * f[0] + n[1] * f[1] >= 0 ? 1 : -1;
-    if (mus.has('biceps')) s += capsule(add(sh, [u[0] * 7 + n[0] * 2 * sign, u[1] * 7 + n[1] * 2 * sign]), add(mid, [u[0] * 7 + n[0] * 1.6 * sign, u[1] * 7 + n[1] * 1.6 * sign]), 3.4, 3, BODY.mus, GLOW);
-    if (mus.has('triceps')) s += capsule(add(sh, [u[0] * 7 - n[0] * 2 * sign, u[1] * 7 - n[1] * 2 * sign]), add(mid, [u[0] * 7 - n[0] * 1.6 * sign, u[1] * 7 - n[1] * 1.6 * sign]), 3.4, 3, BODY.mus, GLOW);
+    const u = norm(sub(el, sh)), n = perp(u), f = dir(torsoA - 90, 1), sign = n[0] * f[0] + n[1] * f[1] >= 0 ? 1 : -1;
+    if (H.delts) s += `<circle cx="${f1(sh[0] + f[0] * 2)}" cy="${f1(sh[1] + f[1] * 2)}" r="6.4" ${MUS(H.delts)}/>`;
+    if (H.rear_delts) s += `<circle cx="${f1(sh[0] - f[0] * 2)}" cy="${f1(sh[1] - f[1] * 2)}" r="6" ${MUS(H.rear_delts)}/>`;
+    if (H.biceps) s += part(sh, el, 0.25, 0.85, 2.2 * sign, 3.6, 3, H.biceps);
+    if (H.triceps) s += part(sh, el, 0.2, 0.85, -2.2 * sign, 3.6, 3, H.triceps);
+    if (H.forearms) s += part(el, wr, 0.12, 0.7, 0, 3.6, 2.6, H.forearms);
   }
   s += `<circle cx="${f1(wr[0])}" cy="${f1(wr[1])}" r="4.6" fill="${fill}" ${OL}/>`;
   return s;
 }
-
-function sideLeg(hip, kn, an, toe, near, mus) {
+function sideLeg(hip, kn, an, toe, near, H, torsoA) {
   const fill = near ? BODY.skin : BODY.far;
   let s = capsule(hip, kn, 8.2, 5.8, fill, OL);
-  if (near && mus.has('legs')) s += capsule(hip, kn, 6.6, 4.4, BODY.mus, GLOW);
+  if (near) {
+    const u = norm(sub(kn, hip)), n = perp(u), f = dir(torsoA - 90, 1), sign = n[0] * f[0] + n[1] * f[1] >= 0 ? 1 : -1;
+    if (H.quads) s += part(hip, kn, 0.12, 0.85, 2.6 * sign, 5, 3.8, H.quads);
+    if (H.hamstrings) s += part(hip, kn, 0.15, 0.85, -2.6 * sign, 4.8, 3.6, H.hamstrings);
+  }
   s += capsule(kn, an, 5.6, 3.8, fill, OL);
-  if (near && mus.has('calves')) { const u = norm(sub(an, kn)); s += capsule(add(kn, [u[0] * 5, u[1] * 5]), add(kn, [u[0] * 22, u[1] * 22]), 3.6, 2.4, BODY.mus, GLOW); }
-  // stopalo (čevelj)
-  const fu = norm(sub(toe, an)), fn = perp(fu);
-  const heel = add(an, [-fu[0] * 3, -fu[1] * 3]);
+  if (near && H.calves) { const u = norm(sub(an, kn)), n = perp(u), f = dir(torsoA - 90, 1), sign = n[0] * f[0] + n[1] * f[1] >= 0 ? 1 : -1; s += part(kn, an, 0.12, 0.7, -1.6 * sign, 4.2, 2.8, H.calves); }
+  const fu = norm(sub(toe, an)), heel = add(an, [-fu[0] * 3, -fu[1] * 3]);
   s += capsule(heel, add(toe, [fu[0] * 2, fu[1] * 2]), 3.8, 3, near ? BODY.shoe : BODY.shoeF, OL);
   return s;
 }
-
 function sideHead(j, p) {
   const ha = p.headA ?? p.torso ?? 180, fa = ha - 90;
   let s = capsule(j.sh, j.neck, 4.4, 4.2, BODY.skinD, OL);
   s += `<circle cx="${f1(j.head[0])}" cy="${f1(j.head[1])}" r="${L.head}" fill="${BODY.skin}" ${OL}/>`;
-  // lasje na zadnji/zgornji strani
-  const back = dir(fa + 180, 1), up = dir(ha, 1);
-  const c = add(j.head, [up[0] * 1.5 + back[0] * 1.5, up[1] * 1.5 + back[1] * 1.5]);
-  s += `<path d="M${f1(j.head[0] + up[0] * 10.2 + dir(fa, 1)[0] * 3)} ${f1(j.head[1] + up[1] * 10.2 + dir(fa, 1)[1] * 3)} A10.5 10.5 0 0 0 ${f1(j.head[0] + back[0] * 10.2 - up[0] * 3)} ${f1(j.head[1] + back[1] * 10.2 - up[1] * 3)} Q${f1(c[0])} ${f1(c[1])} ${f1(j.head[0] + up[0] * 10.2 + dir(fa, 1)[0] * 3)} ${f1(j.head[1] + up[1] * 10.2 + dir(fa, 1)[1] * 3)} Z" fill="${BODY.hair}"/>`;
-  const eye = add(j.head, dir(fa, 6.2)), nose = add(j.head, dir(fa, 10.6));
-  s += `<circle cx="${f1(eye[0] + up[0] * 1.5)}" cy="${f1(eye[1] + up[1] * 1.5)}" r="1.2" fill="#0f1218"/>`;
-  s += `<circle cx="${f1(nose[0])}" cy="${f1(nose[1])}" r="1.6" fill="${BODY.skinD}"/>`;
+  const nose = add(j.head, dir(fa, 10.4)), eye = add(add(j.head, dir(fa, 5.5)), dir(ha, 2));
+  s += `<circle cx="${f1(nose[0])}" cy="${f1(nose[1])}" r="2" fill="${BODY.skinD}" ${OL}/>`;
+  s += `<circle cx="${f1(eye[0])}" cy="${f1(eye[1])}" r="1.1" fill="#6b7280"/>`;
   return s;
 }
-
-function frontFigure(j, p, ex, mus, props) {
+function frontFigure(j, p, ex, H, props) {
   let s = '';
-  const legFill = BODY.skin;
   for (const sd of ['L', 'R']) {
-    s += capsule(j['hip' + sd], j['kn' + sd], 7.8, 5.6, legFill, OL);
-    if (mus.has('legs')) s += capsule(j['hip' + sd], j['kn' + sd], 6.4, 4.4, BODY.mus, GLOW);
-    s += capsule(j['kn' + sd], j['an' + sd], 5.4, 3.8, legFill, OL);
+    s += capsule(j['hip' + sd], j['kn' + sd], 7.8, 5.6, BODY.skin, OL);
+    if (H.quads) s += part(j['hip' + sd], j['kn' + sd], 0.12, 0.85, 0, 5.6, 4.2, H.quads);
+    s += capsule(j['kn' + sd], j['an' + sd], 5.4, 3.8, BODY.skin, OL);
+    if (H.calves) s += part(j['kn' + sd], j['an' + sd], 0.1, 0.6, 0, 4, 2.8, H.calves);
     s += capsule(j['an' + sd], j['toe' + sd], 3.8, 3.2, BODY.shoe, OL);
   }
-  // trup
   const sl = j.shL, sr = j.shR, hl = j.hipL, hr = j.hipR;
   const wl = [(sl[0] + hl[0]) / 2 + 2.5, (sl[1] + hl[1]) / 2 + 4], wr2 = [(sr[0] + hr[0]) / 2 - 2.5, (sr[1] + hr[1]) / 2 + 4];
-  s += smooth([[sl[0] - 3, sl[1] - 1], [sr[0] + 3, sr[1] - 1], [sr[0] + 1, sr[1] + 10], wr2, [hr[0] + 4, hr[1] + 2], [hl[0] - 4, hl[1] + 2], wl, [sl[0] - 1, sl[1] + 10]], BODY.shirt, OL);
-  s += smooth([[hl[0] - 5, hl[1] - 4], [hr[0] + 5, hr[1] - 4], [hr[0] + 6, hr[1] + 9], [hr[0] - 3, hr[1] + 9], [(hl[0] + hr[0]) / 2, hl[1] + 3], [hl[0] + 3, hl[1] + 9], [hl[0] - 6, hl[1] + 9]], BODY.shorts, OL);
+  s += smooth([[sl[0] - 3, sl[1] - 1], [sr[0] + 3, sr[1] - 1], [sr[0] + 1, sr[1] + 10], wr2, [hr[0] + 4, hr[1] + 2], [hl[0] - 4, hl[1] + 2], wl, [sl[0] - 1, sl[1] + 10]], BODY.trunk, OL);
+  s += smooth([[hl[0] - 5, hl[1] - 4], [hr[0] + 5, hr[1] - 4], [hr[0] + 6, hr[1] + 7], [(hl[0] + hr[0]) / 2, hl[1] + 4], [hl[0] - 6, hl[1] + 7]], BODY.pelvis, OL);
   const cx = (sl[0] + sr[0]) / 2, cy = sl[1];
-  if (mus.has('chest')) { s += smooth([[cx - 1, cy + 4], [cx - 12, cy + 3], [cx - 12, cy + 12], [cx - 1, cy + 13]], BODY.mus, GLOW); s += smooth([[cx + 1, cy + 4], [cx + 12, cy + 3], [cx + 12, cy + 12], [cx + 1, cy + 13]], BODY.mus, GLOW); }
-  if (mus.has('core')) s += `<rect x="${f1(cx - 6)}" y="${f1(cy + 16)}" width="12" height="20" rx="4" fill="${BODY.mus}" ${GLOW}/>`;
+  const M = (r, pts) => (H[r] ? smooth(pts, '', MUS(H[r])).replace('fill="" ', '') : '');
+  s += M('chest', [[cx - 1, cy + 4], [cx - 12, cy + 3], [cx - 12, cy + 12], [cx - 1, cy + 13]]) + M('chest', [[cx + 1, cy + 4], [cx + 12, cy + 3], [cx + 12, cy + 12], [cx + 1, cy + 13]]);
+  if (H.abs) s += `<rect x="${f1(cx - 6)}" y="${f1(cy + 16)}" width="12" height="20" rx="4" ${MUS(H.abs)}/>`;
+  if (H.obliques) s += M('obliques', [[cx - 13, cy + 16], [cx - 8, cy + 16], [cx - 8, cy + 34], [cx - 12, cy + 30]]) + M('obliques', [[cx + 13, cy + 16], [cx + 8, cy + 16], [cx + 8, cy + 34], [cx + 12, cy + 30]]);
+  if (H.traps) s += M('traps', [[cx - 4, cy - 8], [cx - 13, cy - 1], [cx - 4, cy]]) + M('traps', [[cx + 4, cy - 8], [cx + 13, cy - 1], [cx + 4, cy]]);
   s += capsule([j.neck[0], j.neck[1] + 4], [j.neck[0], j.neck[1] - 5], 4, 3.6, BODY.skinD, OL);
   s += `<circle cx="${f1(j.head[0])}" cy="${f1(j.head[1])}" r="${L.head}" fill="${BODY.skin}" ${OL}/>`;
-  s += `<path d="M${f1(j.head[0] - 10)} ${f1(j.head[1] - 1)} A10 10 0 0 1 ${f1(j.head[0] + 10)} ${f1(j.head[1] - 1)} Q${f1(j.head[0])} ${f1(j.head[1] - 7)} ${f1(j.head[0] - 10)} ${f1(j.head[1] - 1)} Z" fill="${BODY.hair}"/>`;
-  s += `<circle cx="${f1(j.head[0] - 3.5)}" cy="${f1(j.head[1] + 1)}" r="1.1" fill="#0f1218"/><circle cx="${f1(j.head[0] + 3.5)}" cy="${f1(j.head[1] + 1)}" r="1.1" fill="#0f1218"/>`;
+  s += `<circle cx="${f1(j.head[0] - 3.5)}" cy="${f1(j.head[1] + 1)}" r="1.1" fill="#6b7280"/><circle cx="${f1(j.head[0] + 3.5)}" cy="${f1(j.head[1] + 1)}" r="1.1" fill="#6b7280"/>`;
   for (const sd of ['L', 'R']) {
     s += capsule(j['sh' + sd], j['el' + sd], 6.4, 5, BODY.skin, OL);
-    { const u0 = norm(sub(j['el' + sd], j['sh' + sd])); s += capsule(j['sh' + sd], add(j['sh' + sd], [u0[0] * 10, u0[1] * 10]), 7, 6.2, BODY.shirt, OL); }
-    if (mus.has('shoulders')) s += `<circle cx="${f1(j['sh' + sd][0])}" cy="${f1(j['sh' + sd][1])}" r="5.3" fill="${BODY.mus}" ${GLOW}/>`;
-    if (mus.has('biceps') || mus.has('triceps')) s += capsule(j['sh' + sd], j['el' + sd], 4.4, 3.4, BODY.mus, GLOW);
+    const dl = H.delts || H.rear_delts;
+    if (dl) s += `<circle cx="${f1(j['sh' + sd][0])}" cy="${f1(j['sh' + sd][1])}" r="6.6" ${MUS(dl)}/>`;
+    const ar = H.biceps || H.triceps;
+    if (ar) s += part(j['sh' + sd], j['el' + sd], 0.25, 0.85, 0, 4.2, 3.4, ar);
     s += capsule(j['el' + sd], j['wr' + sd], 5, 3.8, BODY.skin, OL);
+    if (H.forearms) s += part(j['el' + sd], j['wr' + sd], 0.12, 0.7, 0, 3.6, 2.6, H.forearms);
     s += `<circle cx="${f1(j['wr' + sd][0])}" cy="${f1(j['wr' + sd][1])}" r="4.4" fill="${BODY.skin}" ${OL}/>`;
   }
   if (props.includes('db')) s += dumbbell(j.wrL, true) + dumbbell(j.wrR, true);
@@ -253,32 +264,28 @@ function frontFigure(j, p, ex, mus, props) {
   return s;
 }
 
-const DEFS = `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>`;
+const DEFS = `<defs><radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>`;
 
 export function renderPose(p, ex) {
   const j = solve(p);
-  const mus = new Set(ex.muscles || []);
+  const H = ex.muscles && ex.muscles.length ? regionsFor(ex) : {};
   const props = p.props || ex.props || [];
   let s = DEFS;
   if (!ex.noGround) {
     s += `<line x1="-200" y1="${GROUND}" x2="400" y2="${GROUND}" stroke="${C.ground}" stroke-width="2"/>`;
     const xs = p.view === 'front' ? [j.anL[0], j.anR[0]] : [j.anN[0], j.anF[0], j.hip[0]];
-    const cx = xs.reduce((a, b) => a + b, 0) / xs.length;
-    s += `<ellipse cx="${f1(cx)}" cy="${GROUND + 1}" rx="34" ry="4" fill="url(#shadow)"/>`;
+    s += `<ellipse cx="${f1(xs.reduce((a, b) => a + b, 0) / xs.length)}" cy="${GROUND + 1}" rx="34" ry="4" fill="url(#shadow)"/>`;
   }
   s += sceneSvg(ex.scene);
-  if (p.view === 'front') return s + frontFigure(j, p, ex, mus, props);
+  if (p.view === 'front') return s + frontFigure(j, p, ex, H, props);
   const ta = p.torso ?? 180;
-  // zadnja stran telesa
-  s += sideLeg(j.hip, j.knF, j.anF, j.toeF, false, mus);
-  s += sideArm(j.sh, j.elF, j.wrF, false, mus, ta);
+  s += sideLeg(j.hip, j.knF, j.anF, j.toeF, false, H, ta);
+  s += sideArm(j.sh, j.elF, j.wrF, false, H, ta);
   if (props.includes('db')) s += dumbbell(j.wrF);
-  // trup, glava
-  s += sideTorso(j, p, mus);
+  s += sideTorso(j, p, H);
   s += sideHead(j, p);
-  // sprednja stran
-  s += sideLeg(j.hip, j.knN, j.anN, j.toeN, true, mus);
-  s += sideArm(j.sh, j.elN, j.wrN, true, mus, ta);
+  s += sideLeg(j.hip, j.knN, j.anN, j.toeN, true, H, ta);
+  s += sideArm(j.sh, j.elN, j.wrN, true, H, ta);
   if (props.includes('db')) s += dumbbell(j.wrN);
   if (props.includes('bb')) s += barbell(j.wrN, p.plate || 19);
   if (props.includes('kb')) s += kettlebell(j.wrN);
