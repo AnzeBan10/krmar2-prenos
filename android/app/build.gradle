@@ -28,6 +28,18 @@ android {
             enableV3Signing true
         }
     }
+    flavorDimensions = ["izdaja"]
+    productFlavors {
+        full {
+            dimension "izdaja"
+        }
+        // Različica brez storitve dostopnosti (blokade) – za telefone, ki zavrnejo namestitev
+        lite {
+            dimension "izdaja"
+            applicationIdSuffix ".lite"
+            versionNameSuffix "-lite"
+        }
+    }
     buildTypes {
         debug {
             signingConfig signingConfigs.fitpro

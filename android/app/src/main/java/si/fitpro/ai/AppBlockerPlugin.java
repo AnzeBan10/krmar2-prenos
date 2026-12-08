@@ -3,8 +3,10 @@ package si.fitpro.ai;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
@@ -65,10 +67,24 @@ public class AppBlockerPlugin extends Plugin {
         return false;
     }
 
+    private boolean serviceDeclared() {
+        try {
+            Context c = getContext();
+            PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), PackageManager.GET_SERVICES);
+            if (pi.services != null) {
+                for (ServiceInfo si : pi.services) {
+                    if (si.name != null && si.name.endsWith("BlockerAccessibilityService")) return true;
+                }
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
     @PluginMethod
     public void isAccessibilityEnabled(PluginCall call) {
         JSObject r = new JSObject();
         r.put("enabled", accessibilityEnabled());
+        r.put("available", serviceDeclared());
         call.resolve(r);
     }
 

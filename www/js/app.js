@@ -583,8 +583,14 @@ async function syncBlocker() {
 }
 routes.blocker = async () => {
   const B = state.blocker;
-  let acc = false, apps = [];
-  try { acc = (await AppBlocker.isAccessibilityEnabled()).enabled; } catch { /* */ }
+  let acc = false, apps = [], available = true;
+  try { const st = await AppBlocker.isAccessibilityEnabled(); acc = st.enabled; available = st.available !== false; } catch { /* */ }
+  if (isNative && !available) {
+    app.innerHTML = shell('blocker', `<header class="ph"><h1>🔒 Blokada omrežij</h1></header>
+      <section class="card lock-hero"><div class="lock-ic">📱</div><h2>Ni na voljo v Lite različici</h2>
+      <p class="muted">Ta različica nima storitve dostopnosti, zato ne more zaklepati aplikacij. Vse ostalo (AI trener, programi, izzivi) deluje normalno.</p></section>`);
+    return;
+  }
   const unlocked = B.unlockedUntil > Date.now();
   app.innerHTML = shell('blocker', `
     <header class="ph"><h1>🔒 Blokada omrežij</h1></header>

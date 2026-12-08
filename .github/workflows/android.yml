@@ -47,12 +47,13 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleFullDebug assembleLiteDebug --no-daemon --stacktrace
 
       - name: Pripravi datoteko
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/FitPro-AI-v1.0.${{ github.run_number }}.apk
+          cp android/app/build/outputs/apk/full/debug/app-full-debug.apk out/FitPro-AI-v1.0.${{ github.run_number }}.apk
+          cp android/app/build/outputs/apk/lite/debug/app-lite-debug.apk out/FitPro-AI-Lite-v1.0.${{ github.run_number }}.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -67,6 +68,7 @@ jobs:
           body: |
             📱 Prenesi **FitPro-AI-v1.0.${{ github.run_number }}.apk** spodaj na Android telefon in ga odpri za namestitev.
             (Ob prvi namestitvi dovoli »Namestitev iz neznanih virov«.)
+            Če se ne namesti: poskusi **FitPro-AI-Lite** (brez blokade družbenih omrežij).
           files: out/*.apk
           make_latest: false
 
@@ -83,8 +85,7 @@ jobs:
         run: |
           ls -la apk
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          $BT/apksigner verify --verbose --print-certs apk/*.apk || true
-          $BT/aapt2 dump badging apk/*.apk | head -15 || true
+          for f in apk/*.apk; do $BT/apksigner verify --verbose "$f" | head -4; $BT/aapt2 dump badging "$f" | head -1; done
 
       - name: Omogoči KVM
         run: |
@@ -101,7 +102,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
-            adb install -r apk/*.apk 2>&1 | tee install.log || true
+            for f in apk/*.apk; do echo "== $f"; adb install -r "$f" 2>&1 || true; done
             adb shell pm list packages | grep fitpro || echo "NI NAMESCENO"
             adb shell am start -n si.fitpro.ai/.MainActivity || true
             sleep 15
