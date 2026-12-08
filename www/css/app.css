@@ -342,3 +342,31 @@ button.item { width: 100%; text-align: left; border: 0; }
 
 .lang-pick { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .lib-top { display: flex; gap: 8px; align-items: center; } .lib-top .search { flex: 1; }
+
+/* mišični zemljevid, misije, beleženje */
+.bodymap { width: 100%; height: 100%; } .mreg { cursor: pointer; transition: fill .3s; } .mreg.full { filter: drop-shadow(0 0 3px rgba(198,255,61,.7)); }
+.map-mini { display: flex; gap: 12px; align-items: center; } .map-mini b { display: block; } .map-mini .pill { display: inline-block; margin-top: 6px; }
+.map-pair { display: flex; gap: 2px; width: 120px; height: 150px; flex-shrink: 0; } .map-pair svg { flex: 1; }
+.map-pair.big { width: 100%; height: 300px; justify-content: center; }
+.map-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.map-flip { width: 240px; height: 520px; max-height: 60vh; animation: flipin .45s; } @keyframes flipin { from { transform: rotateY(90deg); opacity: .3; } to { transform: none; opacity: 1; } }
+.legend { display: flex; gap: 10px; font-size: 12px; color: var(--muted); } .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -2px; }
+.mrow { display: grid; grid-template-columns: 130px 1fr 34px; align-items: center; gap: 8px; width: 100%; padding: 6px 0; text-align: left; font-size: 14px; }
+.mrow .bar, .mission .bar { height: 8px; background: var(--card2); border-radius: 9px; overflow: hidden; } .mrow .bar i, .mission .bar i { display: block; height: 100%; background: var(--acc); }
+.mrow b { text-align: right; }
+.mission { border-color: rgba(255,138,61,.5); background: linear-gradient(150deg, rgba(255,138,61,.13), var(--card) 60%); display: flex; flex-direction: column; gap: 8px; }
+.mission.done { border-color: rgba(198,255,61,.5); } .m-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.m-top span { font-size: 11px; font-weight: 800; color: #ff8a3d; letter-spacing: .5px; } .m-top small { margin-left: auto; color: var(--muted); }
+.logger { padding-bottom: 120px; }
+.lg-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; } .lg-head > div:nth-child(2) { flex: 1; min-width: 0; } .lg-head b { display: block; }
+.lg-head .thumb { width: 50px; height: 50px; }
+.lg-row { display: grid; grid-template-columns: 26px 1fr 1fr 46px; gap: 8px; align-items: center; padding: 4px 0; }
+.lg-row:not(:has(input[data-f="kg"])):not(.hdr) { grid-template-columns: 26px 1fr 46px; }
+.lg-row.hdr { font-size: 11px; color: var(--muted); text-transform: uppercase; } .lg-row input { text-align: center; padding: 9px 6px; font-weight: 700; font-size: 16px; }
+.lg-row.done input { border-color: rgba(198,255,61,.5); color: var(--acc); }
+.chk { width: 42px; height: 42px; border-radius: 12px; background: var(--card2); border: 2px solid var(--line); font-size: 20px; font-weight: 900; }
+.lg-row.done .chk { background: var(--acc); color: #0b0d12; border-color: var(--acc); }
+.lg-foot { display: flex; gap: 8px; margin-top: 6px; }
+.rest-bar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--sb) + 14px); background: var(--card2); border: 1px solid var(--acc); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 8px; z-index: 30; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.rest-bar span { flex: 1; } .rest-bar b { color: var(--acc); font-size: 20px; margin-left: 6px; }
+.demo-media { width: 100%; height: 100%; object-fit: contain; background: #000; }

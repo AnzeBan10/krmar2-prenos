@@ -5,6 +5,8 @@ import { REP_GOALS, suggestWeight, recommend, repRange, logSet, adjustStep, fmtL
 import { scheduleAll, notifDefaults } from './notify.js';
 import { quoteFor } from './quotes.js';
 import { applyExLang, exLang, T } from './lang.js';
+import { REGIONS, regionName, weeklySets, laggingMuscles, missions, pinMission, unpinMission, bodyMapSvg, exercisesFor, EX_REGIONS, WEEK_TARGET, weekStart } from './muscles.js';
+import { MEDIA, mediaHtml } from './media.js';
 applyExLang(state.settings.exLang);
 const setExLang = (l) => { state.settings.exLang = l; save(); location.reload(); };
 const CREDIT = '<a class="credit" href="https://pikselj.si/" target="_blank" rel="noopener">Izdelal <b>Pikselj</b> · pikselj.si</a>';
@@ -25,6 +27,7 @@ const stopAnims = () => { animators.forEach((a) => a.stop()); animators = []; };
 function mountAnims(root = app) {
   $$('[data-anim]', root).forEach((el) => {
     const box = el.parentElement;
+    if (MEDIA[el.dataset.anim]) { el.innerHTML = mediaHtml(el.dataset.anim); return; }
     const chips = $$('.phase', box.parentElement);
     const a = new Animator(el, byId[el.dataset.anim], { labelEl: box.querySelector('.anim-label'), onPhase: (i) => chips.forEach((c, k) => c.classList.toggle('on', k === i)) });
     a.start(); animators.push(a);
@@ -175,11 +178,133 @@ routes.setup = () => {
   };
 };
 
+// ================= ZEMLJEVID MIŠIC =================
+let mapSide = 'front', mapSel = null;
+routes.muscles = () => {
+  const ws = weeklySets(), lag = laggingMuscles(ws);
+  const sel = mapSel;
+  const pinned = (state.missions || []).some((m) => m.r === sel);
+  app.innerHTML = shell('progress', `
+    <header class="ph"><a href="javascript:history.back()" class="icon-btn">‹</a><h1>🗺️ Mišice ta teden</h1></header>
+    <p class="muted small">Barva pove, koliko serij je dobila mišica od ponedeljka (cilj ${WEEK_TARGET}). Tapni mišico.</p>
+    <div class="map-wrap"><div class="map-flip ${mapSide}">${bodyMapSvg(mapSide, ws, sel)}</div>
+      <div class="legend">${[[0, '0'], [2, '1–2'], [5, '3–5'], [8, '6–9'], [10, '10+']].map(([v, t]) => `<span><i style="background:${v === 0 ? '#2a303c' : v < 3 ? '#3f5225' : v < 6 ? '#6b8f22' : v < 10 ? '#a3d12e' : '#c6ff3d'}"></i>${t}</span>`).join('')}</div>
+      <div class="seg"><button data-side="front" class="${mapSide === 'front' ? 'on' : ''}">Spredaj</button><button data-side="back" class="${mapSide === 'back' ? 'on' : ''}">Zadaj</button></div></div>
+    ${sel ? `<section class="card"><div class="card-h"><h3>${regionName(sel, exLang)}</h3><b class="${ws[sel] >= WEEK_TARGET ? 'up' : ''}">${ws[sel]}/${WEEK_TARGET}</b></div>
+      <button class="btn ${pinned ? 'ghost' : 'primary'}" data-pin="${sel}">${pinned ? '📌 Odpni misijo' : '📌 Pripni kot zaostalo mišico (misija)'}</button>
+      ${itemList(exercisesFor(sel).map((id) => byId[id]).filter((e) => e && availableFor(state.equipment).includes(e)).map((e) => itemFor(e, 3, prefs().repGoal)))}</section>` : ''}
+    ${missionCards()}
+    <section class="card"><h3>Serije po mišicah</h3>${lag.slice().reverse().map(({ r, v }) => `<button class="mrow" data-region="${r}"><span>${regionName(r, exLang)}</span><div class="bar"><i style="width:${Math.min(100, (v / WEEK_TARGET) * 100)}%"></i></div><b>${v}</b></button>`).join('')}</section>`);
+  app.onclick = (e) => {
+    const sd = e.target.closest('[data-side]'); if (sd) { mapSide = sd.dataset.side; return routes.muscles(); }
+    const rg = e.target.closest('[data-region]'); if (rg) { mapSel = rg.dataset.region; if (['rear_delts', 'lats', 'lower_back', 'triceps', 'glutes', 'hamstrings'].includes(mapSel)) mapSide = 'back'; else if (['chest', 'delts', 'biceps', 'abs', 'obliques', 'quads'].includes(mapSel)) mapSide = 'front'; return routes.muscles(); }
+    const pn = e.target.closest('[data-pin]'); if (pn) { const r = pn.dataset.pin; if ((state.missions || []).some((m) => m.r === r)) unpinMission(r); else { pinMission(r); toast(`📌 Misija: ${regionName(r, exLang)} – ${WEEK_TARGET} serij ta teden`); } return routes.muscles(); }
+  };
+};
+
+// ================= HITRO BELEŽENJE (teža × ponovitve, ✓) =================
+let LG = null, restT = null;
+function lastText(ex) {
+  const ss = sessionsOf(ex.id), l = ss[ss.length - 1];
+  if (!l) return 'Prvič – vpiši, kar narediš';
+  return 'Zadnjič: ' + l.sets.map((x) => x.sec ? x.sec + ' s' : (x.kg ? x.kg + ' × ' : '') + x.reps).join(' · ');
+}
+function newLogItem(ex, n = prefs().sets) {
+  const rc = recommend(ex, prefs().repGoal);
+  const reps = rc.reps || (ex.type === 'time' ? 0 : REP_GOALS[prefs().repGoal].reps);
+  return { id: ex.id, sets: [...Array(n)].map(() => ({ kg: ex.load ? rc.kg ?? 0 : null, reps: ex.type === 'time' ? null : reps, sec: ex.type === 'time' ? rc.sec || 30 : null, done: false })) };
+}
+function startLog(title, exs) { LG = { title, items: exs.map((e) => newLogItem(byId[e.id || e], e.sets)), start: Date.now() }; go('log'); }
+routes.log = () => {
+  if (!LG) LG = { title: 'Moj trening', items: [], start: Date.now() };
+  const ms = missions().filter((m) => m.done < m.target);
+  app.innerHTML = `<main class="page logger">
+    <header class="ph"><button class="icon-btn" data-lg="close">✕</button><h1>📝 ${esc(LG.title)}</h1><span class="muted" id="lgtime"></span></header>
+    ${ms.length ? missionCards(true) : ''}
+    ${LG.items.map((it, i) => { const ex = byId[it.id]; const timed = ex.type === 'time';
+      return `<section class="card lg-ex"><div class="lg-head"><div class="thumb">${staticThumb(ex)}</div><div><b>${ex.name}</b><small class="muted">${lastText(ex)}</small></div>
+        <div class="item-act"><button class="mini" data-lg="swap" data-i="${i}">🔄</button><button class="mini" data-lg="del" data-i="${i}">✕</button></div></div>
+        <div class="lg-row hdr"><span>#</span>${ex.load ? '<span>kg</span>' : ''}<span>${timed ? 's' : 'pon.'}</span><span></span></div>
+        ${it.sets.map((st, j) => `<div class="lg-row ${st.done ? 'done' : ''}"><span>${j + 1}</span>
+          ${ex.load ? `<input type="number" inputmode="decimal" step="0.5" value="${st.kg ?? ''}" data-f="kg" data-i="${i}" data-j="${j}">` : ''}
+          <input type="number" inputmode="numeric" value="${timed ? st.sec ?? '' : st.reps ?? ''}" data-f="${timed ? 'sec' : 'reps'}" data-i="${i}" data-j="${j}">
+          <button class="chk" data-lg="done" data-i="${i}" data-j="${j}">${st.done ? '✓' : '○'}</button></div>`).join('')}
+        <div class="lg-foot"><button class="mini" data-lg="addset" data-i="${i}">＋ Serija</button><a class="mini" href="#exercise/${ex.id}">Kako?</a></div></section>`; }).join('')}
+    <button class="btn ghost" data-lg="addex">＋ Dodaj vajo</button>
+    ${LG.items.length ? '<button class="btn primary big" data-lg="finish">🏁 Končaj trening</button>' : ''}
+    <div class="rest-bar" id="restbar" hidden><span>⏱ Počitek <b id="restleft"></b></span><button class="mini" data-lg="rest+">+15 s</button><button class="mini" data-lg="restx">Preskoči</button></div>
+  </main>`;
+  const tick = () => { const el = $('#lgtime'); if (!el) return; const s = Math.round((Date.now() - LG.start) / 1000); el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; setTimeout(tick, 1000); };
+  tick();
+  app.oninput = (e) => { const f = e.target.dataset.f; if (!f) return; const st = LG.items[+e.target.dataset.i].sets[+e.target.dataset.j]; st[f] = e.target.value === '' ? null : +e.target.value; };
+  app.onclick = async (e) => {
+    const ma = e.target.closest('[data-mission-add]');
+    if (ma) { const r = ma.dataset.missionAdd; const ex = await pickExercise('Vaja za ' + regionName(r, exLang).toLowerCase(), exercisesFor(r).map((id) => byId[id]).filter((x) => availableFor(state.equipment).includes(x))); if (ex) LG.items.push(newLogItem(ex)); return routes.log(); }
+    const b = e.target.closest('[data-lg]'); if (!b) return;
+    const a = b.dataset.lg, i = +b.dataset.i, j = +b.dataset.j;
+    if (a === 'close') { if (!LG.items.some((x) => x.sets.some((y) => y.done)) || confirm('Zapustim beleženje? Označene serije so že shranjene.')) { LG = null; go('home'); } return; }
+    if (a === 'addex') { const ex = await pickExercise('Dodaj vajo', availableFor(state.equipment)); if (ex) LG.items.push(newLogItem(ex)); }
+    if (a === 'swap') { const ex = await pickExercise('Zamenjaj', alternatives(byId[LG.items[i].id], state.equipment)); if (ex) LG.items[i] = newLogItem(ex, LG.items[i].sets.length); }
+    if (a === 'del') LG.items.splice(i, 1);
+    if (a === 'addset') { const last = LG.items[i].sets[LG.items[i].sets.length - 1]; LG.items[i].sets.push({ ...last, done: false }); }
+    if (a === 'done') {
+      const it = LG.items[i], st = it.sets[j], ex = byId[it.id];
+      if (st.done) { toast('Serija je že shranjena'); return; }
+      st.done = true;
+      const tgt = recommend(ex, prefs().repGoal);
+      logSet(ex.id, ex.type === 'time' ? { sec: st.sec || 0, targetSec: tgt.sec || st.sec } : { kg: st.kg || 0, reps: st.reps || 0, target: tgt.reps || st.reps, feel: 'ok' });
+      updatePR(ex, st.sec || st.reps || 0);
+      vibrate(30); startRest(state.settings.restSec || 75);
+    }
+    if (a === 'rest+') { restT && (restT.left += 15); return; }
+    if (a === 'restx') { stopRest(); return; }
+    if (a === 'finish') return finishLog();
+    routes.log();
+  };
+  if (restT) showRest();
+};
+function startRest(sec) { stopRest(); restT = { left: sec }; restT.iv = setInterval(() => { restT.left--; if (restT.left <= 3 && restT.left > 0) vibrate(25); if (restT.left <= 0) { vibrate([120, 80, 120]); stopRest(); } else showRest(); }, 1000); showRest(); }
+function showRest() { const bar = $('#restbar'); if (!bar || !restT) return; bar.hidden = false; $('#restleft').textContent = restT.left + ' s'; }
+function stopRest() { if (restT) clearInterval(restT.iv); restT = null; const bar = $('#restbar'); if (bar) bar.hidden = true; }
+function finishLog() {
+  stopRest();
+  const done = LG.items.flatMap((it) => it.sets.filter((s) => s.done).map((s) => ({ ...s, id: it.id })));
+  if (!done.length) return toast('Označi vsaj eno serijo z ✓');
+  const dur = Math.round((Date.now() - LG.start) / 1000);
+  let kcal = 0, vol = 0;
+  for (const s of done) { const ex = byId[s.id]; kcal += ex.met * state.profile.weight * (((s.sec || (s.reps || 0) * 3)) / 3600) * 1.15; vol += (s.kg || 0) * (s.reps || 0) * (ex.load?.kind === 'db' ? 2 : 1); }
+  state.history.push({ date: today(), ts: Date.now(), title: LG.title, durationSec: dur, kcal: Math.round(kcal), verified: false, correctReps: 0, totalReps: done.reduce((a, s) => a + (s.reps || 0), 0), score: 0, volume: Math.round(vol),
+    exercises: LG.items.map((it) => ({ id: it.id, sets: it.sets.filter((s) => s.done) })).filter((x) => x.sets.length), logged: true });
+  const xp = 30 + done.length * 4; state.xp += xp;
+  const ap = state.activeProgram, tp = todayPlan();
+  if (LG.programDay != null && ap) ap.done[LG.programDay] = true;
+  save(); reschedule();
+  const ws = weeklySets();
+  app.innerHTML = `<main class="page finish"><div class="trophy">💪</div><h1 class="center">Trening zabeležen!</h1><p class="center muted">${esc(LG.title)}</p>
+    <div class="fin-grid"><div><b>${done.length}</b><small>serij</small></div><div><b>${Math.round(vol)} kg</b><small>skupna teža</small></div><div><b>${Math.floor(dur / 60)} min</b><small>čas</small></div><div><b>${Math.round(kcal)}</b><small>kcal</small></div></div>
+    <div class="xp-gain">+${xp} XP</div>
+    <div class="map-pair big">${bodyMapSvg('front', ws)}${bodyMapSvg('back', ws)}</div><p class="muted small center">Mišice ta teden – svetlejša barva = več serij</p>
+    ${state.blocker.enabled ? '<div class="unlock no">🔒 Ročno zabeleženi treningi ne odklenejo omrežij – za odklep uporabi AI trenerja s kamero.</div>' : ''}
+    <button class="btn primary big" onclick="location.hash='home'">Domov</button></main>`;
+  LG = null; confetti(); setTimeout(announceBadges, 1000);
+}
+
 // ================= DOMOV =================
 function retestDue() {
   const b = Object.values(state.baseline || {}); if (!b.length) return false;
   const last = b.map((x) => x.date).sort().pop();
   return daysBetween(last, today()) >= 42;
+}
+function weekSummary() {
+  const ws = weeklySets(), tot = Object.values(ws).reduce((a, b) => a + b, 0), hit = Object.values(ws).filter((v) => v >= WEEK_TARGET).length;
+  const lag = laggingMuscles(ws)[0];
+  return `${tot} serij · ${hit}/${Object.keys(REGIONS).length} mišic doseglo ${WEEK_TARGET}${lag ? ` · zaostaja: ${regionName(lag.r, exLang)}` : ''}`;
+}
+function missionCards(compact = false) {
+  const ms = missions(); if (!ms.length) return '';
+  return ms.map((m) => `<div class="card mission ${m.done >= m.target ? 'done' : ''}"><div class="m-top"><span>📌 MISIJA</span><b>${regionName(m.r, exLang)}</b><small>${m.done}/${m.target} serij ta teden</small></div>
+    <div class="bar"><i style="width:${Math.min(100, (m.done / m.target) * 100)}%"></i></div>
+    ${m.done >= m.target ? '<small class="up">✅ Opravljeno ta teden!</small>' : compact ? `<button class="mini" data-mission-add="${m.r}">＋ Dodaj vajo za ${regionName(m.r, exLang).toLowerCase()}</button>` : `<small class="muted">Še ${m.target - m.done} serij. Vaje: ${exercisesFor(m.r).filter((id) => availableFor(state.equipment).some((e) => e.id === id)).slice(0, 3).map((id) => byId[id].name).join(', ')}</small>`}</div>`).join('');
 }
 function todayPlan() {
   const ap = state.activeProgram; if (!ap) return null;
@@ -214,11 +339,14 @@ routes.home = () => {
         ${tp.done ? '<div class="done-badge">✅ Današnji trening opravljen</div><button class="btn ghost" data-act="today">Ponovi trening</button>' : '<button class="btn primary big" data-act="today">▶ Začni današnji trening</button>'}`}
     </section>` : `<section class="card"><h2>Izberi program</h2><p class="muted">Začni 90-dnevni izziv ali kateri drug program.</p><a class="btn primary" href="#programs">Programi</a></section>`}
     ${state.blocker.enabled ? `<a href="#blocker" class="card lock-chip ${unlocked ? 'open' : ''}"><span>${unlocked ? '🔓' : '🔒'}</span><div><b>${unlocked ? 'Družbena omrežja odklenjena' : 'Družbena omrežja zaklenjena'}</b><small>${unlocked ? 'do ' + fmtTime(state.blocker.unlockedUntil) : isRestDay() ? `Dan počitka: ${state.blocker.restCount} ${REST_TASKS[state.blocker.restEx]} za odklep` : 'Opravi trening s pravilno tehniko za odklep'}</small></div></a>` : ''}
+    ${missionCards()}
+    <a class="card map-mini" href="#muscles"><div class="map-pair">${bodyMapSvg('front')}${bodyMapSvg('back')}</div><div><b>🗺️ Mišice ta teden</b><small class="muted">${weekSummary()}</small><span class="pill">Odpri zemljevid ›</span></div></a>
     <div class="quick">
+      <a class="qa" href="#log"><span>📝</span>Beleži trening<small>hitro: teža × ponovitve</small></a>
       <a class="qa" href="#build"><span>🛠️</span>Sestavi trening<small>prsi, roke, noge …</small></a>
       <a class="qa" href="#scan"><span>📸</span>Skeniraj opremo<small>vaje zanjo</small></a>
       <a class="qa" href="#skills"><span>🏆</span>Izzivi<small>100 sklec, muscle-up …</small></a>
-      <a class="qa" href="#library"><span>🤖</span>AI preverjanje<small>izberi vajo</small></a>
+
     </div>
     <section class="card"><div class="card-h"><h3>Ta teden</h3><a href="#progress" class="muted">Več ›</a></div>
       <div class="week">${week.map((w) => `<div class="wd ${w.n ? 'on' : ''} ${w.d === today() ? 'today' : ''}"><i></i><small>${'NPTSČPS'[new Date(w.d + 'T12:00').getDay()]}</small></div>`).join('')}</div></section>
@@ -482,6 +610,7 @@ function progressCard(ex) {
 }
 function recordPractice(ex, r) {
   const correct = r.hold ? 0 : r.correct;
+  logSet(ex.id, r.hold ? { sec: r.okSec, targetSec: r.okSec } : { kg: 0, reps: correct, target: correct });
   const entry = { date: today(), ts: Date.now(), title: 'Vadba: ' + ex.name, durationSec: r.hold ? r.okSec + r.badSec : r.reps * 3, kcal: Math.round((ex.met * state.profile.weight * ((r.hold ? r.okSec : r.reps * 3) / 3600))), verified: true, correctReps: correct, totalReps: r.hold ? 0 : r.reps, score: r.score, exercises: [{ id: ex.id, sets: [{ reps: r.reps, correct, sec: r.okSec }] }], practice: true };
   state.history.push(entry);
   state.xp += correct * 2 + (r.okSec || 0);
@@ -508,12 +637,14 @@ routes.intro = () => {
     <header class="ph"><button class="icon-btn" data-act="back">‹</button><h1>${esc(S.title)}</h1></header>
     <p class="muted">${S.items.length} vaj · ~${estimateMinutes(S.items)} min. Vaje lahko zamenjaš, odstraniš ali dodaš in spremeniš število serij.</p>
     ${editorList(S.items)}
-    <button class="btn primary big" data-act="go">▶ Začni</button></main>`;
+    <button class="btn primary big" data-act="go">▶ Začni (z AI trenerjem in navodili)</button>
+    <button class="btn ghost" data-act="log">📝 Samo hitro beleženje (teža × ponovitve)</button></main>`;
   app.onclick = async (e) => {
     const ed = e.target.closest('[data-ed]'); if (ed) { await editAction(S.items, ed.dataset.ed, +ed.dataset.i, prefs().repGoal); return routes.intro(); }
     const a = e.target.closest('[data-act]')?.dataset.act;
     if (a === 'back') history.back();
     if (a === 'go') { if (!S.items.length) return toast('Dodaj vsaj eno vajo'); beginSession(); }
+    if (a === 'log') { const s0 = S; S = null; LG = { title: s0.title, items: s0.items.map((it) => newLogItem(byId[it.id], it.sets)), start: Date.now(), programDay: s0.programId && state.activeProgram?.id === s0.programId ? s0.day : null }; go('log'); }
   };
 };
 routes.session = () => {
@@ -826,6 +957,7 @@ routes.progress = () => {
   }
   app.innerHTML = shell('progress', `
     <header class="ph"><h1>Napredek</h1></header>
+    <a class="card map-mini" href="#muscles"><div class="map-pair">${bodyMapSvg('front')}${bodyMapSvg('back')}</div><div><b>🗺️ Mišice ta teden</b><small class="muted">${weekSummary()}</small><span class="pill">Odpri ›</span></div></a>
     <section class="card level"><div class="lv-badge">${li.lvl}</div><div><b>${li.title}</b><div class="xpbar"><i style="width:${li.pct * 100}%"></i></div><small class="muted">${state.xp} XP · še ${li.toNext} XP do naslednjega nivoja</small></div></section>
     <div class="tiles"><div><b>${H.length}</b><small>treningov</small></div><div><b>${totalCorrect()}</b><small>AI ponovitev</small></div><div><b>${mins}</b><small>minut</small></div><div><b>${kcal}</b><small>kcal</small></div><div><b>🔥 ${streak()}</b><small>trenutni niz</small></div><div><b>${bestStreak()}</b><small>najdaljši niz</small></div></div>
     <section class="card"><h3>Zadnjih 14 dni (min)</h3><div class="bars">${perDay.map((v, i) => `<div class="b"><i style="height:${(v / maxD) * 100}%"></i><small>${new Date(days[i] + 'T12:00').getDate()}</small></div>`).join('')}</div></section>
