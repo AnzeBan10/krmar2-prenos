@@ -3,7 +3,7 @@ name: Prenesi gradiva MuscledeX
 on:
   push:
     branches: [fitpro-ai]
-    paths: ['.github/workflows/muscledex-assets.yml']
+    paths: ['.github/workflows/muscledex-assets.yml', '.github/scripts/mdx-map.json']
 
 permissions:
   contents: write
@@ -12,6 +12,9 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: Slike vaj
+        run: python3 .github/scripts/fetch-mdx.py md/demo && cd md/demo && tar czf ../../demo.tgz . && ls -la | head
       - name: Prenesi stran in poišči gradiva
         run: |
           mkdir -p md && cd md
@@ -71,4 +74,4 @@ jobs:
           cd md
           gh release view muscledex-assets -R ${{ github.repository }} >/dev/null 2>&1 || gh release create muscledex-assets -R ${{ github.repository }} --title "MuscledeX gradiva" --notes "Samodejno preneseno" --prerelease --target fitpro-ai
           tar czf muscledex-all.tgz --exclude='*startup*' *
-          gh release upload muscledex-assets muscledex-all.tgz img_* --clobber -R ${{ github.repository }} || true
+          gh release upload muscledex-assets muscledex-all.tgz img_* ../demo.tgz --clobber -R ${{ github.repository }} || true

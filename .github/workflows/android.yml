@@ -43,6 +43,9 @@ jobs:
             || curl -fL -o www/models/image_classifier.tflite $M/image_classifier/efficientnet_lite0/float32/1/efficientnet_lite0.tflite
           ls -la www/models
 
+      - name: Prenesi slike in animacije vaj (MuscledeX)
+        run: python3 .github/scripts/fetch-mdx.py www/media/mdx || true
+
       - name: Sinhroniziraj Capacitor
         run: |
           cp node_modules/@capacitor/core/dist/index.js www/lib/capacitor-core.js

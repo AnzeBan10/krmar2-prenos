@@ -1,0 +1,289 @@
+{
+ "glute_bridge": {
+  "stem": "cell-hip-thrust-bodyweight",
+  "url": "/app/pics/h/cell-hip-thrust-bodyweight.a89e18f347.avif",
+  "w": 1200,
+  "h": 488
+ },
+ "jumping_jack": {
+  "stem": "cell-jumping-jack-bodyweight",
+  "url": "/app/pics/h/cell-jumping-jack-bodyweight.0b17b37d4c.avif",
+  "w": 640,
+  "h": 1260
+ },
+ "high_knees": {
+  "stem": "cell-high-knees-bodyweight",
+  "url": "/app/pics/h/cell-high-knees-bodyweight.2853d72131.avif",
+  "w": 569,
+  "h": 1260
+ },
+ "mountain_climber": {
+  "stem": "movement-mountain-climber",
+  "url": "/app/pics/h/movement-mountain-climber.66aa19a694.avif",
+  "w": 1200,
+  "h": 667
+ },
+ "calf_raise": {
+  "stem": "cell-calf-raise-straight-bodyweight",
+  "url": "/app/pics/h/cell-calf-raise-straight-bodyweight.ea1e2391b6.avif",
+  "w": 765,
+  "h": 1260
+ },
+ "db_curl": {
+  "stem": "cell-biceps-curl-at-side-dumbbell",
+  "url": "/app/pics/h/cell-biceps-curl-at-side-dumbbell.998e0a16f0.avif",
+  "w": 576,
+  "h": 1260,
+  "loop": "cell-biceps-curl-at-side-dumbbell.loop.avif"
+ },
+ "db_press": {
+  "stem": "cell-overhead-press-dumbbell-standing",
+  "url": "/app/pics/h/cell-overhead-press-dumbbell-standing.292e7e321d.avif",
+  "w": 661,
+  "h": 1260,
+  "loop": "cell-overhead-press-dumbbell-standing.loop.avif"
+ },
+ "db_lateral": {
+  "stem": "cell-lateral-raise-dumbbell",
+  "url": "/app/pics/h/cell-lateral-raise-dumbbell.01caa75480.avif",
+  "w": 1042,
+  "h": 1127
+ },
+ "db_row": {
+  "stem": "cell-row-wide-overhand-dumbbell",
+  "url": "/app/pics/h/cell-row-wide-overhand-dumbbell.d9a9f9cf1c.avif",
+  "w": 536,
+  "h": 968
+ },
+ "goblet_squat": {
+  "stem": "cell-squat-none-dumbbell-kettlebell-goblet",
+  "url": "/app/pics/h/cell-squat-none-dumbbell-kettlebell-goblet.5b88ef0618.avif",
+  "w": 764,
+  "h": 1260
+ },
+ "db_rdl": {
+  "stem": "cell-romanian-deadlift-dumbbell",
+  "url": "/app/pics/h/cell-romanian-deadlift-dumbbell.570eb64f5b.avif",
+  "w": 704,
+  "h": 1022,
+  "loop": "cell-romanian-deadlift-dumbbell.loop.avif"
+ },
+ "db_bench": {
+  "stem": "cell-chest-press-flat-dumbbell",
+  "url": "/app/pics/h/cell-chest-press-flat-dumbbell.e5f106bee5.avif",
+  "w": 975,
+  "h": 964
+ },
+ "bb_bench": {
+  "stem": "cell-chest-press-flat-barbell",
+  "url": "/app/pics/h/cell-chest-press-flat-barbell.ec13946b6c.avif",
+  "w": 1200,
+  "h": 910,
+  "loop": "cell-chest-press-incline-barbell.loop.avif"
+ },
+ "bb_row": {
+  "stem": "cell-row-close-neutral-barbell",
+  "url": "/app/pics/h/cell-row-close-neutral-barbell.c4bf492ad2.avif",
+  "w": 1200,
+  "h": 943
+ },
+ "kb_swing": {
+  "stem": "cell-swing-dumbbell",
+  "url": "/app/pics/h/cell-swing-dumbbell.f8c3c82539.avif",
+  "w": 693,
+  "h": 1260
+ },
+ "hanging_knee": {
+  "stem": "cell-leg-raise-bodyweight-hanging-knee",
+  "url": "/app/pics/h/cell-leg-raise-bodyweight-hanging-knee.72fd8bf9c1.avif",
+  "w": 712,
+  "h": 1012
+ },
+ "bench_dip": {
+  "stem": "cell-dip-upright-bodyweight-bench",
+  "url": "/app/pics/h/cell-dip-upright-bodyweight-bench.08fbc2c1bb.avif",
+  "w": 1200,
+  "h": 818
+ },
+ "step_up": {
+  "stem": "movement-step-up",
+  "url": "/app/pics/h/movement-step-up.a67d0ea63d.avif",
+  "w": 758,
+  "h": 1258
+ },
+ "handstand": {
+  "stem": "cell-overhead-press-bodyweight-handstand-hold",
+  "url": "/app/pics/h/cell-overhead-press-bodyweight-handstand-hold.a61d4c1b13.avif",
+  "w": 358,
+  "h": 1260
+ },
+ "l_sit": {
+  "stem": "cell-l-sit-bodyweight",
+  "url": "/app/pics/h/movement-l-sit.58054fe646.avif",
+  "w": 1117,
+  "h": 1000
+ },
+ "wide_pushup": {
+  "stem": "cell-push-up-flat-bodyweight-wide-grip",
+  "url": "/app/pics/h/cell-push-up-flat-bodyweight-wide-grip.2e372a93e5.avif",
+  "w": 1200,
+  "h": 361
+ },
+ "diamond_pushup": {
+  "stem": "cell-push-up-flat-bodyweight-diamond",
+  "url": "/app/pics/h/cell-push-up-flat-bodyweight-diamond.4001ba5ff9.avif",
+  "w": 1200,
+  "h": 351
+ },
+ "incline_pushup": {
+  "stem": "cell-push-up-incline-bodyweight",
+  "url": "/app/pics/h/cell-push-up-incline-bodyweight.66c67296f1.avif",
+  "w": 1200,
+  "h": 598
+ },
+ "decline_pushup": {
+  "stem": "cell-push-up-decline-bodyweight",
+  "url": "/app/pics/h/cell-push-up-decline-bodyweight.d07e54410f.avif",
+  "w": 1200,
+  "h": 473
+ },
+ "chin_up": {
+  "stem": "cell-pull-up-underhand-bodyweight",
+  "url": "/app/pics/h/cell-pull-up-underhand-bodyweight.78d884883d.avif",
+  "w": 863,
+  "h": 1260
+ },
+ "db_pullover": {
+  "stem": "cell-pullover-barbell",
+  "url": "/app/pics/h/cell-pullover-barbell.3f9dde3278.avif",
+  "w": 1028,
+  "h": 592
+ },
+ "superman": {
+  "stem": "cell-back-extension-bodyweight-superman",
+  "url": "/app/pics/h/cell-back-extension-bodyweight-superman.b78e7ee7e6.avif",
+  "w": 1200,
+  "h": 292
+ },
+ "pike_pushup": {
+  "stem": "cell-overhead-press-bodyweight",
+  "url": "/app/pics/h/cell-overhead-press-bodyweight.151dc4504e.avif",
+  "w": 1200,
+  "h": 736
+ },
+ "db_front_raise": {
+  "stem": "cell-front-raise-dumbbell",
+  "url": "/app/pics/h/cell-front-raise-dumbbell.48a4900960.avif",
+  "w": 691,
+  "h": 1260
+ },
+ "hammer_curl": {
+  "stem": "cell-biceps-curl-at-side-dumbbell-hammer",
+  "url": "/app/pics/h/cell-biceps-curl-at-side-dumbbell-hammer.1a1e8f3d47.avif",
+  "w": 867,
+  "h": 1260
+ },
+ "bb_curl": {
+  "stem": "cell-biceps-curl-at-side-barbell",
+  "url": "/app/pics/h/cell-biceps-curl-at-side-barbell.d969821cc2.avif",
+  "w": 825,
+  "h": 1260
+ },
+ "db_overhead_ext": {
+  "stem": "cell-triceps-extension-overhead-dumbbell",
+  "url": "/app/pics/h/cell-triceps-extension-overhead-dumbbell.2649b2b5cd.avif",
+  "w": 367,
+  "h": 1260
+ },
+ "db_kickback": {
+  "stem": "cell-triceps-extension-kickback-dumbbell",
+  "url": "/app/pics/h/cell-triceps-extension-kickback-dumbbell.92e55fefa4.avif",
+  "w": 778,
+  "h": 1260
+ },
+ "sumo_squat": {
+  "stem": "cell-squat-none-dumbbell-sumo",
+  "url": "/app/pics/h/cell-squat-none-dumbbell-sumo.fa83311c83.avif",
+  "w": 1153,
+  "h": 1175
+ },
+ "bulgarian": {
+  "stem": "cell-lunge-bulgarian-bodyweight",
+  "url": "/app/pics/h/cell-lunge-bulgarian-bodyweight.95679c8615.avif",
+  "w": 1200,
+  "h": 1006
+ },
+ "hip_thrust": {
+  "stem": "cell-hip-thrust-bodyweight",
+  "url": "/app/pics/h/cell-hip-thrust-bodyweight.a89e18f347.avif",
+  "w": 1200,
+  "h": 488
+ },
+ "donkey_kick": {
+  "stem": "cell-glute-kickback-band",
+  "url": "/app/pics/h/cell-glute-kickback-band.f81523336a.avif",
+  "w": 1200,
+  "h": 606
+ },
+ "leg_raise": {
+  "stem": "cell-leg-raise-bodyweight-lying",
+  "url": "/app/pics/h/cell-leg-raise-bodyweight-lying.6da6d831ef.avif",
+  "w": 830,
+  "h": 886
+ },
+ "dead_bug": {
+  "stem": "cell-plank-bodyweight-dead-bug",
+  "url": "/app/pics/h/cell-plank-bodyweight-dead-bug.f290f9374e.avif",
+  "w": 1200,
+  "h": 448
+ },
+ "squat": {
+  "stem": "movement-squat",
+  "url": "/app/pics/h/movement-squat.df06cc8b94.avif",
+  "w": 1200,
+  "h": 872
+ },
+ "pushup": {
+  "stem": "movement-push-up",
+  "url": "/app/pics/h/movement-push-up.c5949d8d64.avif",
+  "w": 1200,
+  "h": 361
+ },
+ "lunge": {
+  "stem": "movement-lunge",
+  "url": "/app/pics/h/movement-lunge.9bf6de5e75.avif",
+  "w": 902,
+  "h": 1184
+ },
+ "plank": {
+  "stem": "movement-plank",
+  "url": "/app/pics/h/movement-plank.c53f4def05.avif",
+  "w": 1200,
+  "h": 440
+ },
+ "crunch": {
+  "stem": "movement-crunch",
+  "url": "/app/pics/h/movement-crunch.d04b75a53f.avif",
+  "w": 1009,
+  "h": 626
+ },
+ "bb_deadlift": {
+  "stem": "movement-deadlift",
+  "url": "/app/pics/h/movement-deadlift.e4ae4fa4ea.avif",
+  "w": 1024,
+  "h": 901
+ },
+ "bb_squat": {
+  "stem": "cell-squat-back-rack-barbell-full",
+  "url": "/app/pics/h/cell-squat-back-rack-barbell-full.5b24602bdd.avif",
+  "w": 1200,
+  "h": 763,
+  "loop": "cell-squat-back-rack-barbell-wide-stance.loop.avif"
+ },
+ "pullup": {
+  "stem": "movement-pull-up",
+  "url": "/app/pics/h/movement-pull-up.5f16c6946d.avif",
+  "w": 920,
+  "h": 1260
+ }
+}
