@@ -28,7 +28,9 @@ jobs:
         run: npm ci
 
       - name: Test AI logike (štetje ponovitev, pravila tehnike)
-        run: node test/engine.test.mjs
+        run: |
+          node test/engine.test.mjs
+          node test/progression.test.mjs
 
       - name: Prenesi AI modele (vključeni v APK – deluje brez interneta)
         run: |

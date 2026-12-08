@@ -320,3 +320,22 @@ button.item { width: 100%; text-align: left; border: 0; }
 .rest-prog { margin: 10px 0; } .rest-prog .bar { height: 10px; background: var(--card2); border-radius: 9px; overflow: hidden; }
 .rest-prog .bar i { display: block; height: 100%; background: var(--acc); } .rest-prog small { color: var(--muted); }
 .btn[disabled] { opacity: .4; }
+
+/* nastavitev, testni dan, vpis serije, napredek */
+.setup { padding-top: calc(var(--st) + 28px); }
+.step { display: flex; gap: 14px; } .step > div:last-child { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.step-n { width: 34px; height: 34px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; font-weight: 900; flex-shrink: 0; }
+.step.cur { border-color: var(--acc); } .step.cur .step-n { background: var(--acc); color: #0b0d12; }
+.step.done .step-n { background: rgba(198,255,61,.2); color: var(--acc); } .step.lock { opacity: .55; }
+.setup-cta { display: flex; align-items: center; gap: 12px; border-color: rgba(255,210,61,.5); background: linear-gradient(150deg, rgba(255,210,61,.14), var(--card) 60%); }
+.setup-cta > span:first-child { font-size: 30px; } .setup-cta > span:last-child { margin-left: auto; font-size: 24px; color: #ffd23d; }
+.setup-cta b { display: block; } .setup-cta small { color: var(--muted); }
+.setup-scan { display: flex; flex-direction: column; gap: 10px; border-color: rgba(198,255,61,.4); }
+.test-note { border-color: rgba(61,214,255,.45); font-size: 14px; }
+.feel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.feel button { background: var(--card2); border: 2px solid var(--line); border-radius: 14px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.feel button span { font-size: 24px; } .feel button small { color: var(--muted); font-size: 11px; } .feel button.on { border-color: var(--acc); background: rgba(198,255,61,.08); }
+.ai-note { color: var(--acc); font-size: 13px; }
+.up { color: var(--acc); font-weight: 800; } .down { color: var(--red); font-weight: 800; }
+.next-rec { margin-top: 10px; background: var(--card2); border-radius: 12px; padding: 10px 12px; } .next-rec b { color: #ffd23d; }
+.left { text-align: left; } .right { text-align: right; }

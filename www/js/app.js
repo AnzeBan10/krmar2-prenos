@@ -1,7 +1,7 @@
 import { EXERCISES, EQUIPMENT, MUSCLES, byId, availableFor, canTrack, alternatives } from './exercises.js';
 import { Animator, staticThumb } from './animator.js';
 import { PROGRAMS, programById, quickWorkout, estimateMinutes, FOCUS, buildWorkout, itemFor, prefs, GOALS, goalById, goalStatus } from './programs.js';
-import { REP_GOALS, suggestWeight, logLoad, adjustStep, fmtLoad } from './weights.js';
+import { REP_GOALS, suggestWeight, recommend, repRange, logSet, adjustStep, fmtLoad, epley1RM, progressOf, sessionsOf } from './weights.js';
 import { scheduleAll, notifDefaults } from './notify.js';
 import { quoteFor } from './quotes.js';
 const CREDIT = '<a class="credit" href="https://pikselj.si/" target="_blank" rel="noopener">Izdelal <b>Pikselj</b> · pikselj.si</a>';
@@ -104,7 +104,7 @@ function onboarding() {
     if (ob.step === 3) { p.name = $('#f-name').value.trim(); p.age = +$('#f-age').value || 30; p.height = +$('#f-height').value || 175; p.weight = +$('#f-weight').value || 75; if (!state.weights.length) state.weights.push({ date: today(), kg: p.weight }); }
     if (a.dataset.ob === 'back') ob.step--;
     else if (ob.step === steps.length - 1) {
-      state.onboarded = true; state.activeProgram = { id: 'split', start: today(), done: {} }; save(); app.onclick = null; location.hash = 'home'; route(); return;
+      state.onboarded = true; state.activeProgram = { id: 'split', start: today(), done: {} }; state.setup = {}; save(); app.onclick = null; location.hash = 'setup'; route(); return;
     } else ob.step++;
     save(); onboarding();
   };
@@ -121,7 +121,61 @@ function toggleEq(k) {
   save();
 }
 
+// ================= PRVA NASTAVITEV: poslikaj fitnes → testni dan =================
+const TEST_PRIORITY = [
+  ['Noge', ['bb_squat', 'goblet_squat', 'squat']],
+  ['Prsi', ['bb_bench', 'db_bench', 'pushup']],
+  ['Hrbet', ['pullup', 'bb_row', 'db_row', 'superman']],
+  ['Ramena', ['db_press', 'pike_pushup']],
+  ['Biceps', ['bb_curl', 'db_curl', 'chin_up']],
+  ['Triceps', ['bench_dip', 'db_overhead_ext', 'diamond_pushup']],
+  ['Zadnjica', ['hip_thrust', 'glute_bridge']],
+  ['Trebuh', ['plank']],
+];
+function testPlan() {
+  const av = new Set(availableFor(state.equipment).map((e) => e.id));
+  const items = [];
+  for (const [, ids] of TEST_PRIORITY) {
+    const id = ids.find((x) => av.has(x)); if (!id || items.some((i) => i.id === id)) continue;
+    const ex = byId[id];
+    items.push(ex.type === 'time' ? { id, sets: 1, sec: 60, rest: 120, test: true } : { id, sets: 1, reps: 15, rest: 120, test: true });
+  }
+  return items;
+}
+const setupDone = () => !!state.setup?.tested;
+routes.setup = () => {
+  state.setup = state.setup || {};
+  const sc = !!state.setup.scanned, eq = state.equipment.filter((q) => q !== 'none');
+  const plan = testPlan();
+  app.innerHTML = `<main class="page setup">
+    <div class="logo center" style="font-size:28px">FIT<span>PRO</span> AI</div>
+    <h1 class="center">Nastavimo tvoj trening</h1>
+    <p class="muted center">Da bodo teže in ponovitve res prave zate, potrebujem dve stvari.</p>
+    <section class="card step ${sc ? 'done' : 'cur'}"><div class="step-n">${sc ? '✓' : '1'}</div><div><b>📸 Poslikaj svoj fitnes</b>
+      <p class="muted small">Poslikaj vsako napravo in utež posebej (ročke, palico, drog, klop …). AI jih prepozna, tako da dobiš samo vaje, ki jih lahko narediš.</p>
+      ${eq.length ? `<div class="tags">${eq.map((q) => `<span>${EQUIPMENT[q].icon} ${EQUIPMENT[q].name}</span>`).join('')}</div>` : ''}
+      <a class="btn ${sc ? 'ghost' : 'primary'}" href="#scan/setup">${sc ? 'Poslikaj še kaj' : '📸 Začni slikati'}</a>
+      ${sc ? '' : '<button class="btn link" data-act="noeq">Treniram doma brez opreme</button>'}</div></section>
+    <section class="card step ${sc ? (state.setup.tested ? 'done' : 'cur') : 'lock'}"><div class="step-n">${state.setup.tested ? '✓' : '2'}</div><div><b>📏 Testni dan</b>
+      <p class="muted small">Pri ${plan.length} ključnih vajah narediš <b>eno serijo čim več pravilnih ponovitev</b>. Iz tega izračunam tvojo moč in prave teže za vsak trening. Traja ~20 min.</p>
+      ${plan.length ? `<div class="tags">${plan.map((i) => `<span>${byId[i.id].name}</span>`).join('')}</div>` : ''}
+      <button class="btn primary" data-act="test" ${sc ? '' : 'disabled'}>▶ Začni testni dan</button>
+      <button class="btn link" data-act="skip">Preskoči (manj natančne teže)</button></div></section>
+  </main>`;
+  app.onclick = (e) => {
+    const a = e.target.closest('[data-act]')?.dataset.act;
+    if (a === 'noeq') { state.setup.scanned = true; save(); routes.setup(); }
+    if (a === 'test') startSession({ title: '📏 Testni dan', items: testPlan(), test: true }, true);
+    if (a === 'skip') { state.setup.tested = true; state.setup.skipped = true; save(); go('home'); }
+  };
+};
+
 // ================= DOMOV =================
+function retestDue() {
+  const b = Object.values(state.baseline || {}); if (!b.length) return false;
+  const last = b.map((x) => x.date).sort().pop();
+  return daysBetween(last, today()) >= 42;
+}
 function todayPlan() {
   const ap = state.activeProgram; if (!ap) return null;
   const prog = programById[ap.id]; if (!prog) return null;
@@ -139,6 +193,7 @@ routes.home = () => {
   app.innerHTML = shell('home', `
     <header class="home-head"><div><small class="muted">${hi}${p.name ? ', ' + esc(p.name) : ''} 👋</small><h1>Pripravljen na trening?</h1></div>
       <a href="#profile" class="icon-btn">⚙️</a></header>
+    ${!setupDone() ? `<a class="card setup-cta" href="#setup"><span>📏</span><div><b>Dokončaj nastavitev</b><small>${state.setup?.scanned ? 'Naredi testni dan za natančne teže in ponovitve' : 'Poslikaj svoj fitnes in naredi testni dan'}</small></div><span>›</span></a>` : retestDue() ? `<a class="card setup-cta" href="#" data-act="retest"><span>🔁</span><div><b>Čas za ponovni test</b><small>Minilo je 6 tednov – izmeri napredek in posodobi teže</small></div><span>›</span></a>` : ''}
     <section class="card quote"><small>💬 MISEL DNEVA</small><p>${quoteFor()}</p></section>
     <div class="stats-row">
       <div class="stat flame"><b>🔥 ${st}</b><small>dni zapored</small></div>
@@ -170,6 +225,7 @@ routes.home = () => {
     const a = e.target.closest('[data-act]')?.dataset.act;
     if (a === 'today') startSession({ title: tp.plan.title, items: tp.plan.items, programId: tp.prog.id, day: tp.d });
     if (a === 'quick') startSession({ title: 'Hitri trening', items: quickWorkout(state.equipment, 15) });
+    if (a === 'retest') { e.preventDefault(); startSession({ title: '📏 Ponovni test', items: testPlan(), test: true }, true); }
     const w = e.target.closest('[data-water]');
     if (w) { const n = +w.dataset.water; state.water[today()] = (state.water[today()] || 0) === n ? n - 1 : n; save(); announceBadges(); reschedule(); routes.home(); }
   };
@@ -384,6 +440,7 @@ routes.exercise = (id) => {
     <div class="tags">${e.muscles.map((m) => `<span>${MUSCLES[m]}</span>`).join('')}<span>${'★'.repeat(e.level)}${'☆'.repeat(3 - e.level)}</span>${e.eq.map((q) => `<span>${EQUIPMENT[q].icon} ${EQUIPMENT[q].name}</span>`).join('') || '<span>🤸 Brez opreme</span>'}</div>
     ${canTrack(e) ? `<button class="btn primary big" data-act="ai">🤖 Preizkusi z AI trenerjem</button><p class="muted small center">Kamera: ${e.cam === 'front' ? 'od spredaj' : 'bočno'} · AI šteje ${e.type === 'time' ? 'čas s pravilno držo' : 'samo pravilne ponovitve'}</p>` : '<p class="muted small">Ta vaja nima AI preverjanja (kardio naprava).</p>'}
     ${pr ? `<div class="card pr">🏆 Osebni rekord: <b>${pr} ${e.type === 'time' ? 's' : 'ponovitev'}</b></div>` : ''}
+    ${progressCard(e)}
     ${e.load ? `<div class="card weight"><small class="muted">PREDLAGANA TEŽA (${REP_GOALS[prefs().repGoal].range} ponovitev)</small><div class="wrow"><b>${suggestWeight(e, REP_GOALS[prefs().repGoal].reps).text}</b></div><small class="muted">${suggestWeight(e, REP_GOALS[prefs().repGoal].reps).why}</small></div>` : ''}
     <section class="card howto"><h3>Kako pravilno</h3><ol class="steps">${e.steps.map((s) => `<li>${s}</li>`).join('')}</ol></section>
     ${alternatives(e, state.equipment).length ? `<section class="card"><h3>Podobne vaje (alternative)</h3>${itemList(alternatives(e, state.equipment).slice(0, 5).map((x) => itemFor(x, 3, prefs().repGoal)))}</section>` : ''}
@@ -402,6 +459,21 @@ routes.exercise = (id) => {
     }
   };
 };
+function lineChart(pts, unit) {
+  if (pts.length < 2) return '';
+  const vs = pts.map((p) => p.v), mn = Math.min(...vs), mx = Math.max(...vs), rg = mx - mn || 1;
+  const P = pts.map((p, i) => [12 + (i / (pts.length - 1)) * 276, 82 - ((p.v - mn) / rg) * 64]);
+  return `<svg viewBox="0 0 300 100" class="wchart"><polyline points="${P.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#c6ff3d" stroke-width="2.5" stroke-linejoin="round"/>${P.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#c6ff3d"/>${i === 0 || i === P.length - 1 ? `<text x="${p[0]}" y="${p[1] - 8}" fill="#aab" font-size="10" text-anchor="middle">${pts[i].v}</text>` : ''}`).join('')}<text x="290" y="97" fill="#667" font-size="9" text-anchor="end">${unit}</text></svg>`;
+}
+function progressCard(ex) {
+  const pg = progressOf(ex), ss = sessionsOf(ex.id).slice(-6).reverse();
+  if (!pg) return '';
+  const rc = recommend(ex, prefs().repGoal);
+  return `<section class="card"><div class="card-h"><h3>📈 Tvoj napredek</h3><span class="${pg.pct >= 0 ? 'up' : 'down'}">${pg.pct >= 0 ? '+' : ''}${pg.pct}%</span></div>
+    ${lineChart(pg.pts, pg.unit)}
+    ${ss.map((x) => `<div class="pr-row"><small class="muted">${fmtDate(x.date)}${x.sets.some((y) => y.test) ? ' · test' : ''}</small><small>${x.sets.map((y) => y.sec ? y.sec + ' s' : (y.kg ? y.kg + ' kg × ' : '') + y.reps).join(' · ')}</small></div>`).join('')}
+    <div class="next-rec">🎯 Naslednjič: <b>${rc.kg ? fmtLoad(rc.kind, rc.kg) + ' × ' + rc.reps : rc.sec ? rc.sec + ' s' : rc.reps ? rc.reps + ' ponovitev' : '–'}</b><br><small class="muted">${rc.why || ''}</small></div></section>`;
+}
 function recordPractice(ex, r) {
   const correct = r.hold ? 0 : r.correct;
   const entry = { date: today(), ts: Date.now(), title: 'Vadba: ' + ex.name, durationSec: r.hold ? r.okSec + r.badSec : r.reps * 3, kcal: Math.round((ex.met * state.profile.weight * ((r.hold ? r.okSec : r.reps * 3) / 3600))), verified: true, correctReps: correct, totalReps: r.hold ? 0 : r.reps, score: r.score, exercises: [{ id: ex.id, sets: [{ reps: r.reps, correct, sec: r.okSec }] }], practice: true };
@@ -414,9 +486,9 @@ function updatePR(ex, v) { if (v && v > (state.prs[ex.id] || 0)) { const had = s
 
 // ================= TRENING (seja) =================
 let S = null;
-function startSession({ title, items, programId = null, day = null }, skipIntro = false) {
+function startSession({ title, items, programId = null, day = null, test = false }, skipIntro = false) {
   if (!items || !items.length) return toast('Za ta trening ni na voljo vaj s tvojo opremo.');
-  S = { title, items: items.map((i) => ({ ...i })), programId, day, idx: 0, set: 0, results: [], start: null, kg: {} };
+  S = { title, items: items.map((i) => ({ ...i })), programId, day, test, idx: 0, set: 0, results: [], start: null, kg: {} };
   if (skipIntro) beginSession(); else go('intro');
 }
 function beginSession() {
@@ -443,16 +515,25 @@ routes.session = () => {
   if (S.idx >= S.items.length) return finishSession();
   if (!S.start) return go('intro');
   const it = S.items[S.idx], ex = byId[it.id];
-  const tgt = it.max ? (it.sec ? 'čim dlje (do odpovedi)' : 'čim več (do odpovedi)') : it.sec ? `${it.sec} s` : `${it.reps} ponovitev`;
-  const w = !it.sec && suggestWeight(ex, it.reps);
-  if (w && S.kg[it.id] == null) S.kg[it.id] = w.kg;
+  S.rec = S.rec || {};
+  if (!S.rec[S.idx + ':' + it.id]) {
+    const rc = recommend(ex, prefs().repGoal);
+    S.rec[S.idx + ':' + it.id] = rc;
+    if (!it.max && !it.test) { if (rc.reps) it.reps = rc.reps; if (rc.sec) it.sec = rc.sec; }
+    if (rc.kg != null && S.kg[it.id] == null) S.kg[it.id] = rc.kg;
+  }
+  const rc = S.rec[S.idx + ':' + it.id];
+  const tgt = it.test ? (it.sec ? 'TEST: čim dlje' : 'TEST: čim več ponovitev') : it.max ? (it.sec ? 'čim dlje (do odpovedi)' : 'čim več (do odpovedi)') : it.sec ? `${it.sec} s` : `${it.reps} ponovitev`;
+  const w = ex.load && S.kg[it.id] != null ? { kind: ex.load.kind, why: it.test ? 'Testna teža: naredi čim več pravilnih ponovitev (največ ~15). Ustavi se, ko tehnika popusti.' : rc.why } : null;
   app.innerHTML = `<main class="page session">
     <header class="ph"><button class="icon-btn" data-act="quit">✕</button><div class="sess-prog"><i style="width:${(S.idx / S.items.length) * 100}%"></i></div><span class="muted">${S.idx + 1}/${S.items.length}</span></header>
     <div class="anim-box big"><div class="anim" data-anim="${ex.id}"></div><div class="anim-label"></div></div>
     <div class="phases">${ex.anim.frames.length <= 4 ? ex.anim.frames.map((f, i) => `<span class="phase"><b>${i + 1}</b>${f.label || ''}</span>`).join('<i>→</i>') : ''}</div>
     <div class="ex-head"><h1>${ex.name}</h1><button class="mini" data-act="swap">🔄 Zamenjaj</button></div>
     <p class="center set-info">Serija <b>${S.set + 1}/${it.sets}</b> · <b>${tgt}</b>${it.note ? `<br><small class="muted">${esc(it.note)}</small>` : ''}</p>
-    ${w ? `<div class="card weight"><div><small class="muted">PREDLAGANA TEŽA</small><div class="wrow"><button class="mini" data-act="kg-">−</button><b>${fmtLoad(w.kind, S.kg[it.id])}</b><button class="mini" data-act="kg+">+</button></div><small class="muted">${w.why}</small></div></div>` : ''}
+    ${!w && rc.why && !it.test ? `<p class="muted small center">💡 ${rc.why}</p>` : ''}
+    ${it.test ? '<div class="card test-note">📏 <b>Testni dan:</b> ogrej se 5 min, nato naredi <b>eno serijo čim več pravilnih ponovitev</b>. Ne do bolečine – ustavi se, ko tehnika popusti.</div>' : ''}
+    ${w ? `<div class="card weight"><div><small class="muted">${it.test ? 'TESTNA TEŽA' : 'PREDLAGANA TEŽA'}${rc.lo ? ` · razpon ${rc.lo}–${rc.hi}` : ''}</small><div class="wrow"><button class="mini" data-act="kg-">−</button><b>${fmtLoad(w.kind, S.kg[it.id])}</b><button class="mini" data-act="kg+">+</button></div><small class="muted">${w.why}</small></div></div>` : ''}
     <section class="card howto"><h3>Kako pravilno</h3><ol class="steps">${ex.steps.map((s) => `<li>${s}</li>`).join('')}</ol></section>
     <div class="set-dots">${[...Array(it.sets)].map((_, i) => { const r = S.results[S.idx].sets[i]; return `<i class="${r ? (r.verified ? 'v' : 'm') : ''} ${i === S.set ? 'cur' : ''}"></i>`; }).join('')}</div>
     ${canTrack(ex) ? `<button class="btn primary big" data-act="ai">🤖 Začni z AI trenerjem</button>` : ''}
@@ -466,39 +547,64 @@ routes.session = () => {
     const a = e.target.closest('[data-act]')?.dataset.act;
     if (a === 'quit') { if (confirm('Končam trening? Opravljene serije bodo shranjene.')) finishSession(); }
     if (a === 'skip') { S.idx++; S.set = 0; routes.session(); }
-    if (a === 'swap') { const nx = await pickExercise('Zamenjaj: ' + ex.name, alternatives(ex, state.equipment)); if (nx) { S.items[S.idx] = { ...itemFor(nx, it.sets, prefs().repGoal), rest: it.rest }; S.results[S.idx] = { id: nx.id, sets: [] }; S.set = 0; } return routes.session(); }
+    if (a === 'swap') { const nx = await pickExercise('Zamenjaj: ' + ex.name, alternatives(ex, state.equipment)); if (nx) { S.items[S.idx] = { ...itemFor(nx, it.sets, prefs().repGoal), rest: it.rest, test: it.test }; S.results[S.idx] = { id: nx.id, sets: [] }; S.set = 0; } return routes.session(); }
     if (a === 'kg-' || a === 'kg+') { S.kg[it.id] = adjustStep(ex, S.kg[it.id], a === 'kg+' ? 1 : -1); return routes.session(); }
-    if (a === 'manual') { stopAnims(); const n = await askReps(it.max ? Math.max(1, it.reps - 2) : it.reps, ex); if (n == null) return routes.session(); recordSet({ reps: n, correct: 0, verified: false }); }
-    if (a === 'timer') { stopAnims(); await timerScreen(it.sec, ex); recordSet({ sec: it.sec, verified: false }); }
+    if (a === 'manual') { stopAnims(); const L = await logSheet(ex, it, { reps: it.test || it.max ? null : it.reps }); if (!L) return routes.session(); recordSet({ reps: L.reps, correct: 0, verified: false, kg: L.kg, feel: L.feel }); }
+    if (a === 'timer') { stopAnims(); await timerScreen(it.sec, ex); const L = await logSheet(ex, it, { sec: it.sec }); recordSet({ sec: L ? L.sec : it.sec, verified: false, feel: L?.feel }); }
     if (a === 'ai') {
       stopAnims();
-      const target = it.max ? (it.sec ? 999 : 999) : it.sec || it.reps;
-      const r = await runCoach({ ex, target, setLabel: `Serija ${S.set + 1}/${it.sets}${it.max ? ' · do odpovedi – pritisni »Končaj« ko ne moreš več' : ''}` });
+      const target = it.max || it.test ? 999 : it.sec || it.reps;
+      const r = await runCoach({ ex, target, setLabel: `Serija ${S.set + 1}/${it.sets}${it.max || it.test ? ' · čim več – pritisni »Končaj«, ko ne moreš več' : ''}` });
       if (r.cancelled) return routes.session();
       const setRes = r.hold ? { sec: r.okSec, verified: true, score: r.score, correct: 0 } : { reps: r.reps, correct: r.correct, verified: true, score: r.score };
       await showSetResult(ex, r, setRes);
+      const L = await logSheet(ex, it, r.hold ? { sec: r.okSec, ai: `AI: ${r.okSec} s pravilne drže` } : { reps: r.correct, ai: `AI je preštel ${r.correct} pravilnih od ${r.reps}` });
+      if (L) { setRes.kg = L.kg; setRes.feel = L.feel; if (L.reps != null) setRes.loggedReps = L.reps; if (L.sec != null) setRes.sec = L.sec; }
       recordSet(setRes);
     }
   };
 };
-function askReps(def, ex) {
+// vpis serije: ponovitve, teža in občutek → osnova za izračun naslednjega treninga
+function logSheet(ex, it, pre = {}) {
   return new Promise((resolve) => {
-    const ov = $('#overlay'); let n = def;
-    ov.innerHTML = `<div class="sheet"><div class="sheet-body"><h2>Koliko ponovitev si naredil?</h2><p class="muted">${ex.name}</p>
-      <div class="wrow big"><button class="mini" data-r="-">−</button><b id="rn">${n}</b><button class="mini" data-r="+">+</button></div>
-      <p class="muted small">Glede na to prilagodim težo za naslednjič.</p>
-      <button class="btn primary big" data-r="ok">Shrani serijo</button><button class="btn ghost" data-r="x">Prekliči</button></div></div>`;
-    ov.classList.add('show');
-    ov.onclick = (e) => { const r = e.target.closest('[data-r]')?.dataset.r; if (!r) return;
-      if (r === '-' && n > 0) n--; if (r === '+') n++; $('#rn', ov).textContent = n;
-      if (r === 'ok' || r === 'x') { ov.onclick = null; ov.classList.remove('show'); ov.innerHTML = ''; resolve(r === 'ok' ? n : null); } };
+    const ov = $('#overlay');
+    const timed = !!it.sec || ex.type === 'time';
+    let n = timed ? (pre.sec ?? it.sec ?? 30) : (pre.reps ?? it.reps ?? 10);
+    let kg = ex.load ? (S.kg[it.id] ?? 0) : null;
+    let feel = 'ok';
+    const render = () => {
+      ov.innerHTML = `<div class="sheet"><div class="sheet-body"><h2>Vpiši serijo</h2><p class="muted">${ex.name} · serija ${S.set + 1}/${it.sets}${pre.ai ? `<br><b class="ai-note">🤖 ${pre.ai}</b>` : ''}</p>
+        <small class="muted">${timed ? 'SEKUND' : 'PONOVITEV'}${!timed && !it.test && !it.max ? ` (cilj ${it.reps})` : ''}</small>
+        <div class="wrow big"><button class="mini" data-r="n-">−</button><b>${n}</b><button class="mini" data-r="n+">+</button></div>
+        ${ex.load ? `<small class="muted">TEŽA</small><div class="wrow"><button class="mini" data-r="k-">−</button><b>${fmtLoad(ex.load.kind, kg)}</b><button class="mini" data-r="k+">+</button></div>` : ''}
+        <small class="muted">KAKO TEŽKO JE BILO?</small>
+        <div class="feel">${[['easy', '😌', 'Lahko', 'še 4+ ponovitve'], ['ok', '💪', 'Ravno prav', 'še 1–3'], ['hard', '🥵', 'Do odpovedi', 'nič več']].map(([k, ic, t, d]) => `<button class="${feel === k ? 'on' : ''}" data-f="${k}"><span>${ic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+        <button class="btn primary big" data-r="ok">💾 Shrani serijo</button></div></div>`;
+    };
+    render(); ov.classList.add('show');
+    ov.onclick = (e) => {
+      const f = e.target.closest('[data-f]'); if (f) { feel = f.dataset.f; return render(); }
+      const r = e.target.closest('[data-r]')?.dataset.r; if (!r) return;
+      const st = timed ? 5 : 1;
+      if (r === 'n-') n = Math.max(0, n - st); if (r === 'n+') n += st;
+      if (r === 'k-') kg = adjustStep(ex, kg, -1); if (r === 'k+') kg = adjustStep(ex, kg, 1);
+      if (r === 'ok') { ov.onclick = null; ov.classList.remove('show'); ov.innerHTML = ''; if (kg != null) S.kg[it.id] = kg; return resolve(timed ? { sec: n, kg, feel } : { reps: n, kg, feel }); }
+      render();
+    };
   });
 }
 function recordSet(res) {
   const it = S.items[S.idx], ex = byId[it.id];
-  if (S.kg[it.id] != null && !it.sec) { res.kg = S.kg[it.id]; logLoad(ex.id, res.kg, res.verified ? res.correct : res.reps, it.reps); }
+  const doneReps = res.loggedReps ?? (res.verified ? res.correct : res.reps);
+  if (res.kg == null && S.kg[it.id] != null && ex.load) res.kg = S.kg[it.id];
+  logSet(ex.id, it.sec || ex.type === 'time' ? { sec: res.sec || 0, targetSec: it.test ? 0 : it.sec, feel: res.feel, test: !!it.test } : { kg: res.kg || 0, reps: doneReps || 0, target: it.test || it.max ? doneReps : it.reps, feel: res.feel, test: !!it.test });
+  if (it.test) {
+    state.baseline = state.baseline || {};
+    state.baseline[ex.id] = ex.type === 'time' ? { sec: res.sec || 0, date: today() } : ex.load ? { rm: Math.round(epley1RM(res.kg || 0, doneReps || 0) * 10) / 10, kg: res.kg, reps: doneReps, date: today() } : { reps: doneReps || 0, date: today() };
+    save();
+  }
   S.results[S.idx].sets.push(res);
-  updatePR(ex, res.sec || res.correct || 0);
+  updatePR(ex, res.sec || doneReps || 0);
   // serija do odpovedi, preverjena z AI → posodobi rekord za cilj/izziv
   const skillId = it.skill;
   if (skillId && res.verified) {
@@ -575,6 +681,7 @@ async function finishSession() {
   const holdScore = s.results.flatMap((r) => r.sets).filter((x) => x.verified && x.sec).map((x) => x.score);
   const score = total ? Math.round((correct / total) * 100) : holdScore.length ? Math.round(holdScore.reduce((a, b) => a + b, 0) / holdScore.length) : 0;
   const verified = verifiedSets > 0;
+  if (s.test) { state.setup = { ...(state.setup || {}), scanned: true, tested: true }; }
   const entry = { date: today(), ts: Date.now(), programId: s.programId, day: s.day, title: s.title, durationSec: dur, kcal: Math.round(kcal), verified, correctReps: correct, totalReps: total, score, exercises: s.results.filter((r) => r.sets.length) };
   state.history.push(entry);
   const xp = 50 + correct * 2 + verifiedSets * 5;
@@ -608,6 +715,9 @@ async function finishSession() {
     <div class="fin-grid"><div><b>${Math.floor(dur / 60)}:${String(dur % 60).padStart(2, '0')}</b><small>čas</small></div><div><b>${Math.round(kcal)}</b><small>kcal</small></div>
       <div><b>${correct}</b><small>pravilnih ponovitev</small></div><div><b>${verified ? score + '%' : '–'}</b><small>tehnika</small></div></div>
     <div class="xp-gain">+${xp} XP</div>
+    ${s.test ? `<section class="card left"><h3>📏 Tvoji rezultati</h3>${s.results.filter((r) => state.baseline?.[r.id]).map((r) => { const ex = byId[r.id], b = state.baseline[r.id], rc = recommend(ex, prefs().repGoal);
+      return `<div class="pr-row"><span><b>${ex.name}</b><br><small class="muted">${b.rm ? `${b.kg} kg × ${b.reps} → moč (1RM) ≈ <b>${b.rm} kg</b>` : b.sec ? `${b.sec} s` : `${b.reps} ponovitev`}</small></span><small class="muted right">naslednjič:<br><b>${rc.kg ? fmtLoad(rc.kind, rc.kg) + ' × ' + rc.reps : rc.sec ? rc.sec + ' s' : (rc.reps || '–') + ' pon.'}</b></small></div>`; }).join('')}
+      <p class="muted small">Teže in ponovitve se po vsakem treningu samodejno prilagajajo. Ponovni test čez 6 tednov.</p></section>` : ''}
     ${verified ? '<div class="verified">🤖 Trening preverjen z AI</div>' : '<div class="unverified">Trening ni bil preverjen s kamero</div>'}
     ${unlockMsg}
     <button class="btn primary big" onclick="location.hash='home'">Domov</button>
@@ -621,9 +731,13 @@ async function finishSession() {
 }
 
 // ================= SKENER OPREME =================
-routes.scan = () => {
+routes.scan = (mode) => {
+  const setupMode = mode === 'setup';
   app.innerHTML = shell('scan', `
-    <header class="ph"><h1>📸 Skener opreme</h1></header>
+    <header class="ph">${setupMode ? '<a href="#setup" class="icon-btn">‹</a>' : ''}<h1>📸 ${setupMode ? 'Poslikaj svoj fitnes' : 'Skener opreme'}</h1></header>
+    ${setupMode ? `<div class="card setup-scan"><p style="margin:0"><b>Korak 1/2</b> · Slikaj napravo za napravo. Kar prepozna, tapni <b>»Dodaj v mojo opremo«</b>. Ko končaš, tapni <b>Končal sem</b>.</p>
+      <div class="tags" id="mineq">${state.equipment.map((q) => `<span>${EQUIPMENT[q].icon} ${EQUIPMENT[q].name}</span>`).join('') || '<span>še nič</span>'}</div>
+      <button class="btn primary" data-setup-next>✅ Končal sem – naprej na testni dan</button></div>` : ''}
     <p class="muted">Usmeri kamero v fitnes opremo (ročke, palica, drog, klop, kolo …) in jo poslikaj. AI jo prepozna in predlaga vaje.</p>
     <div class="scan-box"><video playsinline muted autoplay id="sv"></video><div class="scan-frame"></div><canvas id="sc" hidden></canvas><img id="si" hidden></div>
     <div class="scan-btns"><label class="btn ghost">🖼 Galerija<input type="file" accept="image/*" id="sf" hidden></label><button class="btn primary big" id="shot">📸 Poslikaj</button></div>
@@ -645,6 +759,7 @@ routes.scan = () => {
       showScanResult(out);
     } catch (e) { if (!res.isConnected) return; res.innerHTML = `<div class="card"><p>⚠️ ${esc(e.message)}</p>${manualEq([])}<div id="scan-ex"></div></div>`; bindScan([]); }
   };
+  $('[data-setup-next]') && ($('[data-setup-next]').onclick = () => { state.setup = { ...(state.setup || {}), scanned: true }; save(); stop(); go('setup'); });
   $('#shot').onclick = () => {
     if (!v.videoWidth) { toast('Kamera ni na voljo – izberi sliko iz galerije'); return; }
     const c = $('#sc'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
@@ -680,7 +795,7 @@ function bindScan(sel) {
     const b = e.target.closest('[data-seq]');
     if (b) { const k = b.dataset.seq, i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else sel.push(k); b.classList.toggle('on'); render(); return; }
     const a = e.target.closest('[data-sact]')?.dataset.sact;
-    if (a === 'save') { for (const k of sel) if (!state.equipment.includes(k)) state.equipment.push(k); save(); toast('Oprema shranjena ✅ Programi se prilagodijo.'); }
+    if (a === 'save') { for (const k of sel) if (!state.equipment.includes(k)) state.equipment.push(k); save(); toast('Oprema shranjena ✅ Slikaj naslednjo napravo.'); const m = $('#mineq'); if (m) m.innerHTML = state.equipment.map((q) => `<span>${EQUIPMENT[q].icon} ${EQUIPMENT[q].name}</span>`).join(''); }
     if (a === 'go') { for (const k of sel) if (!state.equipment.includes(k)) state.equipment.push(k); save(); startSession({ title: 'Trening: ' + sel.map((k) => EQUIPMENT[k].name).join(' + '), items: quickWorkout(sel, 20) }); }
   };
 }
@@ -711,6 +826,8 @@ routes.progress = () => {
     <section class="card"><h3>${now.toLocaleDateString('sl-SI', { month: 'long', year: 'numeric' })}</h3><div class="cal">${['P', 'T', 'S', 'Č', 'P', 'S', 'N'].map((d) => `<small>${d}</small>`).join('')}${'<span></span>'.repeat(first)}${[...Array(nd)].map((_, i) => { const d = today(new Date(y, m, i + 1)); return `<span class="${doneDays.has(d) ? 'on' : ''} ${d === today() ? 'today' : ''}">${i + 1}</span>`; }).join('')}</div></section>
     <section class="card"><div class="card-h"><h3>⚖️ Teža</h3></div>${wChart}<div class="inline"><input type="number" step="0.1" id="wkg" placeholder="kg" value="${state.profile.weight}"><button class="btn primary" id="wadd">Vpiši</button></div></section>
     <section class="card"><h3>🏅 Dosežki (${BADGES.filter((b) => state.badges[b.id]).length}/${BADGES.length})</h3><div class="badges">${BADGES.map((b) => `<div class="badge ${state.badges[b.id] ? 'on' : ''}" title="${b.desc}"><span>${b.icon}</span><b>${b.name}</b><small>${b.desc}</small></div>`).join('')}</div></section>
+    ${(() => { const L = EXERCISES.map((e) => ({ e, p: progressOf(e) })).filter((x) => x.p && x.p.pts.length).sort((a, b) => b.p.pct - a.p.pct);
+      return L.length ? `<section class="card"><h3>💪 Napredek pri vajah</h3>${L.map(({ e, p }) => `<a class="pr-row" href="#exercise/${e.id}"><span>${e.name}<br><small class="muted">${p.first} → ${p.last} ${p.unit}</small></span><b class="${p.pct >= 0 ? 'up' : 'down'}">${p.pct >= 0 ? '+' : ''}${p.pct}%</b></a>`).join('')}</section>` : ''; })()}
     <section class="card"><h3>🏆 Osebni rekordi</h3>${Object.keys(state.prs).length ? Object.entries(state.prs).map(([id, v]) => `<div class="pr-row"><span>${byId[id]?.name || id}</span><b>${v} ${byId[id]?.type === 'time' ? 's' : '×'}</b></div>`).join('') : '<p class="muted small">Še ni rekordov.</p>'}</section>
     <section class="card"><h3>Zgodovina</h3>${H.length ? H.slice().reverse().slice(0, 30).map((h) => `<div class="hist"><div><b>${esc(h.title)}</b><small>${fmtDate(h.date)} · ${Math.round(h.durationSec / 60)} min · ${h.kcal} kcal</small></div>${h.verified ? `<span class="ai">${h.score}%</span>` : '<span class="muted small">ročno</span>'}</div>`).join('') : '<p class="muted small">Še ni treningov. Začni danes! 💪</p>'}</section>`);
   $('#wadd').onclick = () => {
