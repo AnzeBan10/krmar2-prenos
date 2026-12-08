@@ -6,7 +6,8 @@ import { scheduleAll, notifDefaults } from './notify.js';
 import { quoteFor } from './quotes.js';
 import { applyExLang, exLang, T } from './lang.js';
 import { REGIONS, regionName, weeklySets, laggingMuscles, missions, pinMission, unpinMission, bodyMapSvg, exercisesFor, EX_REGIONS, WEEK_TARGET, weekStart, exerciseMapSvg, MAPCOL } from './muscles.js';
-import { MEDIA, mediaHtml } from './media.js';
+import { MEDIA, mediaHtml, loadMedia, hasMedia } from './media.js';
+const thumb = (ex) => (hasMedia(ex.id) ? `<img class="thumb-img" src="${MEDIA[ex.id].img}" alt="" loading="lazy">` : staticThumb(ex));
 applyExLang(state.settings.exLang);
 const setExLang = (l) => { state.settings.exLang = l; save(); location.reload(); };
 const CREDIT = '<a class="credit" href="https://pikselj.si/" target="_blank" rel="noopener">Izdelal <b>Pikselj</b> · pikselj.si</a>';
@@ -27,7 +28,16 @@ const stopAnims = () => { animators.forEach((a) => a.stop()); animators = []; };
 function mountAnims(root = app) {
   $$('[data-anim]', root).forEach((el) => {
     const box = el.parentElement;
-    if (MEDIA[el.dataset.anim]) { el.innerHTML = mediaHtml(el.dataset.anim); return; }
+    if (hasMedia(el.dataset.anim) && !el.dataset.forceAnim) {
+      el.innerHTML = mediaHtml(el.dataset.anim);
+      box.classList.add('has-media');
+      if (!box.querySelector('.demo-toggle')) {
+        const b = document.createElement('button'); b.className = 'demo-toggle'; b.textContent = '🎬 Animacija gibanja';
+        b.onclick = () => { el.dataset.forceAnim = '1'; b.remove(); box.classList.remove('has-media'); stopAnims(); mountAnims(box.parentElement); };
+        box.appendChild(b);
+      }
+      return;
+    }
     const chips = $$('.phase', box.parentElement);
     const exA = byId[el.dataset.anim], tall = isTall(exA);
     if (tall) box.classList.add('tall');
@@ -224,7 +234,7 @@ routes.log = () => {
     <header class="ph"><button class="icon-btn" data-lg="close">✕</button><h1>📝 ${esc(LG.title)}</h1><span class="muted" id="lgtime"></span></header>
     ${ms.length ? missionCards(true) : ''}
     ${LG.items.map((it, i) => { const ex = byId[it.id]; const timed = ex.type === 'time';
-      return `<section class="card lg-ex"><div class="lg-head"><div class="thumb">${staticThumb(ex)}</div><div><b>${ex.name}</b><small class="muted">${lastText(ex)}</small></div>
+      return `<section class="card lg-ex"><div class="lg-head"><div class="thumb">${thumb(ex)}</div><div><b>${ex.name}</b><small class="muted">${lastText(ex)}</small></div>
         <div class="item-act"><button class="mini" data-lg="swap" data-i="${i}">🔄</button><button class="mini" data-lg="del" data-i="${i}">✕</button></div></div>
         <div class="lg-row hdr"><span>#</span>${ex.load ? '<span>kg</span>' : ''}<span>${timed ? 's' : 'pon.'}</span><span></span></div>
         ${it.sets.map((st, j) => `<div class="lg-row ${st.done ? 'done' : ''}"><span>${j + 1}</span>
@@ -337,7 +347,7 @@ routes.home = () => {
       <div class="prog-bar"><i style="width:${((Object.keys(state.activeProgram.done).length) / tp.prog.days) * 100}%"></i></div>
       ${tp.plan.rest ? `<h2>😌 ${tp.plan.title}</h2><p class="muted">${tp.plan.note || 'Počitek je del napredka.'}</p><button class="btn ghost" data-act="quick">Vseeno naredi hiter trening</button>`
       : `<h2>${esc(tp.plan.title)}</h2><p class="muted">${tp.plan.items.length} vaj · ~${estimateMinutes(tp.plan.items)} min · ${tp.plan.items.filter((i) => canTrack(byId[i.id])).length} z AI preverjanjem</p>
-        <div class="thumbs">${tp.plan.items.slice(0, 5).map((i) => `<div class="thumb">${staticThumb(byId[i.id])}</div>`).join('')}</div>
+        <div class="thumbs">${tp.plan.items.slice(0, 5).map((i) => `<div class="thumb">${thumb(byId[i.id])}</div>`).join('')}</div>
         ${tp.done ? '<div class="done-badge">✅ Današnji trening opravljen</div><button class="btn ghost" data-act="today">Ponovi trening</button>' : '<button class="btn primary big" data-act="today">▶ Začni današnji trening</button>'}`}
     </section>` : `<section class="card"><h2>Izberi program</h2><p class="muted">Začni 90-dnevni izziv ali kateri drug program.</p><a class="btn primary" href="#programs">Programi</a></section>`}
     ${state.blocker.enabled ? `<a href="#blocker" class="card lock-chip ${unlocked ? 'open' : ''}"><span>${unlocked ? '🔓' : '🔒'}</span><div><b>${unlocked ? 'Družbena omrežja odklenjena' : 'Družbena omrežja zaklenjena'}</b><small>${unlocked ? 'do ' + fmtTime(state.blocker.unlockedUntil) : isRestDay() ? `Dan počitka: ${state.blocker.restCount} ${REST_TASKS[state.blocker.restEx]} za odklep` : 'Opravi trening s pravilno tehniko za odklep'}</small></div></a>` : ''}
@@ -430,13 +440,13 @@ function phasesHtml(ex) {
 }
 const setTxt = (it) => (it.max ? (it.sec ? 'do odpovedi (čim dlje)' : 'do odpovedi (čim več)') : `${it.sets} × ${it.sec ? it.sec + ' s' : it.reps + ' ponovitev'}`);
 function itemList(items) {
-  return `<div class="items">${items.map((it) => { const ex = byId[it.id]; const w = !it.sec && suggestWeight(ex, it.reps); return `<a class="item" href="#exercise/${ex.id}"><div class="thumb">${staticThumb(ex)}</div><div><b>${ex.name}</b><small>${setTxt(it)}${w ? ` · ${w.text}` : ''}${it.note ? ` · ${esc(it.note)}` : ''}</small></div>${canTrack(ex) ? '<span class="ai">AI</span>' : ''}</a>`; }).join('')}</div>`;
+  return `<div class="items">${items.map((it) => { const ex = byId[it.id]; const w = !it.sec && suggestWeight(ex, it.reps); return `<a class="item" href="#exercise/${ex.id}"><div class="thumb">${thumb(ex)}</div><div><b>${ex.name}</b><small>${setTxt(it)}${w ? ` · ${w.text}` : ''}${it.note ? ` · ${esc(it.note)}` : ''}</small></div>${canTrack(ex) ? '<span class="ai">AI</span>' : ''}</a>`; }).join('')}</div>`;
 }
 
 // urejevalnik seznama vaj (menjava, odstrani, serije) – uporablja ga sestavljalnik in pregled pred treningom
 function editorList(items) {
   return `<div class="items edit">${items.map((it, i) => { const ex = byId[it.id]; const w = !it.sec && suggestWeight(ex, it.reps);
-    return `<div class="item"><div class="thumb">${staticThumb(ex)}</div><div class="item-main"><b>${ex.name}</b>
+    return `<div class="item"><div class="thumb">${thumb(ex)}</div><div class="item-main"><b>${ex.name}</b>
       <small>${it.max ? setTxt(it) : `<button class="mini" data-ed="sets-" data-i="${i}">−</button> ${it.sets} serije <button class="mini" data-ed="sets+" data-i="${i}">+</button> × ${it.sec ? it.sec + ' s' : it.reps + ' pon.'}`}</small>
       ${w ? `<small class="wt">🏋️ ${w.text}</small>` : ''}${it.note ? `<small class="muted">${esc(it.note)}</small>` : ''}</div>
       <div class="item-act"><button class="mini" data-ed="swap" data-i="${i}" title="Zamenjaj">🔄</button><button class="mini" data-ed="del" data-i="${i}" title="Odstrani">✕</button></div></div>`; }).join('')}
@@ -447,7 +457,7 @@ function pickExercise(title, list) {
   return new Promise((resolve) => {
     const ov = $('#overlay');
     ov.innerHTML = `<div class="sheet"><div class="sheet-body left"><h2>${title}</h2>
-      <div class="items">${list.map((e) => `<button class="item" data-pick="${e.id}"><div class="thumb">${staticThumb(e)}</div><div><b>${e.name}</b><small>${e.muscles.map((m) => MUSCLES[m]).join(' · ')} · ${e.eq.map((q) => EQUIPMENT[q].icon).join(' ') || '🤸'}</small></div>${canTrack(e) ? '<span class="ai">AI</span>' : ''}</button>`).join('') || '<p class="muted">Ni drugih vaj za to mišico s tvojo opremo. Dodaj opremo v profilu.</p>'}</div>
+      <div class="items">${list.map((e) => `<button class="item" data-pick="${e.id}"><div class="thumb">${thumb(e)}</div><div><b>${e.name}</b><small>${e.muscles.map((m) => MUSCLES[m]).join(' · ')} · ${e.eq.map((q) => EQUIPMENT[q].icon).join(' ') || '🤸'}</small></div>${canTrack(e) ? '<span class="ai">AI</span>' : ''}</button>`).join('') || '<p class="muted">Ni drugih vaj za to mišico s tvojo opremo. Dodaj opremo v profilu.</p>'}</div>
       <button class="btn ghost" data-pick="">Prekliči</button></div></div>`;
     ov.classList.add('show');
     ov.onclick = (e) => { const b = e.target.closest('[data-pick]'); if (!b) return; ov.onclick = null; ov.classList.remove('show'); ov.innerHTML = ''; resolve(b.dataset.pick ? byId[b.dataset.pick] : null); };
@@ -514,7 +524,7 @@ routes.skills = () => {
       const prev = t ? sk.tiers[t - 1] : 0, pct = next ? Math.min(100, ((best - prev) / (next - prev)) * 100) : 100;
       const needs = ex.eq.filter((q) => !state.equipment.includes(q));
       return `<section class="card skill ${t === 3 ? 'gold' : ''}">
-        <div class="skill-top"><div class="thumb">${staticThumb(ex)}</div><div class="skill-info"><b>${sk.icon} ${sk.name}</b><small class="muted">${sk.desc}</small>
+        <div class="skill-top"><div class="thumb">${thumb(ex)}</div><div class="skill-info"><b>${sk.icon} ${sk.name}</b><small class="muted">${sk.desc}</small>
           <div class="medals">${sk.tiers.map((v, i) => `<span class="${i < t ? 'on' : ''}">${TIERS[i].icon}<small>${v}${sk.unit || ''}</small></span>`).join('')}</div></div></div>
         <div class="skill-prog"><div class="bar"><i style="width:${pct}%"></i></div><small>Rekord: <b>${best}${sk.unit || ''}</b>${next ? ` · do ${TIERS[t].name.toLowerCase()}a še ${next - best}${sk.unit || ''}` : ' · 👑 vse medalje!'}</small></div>
         ${needs.length ? `<small class="warn-txt">Potrebuješ: ${needs.map((q) => EQUIPMENT[q].name).join(', ')}</small>` : ''}
@@ -569,7 +579,7 @@ routes.library = () => {
     <div class="lib-top"><input class="search" placeholder="🔍 Išči vajo…" value="${esc(libFilter.q)}" id="q"><button class="mini" data-lang="${exLang === 'sl' ? 'en' : 'sl'}">${exLang === 'sl' ? '🇬🇧 EN' : '🇸🇮 SL'}</button></div>
     <div class="chips">${[['all', 'Vse'], ['mine', '✓ Moja oprema'], ...Object.entries(EQUIPMENT).filter(([k]) => k !== 'mat').map(([k, v]) => [k, v.icon + ' ' + v.name])].map(([k, n]) => `<button data-feq="${k}" class="${libFilter.eq === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="chips">${[['all', 'Vse mišice'], ...Object.entries(MUSCLES)].map(([k, n]) => `<button data-fmu="${k}" class="${libFilter.mu === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="lib">${list.map((e) => `<a class="lib-card" href="#exercise/${e.id}"><div class="thumb">${staticThumb(e)}</div><b>${e.name}</b><small>${e.muscles.map((m) => MUSCLES[m]).slice(0, 2).join(' · ')}</small>${canTrack(e) ? '<span class="ai">AI</span>' : ''}</a>`).join('') || '<p class="muted">Ni zadetkov.</p>'}</div>`);
+    <div class="lib">${list.map((e) => `<a class="lib-card" href="#exercise/${e.id}"><div class="thumb">${thumb(e)}</div><b>${e.name}</b><small>${e.muscles.map((m) => MUSCLES[m]).slice(0, 2).join(' · ')}</small>${canTrack(e) ? '<span class="ai">AI</span>' : ''}</a>`).join('') || '<p class="muted">Ni zadetkov.</p>'}</div>`);
   $('#q').oninput = (e) => { libFilter.q = e.target.value; const pos = e.target.selectionStart; routes.library(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); };
   app.onclick = (e) => {
     const lg = e.target.closest('[data-lang]'); if (lg) return setExLang(lg.dataset.lang);
@@ -805,7 +815,7 @@ function restScreen(nextIt, sec) {
   app.innerHTML = `<main class="page session rest-screen"><h2 class="center muted">Počitek</h2>
     <div class="rest-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" id="rr"/></svg><b id="rt">${sec}</b></div>
     <div class="rest-btns"><button class="btn ghost" data-r="15">+15 s</button><button class="btn primary" data-r="skip">Preskoči</button></div>
-    <section class="card next"><small class="muted">NASLEDNJE</small><div class="item"><div class="thumb">${staticThumb(ex)}</div><div><b>${ex.name}</b><small>${nextIt.sec ? nextIt.sec + ' s' : nextIt.reps + ' ponovitev'}</small></div></div></section></main>`;
+    <section class="card next"><small class="muted">NASLEDNJE</small><div class="item"><div class="thumb">${thumb(ex)}</div><div><b>${ex.name}</b><small>${nextIt.sec ? nextIt.sec + ' s' : nextIt.reps + ' ponovitev'}</small></div></div></section></main>`;
   let total = sec, left = sec;
   const C = 2 * Math.PI * 44;
   const upd = () => { $('#rt').textContent = left; $('#rr').style.strokeDasharray = C; $('#rr').style.strokeDashoffset = C * (1 - left / total); };
@@ -1175,6 +1185,7 @@ routes.profile = () => {
 };
 
 // ================= ZAGON =================
+await loadMedia();
 route();
 syncBlocker();
 setTimeout(() => scheduleAll(), 2500);

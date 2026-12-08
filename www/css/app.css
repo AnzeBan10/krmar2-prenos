@@ -378,3 +378,11 @@ button.item { width: 100%; text-align: left; border: 0; }
 .ex-mus { display: flex; gap: 12px; align-items: center; } .ex-mus .map-pair { width: 110px; height: 140px; }
 .mus-list { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
 .mp { color: #ff6b5e; } .ms { color: #ffb1a3; }
+
+.anim-box.has-media { background: radial-gradient(circle at 50% 45%, #2b2f36, #15181d); }
+.anim-box.has-media .anim { aspect-ratio: 1.1; display: grid; place-items: center; }
+.demo-media { width: 100%; height: 100%; object-fit: contain; background: transparent; }
+.demo-toggle { position: absolute; bottom: 10px; left: 10px; background: rgba(0,0,0,.55); padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--acc); }
+.thumb-img { width: 100%; height: 100%; object-fit: contain; background: #2a2e35; }
+.anim-box.has-media .anim { max-height: 50vh; width: 100%; }
+.anim-box.has-media .anim-ctrl, .anim-box.has-media .anim-label { display: none; }
