@@ -2,7 +2,7 @@ name: Zgradi Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, fitpro-ai]
   workflow_dispatch:
 
 permissions:
@@ -62,10 +62,10 @@ jobs:
       - name: Objavi izdajo (Release) za prenos na telefon
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
+          tag_name: fitpro-v1.0.${{ github.run_number }}
           name: FitPro AI v1.0.${{ github.run_number }}
           body: |
             📱 Prenesi **FitPro-AI-v1.0.${{ github.run_number }}.apk** spodaj na Android telefon in ga odpri za namestitev.
             (Ob prvi namestitvi dovoli »Namestitev iz neznanih virov«.)
           files: out/*.apk
-          make_latest: true
+          make_latest: false
