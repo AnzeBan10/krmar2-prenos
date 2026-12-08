@@ -134,7 +134,7 @@ function sceneSvg(scene = []) {
 
 export function renderPose(p, ex) {
   const j = solve(p);
-  let s = `<line x1="0" y1="${GROUND}" x2="200" y2="${GROUND}" stroke="${C.ground}" stroke-width="2"/>`;
+  let s = ex.noGround ? '' : `<line x1="-200" y1="${GROUND}" x2="400" y2="${GROUND}" stroke="${C.ground}" stroke-width="2"/>`;
   s += sceneSvg(ex.scene);
   const W = { limb: 7, torso: 9 };
   const props = p.props || ex.props || [];
@@ -178,7 +178,7 @@ export class Animator {
   constructor(el, ex, opts = {}) {
     this.el = el; this.ex = ex; this.speed = opts.speed || 1; this.running = false;
     this.labelEl = opts.labelEl || null;
-    el.innerHTML = `<svg viewBox="0 0 200 200" class="anim-svg" xmlns="http://www.w3.org/2000/svg"><g class="fig"></g></svg>`;
+    el.innerHTML = `<svg viewBox="0 0 200 200" class="anim-svg" xmlns="http://www.w3.org/2000/svg"><g class="fig" ${scaleAttr(ex)}></g></svg>`;
     this.g = el.querySelector('.fig');
     this.t0 = performance.now();
     const fr = ex.anim.frames;
@@ -218,7 +218,12 @@ export class Animator {
   stop() { this.running = false; cancelAnimationFrame(this.raf); }
 }
 
+function scaleAttr(ex) {
+  const k = ex.anim.scale;
+  return k ? `transform="translate(100 100) scale(${k}) translate(-100 -100)"` : '';
+}
+
 export function staticThumb(ex) {
   const f = ex.anim.frames[ex.anim.thumb ?? 1] || ex.anim.frames[0];
-  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${renderPose(f.p, ex)}</svg>`;
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g ${scaleAttr(ex)}>${renderPose(f.p, ex)}</g></svg>`;
 }

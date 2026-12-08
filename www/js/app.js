@@ -1,7 +1,7 @@
 import { EXERCISES, EQUIPMENT, MUSCLES, byId, availableFor, canTrack } from './exercises.js';
 import { Animator, staticThumb } from './animator.js';
 import { PROGRAMS, programById, quickWorkout, estimateMinutes } from './programs.js';
-import { state, save, resetAll, today, daysBetween, addDays, levelInfo, streak, bestStreak, BADGES, checkBadges, totalCorrect, dailyKcal } from './store.js';
+import { state, save, resetAll, today, daysBetween, addDays, levelInfo, streak, bestStreak, BADGES, checkBadges, totalCorrect, dailyKcal, SKILLS, TIERS, skillTier, skillMedals, caliRank } from './store.js';
 import { runCoach } from './coach-ui.js';
 import { AppBlocker, isNative, SOCIAL_PACKAGES, speak, vibrate, scheduleReminder } from './native.js';
 
@@ -144,6 +144,7 @@ routes.home = () => {
     <div class="quick">
       <button class="qa" data-act="quick"><span>⚡</span>Hitri trening<small>15 min</small></button>
       <a class="qa" href="#scan"><span>📸</span>Skeniraj opremo<small>vaje zanjo</small></a>
+      <a class="qa" href="#skills"><span>🏆</span>Izzivi<small>100 sklec, muscle-up …</small></a>
       <a class="qa" href="#library"><span>🤖</span>AI preverjanje<small>izberi vajo</small></a>
     </div>
     <section class="card"><div class="card-h"><h3>Ta teden</h3><a href="#progress" class="muted">Več ›</a></div>
@@ -164,7 +165,7 @@ routes.home = () => {
 // ================= PROGRAMI =================
 routes.programs = () => {
   app.innerHTML = shell('programs', `
-    <header class="ph"><h1>Programi</h1><div class="seg"><button class="on">Programi</button><button onclick="location.hash='library'">Vaje</button></div></header>
+    <header class="ph"><h1>Programi</h1><div class="seg"><button class="on">Programi</button><button onclick="location.hash='skills'">Izzivi</button><button onclick="location.hash='library'">Vaje</button></div></header>
     ${PROGRAMS.map((p) => {
       const active = state.activeProgram?.id === p.id, missing = (p.needs || []).filter((q) => !state.equipment.includes(q));
       return `<a class="card prog" href="#program/${p.id}" style="--c:${p.color}"><div class="prog-emoji">${p.emoji}</div><div><b>${p.name}</b><p class="muted">${p.desc}</p>
@@ -201,13 +202,70 @@ function itemList(items) {
   return `<div class="items">${items.map((it) => { const ex = byId[it.id]; return `<a class="item" href="#exercise/${ex.id}"><div class="thumb">${staticThumb(ex)}</div><div><b>${ex.name}</b><small>${it.sets} × ${it.sec ? it.sec + ' s' : it.reps + ' ponovitev'}</small></div>${canTrack(ex) ? '<span class="ai">AI</span>' : ''}</a>`; }).join('')}</div>`;
 }
 
+
+// ================= IZZIVI SPRETNOSTI =================
+routes.skills = () => {
+  const med = skillMedals();
+  app.innerHTML = shell('programs', `
+    <header class="ph"><h1>Izzivi</h1><div class="seg"><button onclick="location.hash='programs'">Programi</button><button class="on">Izzivi</button><button onclick="location.hash='library'">Vaje</button></div></header>
+    <section class="card rank"><div><small class="muted">Tvoj rang</small><h2>${caliRank()}</h2><small class="muted">Vse v <b>eni seriji</b>, šteje samo, kar AI prizna kot pravilno.</small></div>
+      <div class="medal-sum"><span>🥇 ${med.gold}</span><span>🥈 ${med.silver}</span><span>🥉 ${med.bronze}</span></div></section>
+    ${SKILLS.map((sk) => {
+      const ex = byId[sk.ex], best = state.skills[sk.id]?.best || 0, t = skillTier(sk), next = sk.tiers[t];
+      const prev = t ? sk.tiers[t - 1] : 0, pct = next ? Math.min(100, ((best - prev) / (next - prev)) * 100) : 100;
+      const needs = ex.eq.filter((q) => !state.equipment.includes(q));
+      return `<section class="card skill ${t === 3 ? 'gold' : ''}">
+        <div class="skill-top"><div class="thumb">${staticThumb(ex)}</div><div class="skill-info"><b>${sk.icon} ${sk.name}</b><small class="muted">${sk.desc}</small>
+          <div class="medals">${sk.tiers.map((v, i) => `<span class="${i < t ? 'on' : ''}">${TIERS[i].icon}<small>${v}${sk.unit || ''}</small></span>`).join('')}</div></div></div>
+        <div class="skill-prog"><div class="bar"><i style="width:${pct}%"></i></div><small>Rekord: <b>${best}${sk.unit || ''}</b>${next ? ` · do ${TIERS[t].name.toLowerCase()}a še ${next - best}${sk.unit || ''}` : ' · 👑 vse medalje!'}</small></div>
+        ${needs.length ? `<small class="warn-txt">Potrebuješ: ${needs.map((q) => EQUIPMENT[q].name).join(', ')}</small>` : ''}
+        <div class="skill-btns"><a class="btn ghost" href="#exercise/${ex.id}">Kako?</a><button class="btn primary" data-skill="${sk.id}">🎯 Poskusi z AI</button></div>
+      </section>`;
+    }).join('')}`);
+  app.onclick = async (e) => {
+    const b = e.target.closest('[data-skill]'); if (!b) return;
+    const sk = SKILLS.find((x) => x.id === b.dataset.skill), ex = byId[sk.ex];
+    const before = state.skills[sk.id]?.best || 0, tBefore = skillTier(sk);
+    const target = before >= sk.tiers[2] ? Math.max(sk.tiers[2], before) + 50 : sk.tiers[2];
+    const r = await runCoach({ ex, target, setLabel: `Izziv: ${sk.name} · rekord ${before}${sk.unit || ''}` });
+    if (r.cancelled) return routes.skills();
+    const val = r.hold ? r.okSec : r.correct;
+    if (r.reps || r.okSec) recordPractice(ex, r);
+    let newTiers = [];
+    if (val > before) {
+      state.skills[sk.id] = { best: val, date: today() };
+      const tAfter = skillTier(sk);
+      for (let i = tBefore; i < tAfter; i++) { newTiers.push(TIERS[i]); state.xp += TIERS[i].xp; }
+      save();
+    }
+    routes.skills();
+    const ov = $('#overlay');
+    ov.innerHTML = `<div class="sheet"><div class="sheet-body">
+      <div class="big-medal">${newTiers.length ? newTiers[newTiers.length - 1].icon : val > before ? '🏆' : '💪'}</div>
+      <h2>${newTiers.length ? `${newTiers[newTiers.length - 1].name}na medalja!` : val > before ? 'Nov osebni rekord!' : 'Dobra serija!'}</h2>
+      <p><b style="font-size:28px">${val}${sk.unit || ''}</b><br><span class="muted">${r.hold ? 'sekund pravilne drže' : `pravilnih od ${r.reps} ponovitev`} · rekord: ${Math.max(val, before)}${sk.unit || ''}</span></p>
+      ${newTiers.length ? `<div class="xp-gain">+${newTiers.reduce((a, t) => a + t.xp, 0)} XP</div>` : ''}
+      ${r.tips && r.tips.length ? `<div class="tips"><b>Popravi:</b>${r.tips.slice(0, 3).map((t) => `<div>⚠️ ${t.m} <small>(${t.n}×)</small></div>`).join('')}</div>` : ''}
+      ${r.recUrl ? `<video src="${r.recUrl}" controls playsinline class="replay"></video>` : ''}
+      <button class="btn ghost" data-share-skill>📤 Deli</button>
+      <button class="btn primary big" data-ok>Nadaljuj</button></div></div>`;
+    ov.classList.add('show');
+    if (newTiers.length || val > before) { confetti(); speak(newTiers.length ? `${newTiers[newTiers.length - 1].name}na medalja!` : 'Nov rekord!', true); }
+    $('[data-ok]', ov).onclick = () => { ov.classList.remove('show'); ov.innerHTML = ''; announceBadges(); };
+    $('[data-share-skill]', ov).onclick = async () => {
+      const text = `${sk.icon} ${sk.name}: ${val}${sk.unit || ''} v eni seriji – preverjeno z AI v FitPro AI! Rang: ${caliRank()}`;
+      try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('Kopirano'); } } catch { /* */ }
+    };
+  };
+};
+
 // ================= KNJIŽNICA VAJ =================
 let libFilter = { q: '', eq: 'all', mu: 'all' };
 routes.library = () => {
   const list = EXERCISES.filter((e) => (libFilter.eq === 'all' || (libFilter.eq === 'mine' ? availableFor(state.equipment).includes(e) : libFilter.eq === 'none' ? e.eq.length === 0 : e.eq.includes(libFilter.eq)))
     && (libFilter.mu === 'all' || e.muscles.includes(libFilter.mu)) && e.name.toLowerCase().includes(libFilter.q.toLowerCase()));
   app.innerHTML = shell('programs', `
-    <header class="ph"><h1>Vaje</h1><div class="seg"><button onclick="location.hash='programs'">Programi</button><button class="on">Vaje</button></div></header>
+    <header class="ph"><h1>Vaje</h1><div class="seg"><button onclick="location.hash='programs'">Programi</button><button onclick="location.hash='skills'">Izzivi</button><button class="on">Vaje</button></div></header>
     <input class="search" placeholder="🔍 Išči vajo…" value="${esc(libFilter.q)}" id="q">
     <div class="chips">${[['all', 'Vse'], ['mine', '✓ Moja oprema'], ...Object.entries(EQUIPMENT).filter(([k]) => k !== 'mat').map(([k, v]) => [k, v.icon + ' ' + v.name])].map(([k, n]) => `<button data-feq="${k}" class="${libFilter.eq === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="chips">${[['all', 'Vse mišice'], ...Object.entries(MUSCLES)].map(([k, n]) => `<button data-fmu="${k}" class="${libFilter.mu === k ? 'on' : ''}">${n}</button>`).join('')}</div>

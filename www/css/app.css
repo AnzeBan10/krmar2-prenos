@@ -59,7 +59,7 @@ input[type=range] { padding: 0; accent-color: var(--acc); background: none; bord
 .lock-chip { display: flex; gap: 12px; align-items: center; } .lock-chip > span { font-size: 28px; }
 .lock-chip b { display: block; } .lock-chip small { color: var(--muted); }
 .lock-chip.open { border-color: rgba(198,255,61,.4); }
-.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.quick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .qa { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 600; font-size: 13px; text-align: center; }
 .qa span { font-size: 26px; } .qa small { color: var(--muted); font-weight: 400; font-size: 11px; }
 .week { display: flex; justify-content: space-between; }
@@ -248,3 +248,22 @@ details summary { font-weight: 700; cursor: pointer; } details[open] summary { m
 @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes pulse { 50% { border-color: rgba(198,255,61,.4); } }
+
+/* izzivi */
+.rank { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: linear-gradient(150deg, rgba(255,210,61,.14), var(--card) 60%); border-color: rgba(255,210,61,.35); }
+.rank h2 { margin: 2px 0 4px; }
+.medal-sum { display: flex; flex-direction: column; gap: 2px; font-weight: 800; white-space: nowrap; }
+.skill.gold { border-color: rgba(255,210,61,.55); }
+.skill-top { display: flex; gap: 12px; }
+.skill-top .thumb { width: 74px; height: 74px; }
+.skill-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.medals { display: flex; gap: 8px; margin-top: 4px; }
+.medals span { display: flex; flex-direction: column; align-items: center; font-size: 22px; filter: grayscale(1); opacity: .35; line-height: 1.1; }
+.medals span.on { filter: none; opacity: 1; } .medals small { font-size: 11px; color: var(--muted); font-weight: 700; }
+.skill-prog { margin: 10px 0 8px; } .skill-prog .bar { height: 7px; background: var(--card2); border-radius: 9px; overflow: hidden; margin-bottom: 4px; }
+.skill-prog .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--acc), #ffd23d); }
+.skill-prog small { color: var(--muted); font-size: 12px; } .skill-prog b { color: var(--txt); }
+.skill-btns { display: flex; gap: 8px; } .skill-btns .btn.ghost { flex: 0 0 32%; }
+.warn-txt { color: #ffb03d; font-size: 12px; display: block; margin-bottom: 6px; }
+.big-medal { font-size: 84px; animation: pop .6s; }
+.seg button { padding: 8px 10px; }

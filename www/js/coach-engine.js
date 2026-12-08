@@ -43,6 +43,23 @@ export class Kinematics {
   elbowAvg() { return (this.elbowOf('l') + this.elbowOf('r')) / 2; }
   hipAngle() { return this.hipOf(this.side); }
   hipMin() { return Math.min(this.hipOf('l'), this.hipOf('r')); }
+  kneeMax() { return Math.max(this.kneeOf('l'), this.kneeOf('r')); }
+  // + = zapestja nad rameni (vis), − = zapestja pod rameni (opora nad drogom); normalizirano z dolžino trupa
+  wristOverShoulder() {
+    const sh = (this.p2(I.lSh).y + this.p2(I.rSh).y) / 2, wr = (this.p2(I.lWr).y + this.p2(I.rWr).y) / 2;
+    const hip = (this.p2(I.lHip).y + this.p2(I.rHip).y) / 2;
+    return (sh - wr) / (Math.abs(hip - sh) || 0.1);
+  }
+  // + = gležnji nad rameni (stoja na rokah)
+  inverted() {
+    const sh = this.p2(this.S.sh), an = this.p2(this.S.an), hip = this.p2(this.S.hip);
+    return (sh.y - an.y) / (Math.abs(sh.y - hip.y) + Math.abs(hip.y - an.y) || 0.1);
+  }
+  // naklon linije bok–gleženj od vodoravnice
+  legTilt() {
+    const h = this.p2(this.S.hip), a = this.p2(this.S.an);
+    return deg(Math.atan2(Math.abs(h.y - a.y), Math.abs(h.x - a.x) + 1e-6));
+  }
   hipDiff() { return Math.abs(this.hipOf('l') - this.hipOf('r')); }
   abduction() { return (this.abdOf('l') + this.abdOf('r')) / 2; }
   abductionMax() { return Math.max(this.abdOf('l'), this.abdOf('r')); }

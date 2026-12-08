@@ -321,6 +321,54 @@ export const EXERCISES = [
     ] },
     track: { metric: 'kneeMin', dir: 1, start: 120, end: 160, target: 165, targetMsg: 'Na klopi se popolnoma zravnaj', returnMsg: '', rules: [] },
   },
+  // ===== KALISTENIKA / TRIKI =====
+  {
+    id: 'muscle_up', name: 'Muscle-up', eq: ['pullup_bar'], muscles: ['back', 'chest', 'triceps', 'biceps'], level: 3, type: 'reps', cam: 'side', met: 9, noGround: true,
+    scene: [{ type: 'bar', y: 60, x1: 30, x2: 170 }],
+    steps: ['Vise na drogu z nadprijemom (lažji je »lažni« prijem – zapestja nad drogom).', 'Rahlo se zaniši in eksplozivno potegni drog proti spodnjemu delu prsi.', 'Ko si visoko, hitro prevrni zapestja in nagni prsi čez drog.', 'Potisni se navzgor do iztegnjenih rok (opora nad drogom).', 'Nadzorovano se spusti nazaj v vis.'],
+    mistakes: ['Prenizek poteg – prsi ne pridejo do droga', 'Ena roka gre čez pred drugo (»kurja perut«)', 'Brez iztegnitve rok na vrhu'],
+    anim: { scale: 0.62, thumb: 2, frames: [
+      { p: { hip: [100, 166], torso: 180, armN: { t: [106, 60], bend: -1 }, legN: { a: 8, b: -28 }, legF: { a: 2, b: -32 }, footN: 40, footF: 40 }, d: 650, hold: 150, label: 'Eksplozivno povleci' },
+      { p: { hip: [98, 124], torso: 172, armN: { t: [106, 60], bend: -1 }, legN: { a: 20, b: -20 }, legF: { a: 14, b: -24 }, footN: 40, footF: 40 }, d: 450, hold: 60, label: 'Prsi čez drog' },
+      { p: { hip: [100, 59], torso: 182, armN: { t: [106, 60], bend: -1 }, legN: { a: 6, b: 0 }, legF: { a: 0, b: -4 }, footN: 40, footF: 40 }, d: 900, hold: 350, label: 'Iztegni roke – opora' },
+    ] },
+    track: { metric: 'wristOverShoulder', dir: -1, start: 0.5, end: -0.25, target: -0.45, targetMsg: 'Potisni se višje – roke iztegni nad drogom', returnMsg: 'Spusti se v vis',
+      rules: [{ phase: 'top', check: 'elbowAvg', min: 140, msg: 'Na vrhu popolnoma iztegni roke' }] },
+  },
+  {
+    id: 'handstand', name: 'Stoja na rokah', eq: [], muscles: ['shoulders', 'core', 'triceps'], level: 3, type: 'time', cam: 'side', met: 5,
+    scene: [{ type: 'wall', x: 70 }],
+    steps: ['Začni ob steni: dlani v širini ramen, 10–20 cm od stene.', 'Z odrivom ene noge se zaniši v stojo, pete se naslonijo na steno.', 'Roke popolnoma iztegni, ramena potisni proti ušesom.', 'Stisni trebuh in zadnjico – telo ravna linija.', 'Ko obvladaš, odmakni pete od stene in lovi ravnotežje s prsti rok.'],
+    mistakes: ['Usločen hrbet (»banana«)', 'Pokrčeni komolci', 'Glava preveč naprej'],
+    anim: { scale: 0.8, frames: [
+      { p: { hip: [99, 72], torso: 0, headA: 0, armN: { a: 0, b: 0 }, legN: { a: 180, b: 180 }, legF: { a: 178, b: 178 }, footN: 160, footF: 160 }, d: 1300, hold: 300, label: 'Drži – telo ravno' },
+      { p: { hip: [101, 72], torso: 0, headA: 0, armN: { a: 0, b: 0 }, legN: { a: 182, b: 181 }, legF: { a: 180, b: 180 }, footN: 160, footF: 160 }, d: 1300, hold: 300, label: 'Stisni trebuh' },
+    ] },
+    track: { hold: true, require: { check: 'inverted', min: 0.6, msg: 'Postavi se v stojo na rokah (bočno proti kameri)' },
+      rules: [{ check: 'elbowAvg', min: 150, msg: 'Iztegni roke' }, { check: 'hipAngle', min: 150, msg: 'Zravnaj telo – ne usloči hrbta' }] },
+  },
+  {
+    id: 'l_sit', name: 'L-sed', eq: [], muscles: ['core', 'triceps'], level: 3, type: 'time', cam: 'side', met: 4,
+    scene: [{ type: 'bench', x: 88, y: 157, w: 26 }],
+    steps: ['Dlani položi ob boke (na tla, stol ali paralete).', 'Iztegni roke in potisni ramena navzdol.', 'Dvigni boke od tal in iztegnjene noge drži vodoravno.', 'Prste stopal iztegni, drži.'],
+    mistakes: ['Pokrčena kolena', 'Noge padajo pod vodoravnico', 'Ramena k ušesom'],
+    anim: { frames: [
+      { p: { hip: [100, 155], torso: 182, armN: { a: 2, b: 2 }, legN: { a: 90, b: 90 }, legF: { a: 88, b: 88 }, footN: 120, footF: 120 }, d: 1300, hold: 300, label: 'Drži noge vodoravno' },
+      { p: { hip: [100, 154], torso: 184, armN: { a: 2, b: 2 }, legN: { a: 92, b: 92 }, legF: { a: 90, b: 90 }, footN: 120, footF: 120 }, d: 1300, hold: 300, label: 'Ramena dol' },
+    ] },
+    track: { hold: true, rules: [{ check: 'hipAngle', min: 65, max: 115, msg: 'Noge drži pod kotom 90° glede na trup' }, { check: 'kneeMinVal', min: 150, msg: 'Iztegni kolena' }, { check: 'legTilt', max: 25, msg: 'Dvigni noge do vodoravnice' }] },
+  },
+  {
+    id: 'pistol', name: 'Počep na eni nogi (pistol)', eq: [], muscles: ['legs', 'glutes', 'core'], level: 3, type: 'reps', cam: 'side', met: 6,
+    steps: ['Stoj na eni nogi, drugo iztegni naprej.', 'Roke iztegni naprej za ravnotežje.', 'Počasi se spusti do dna – zadnjica blizu pete.', 'Iztegnjena noga ne sme na tla.', 'Potisni se gor skozi peto. Menjaj nogi.'],
+    mistakes: ['Peta se dvigne', 'Koleno pade navznoter', 'Iztegnjena noga se dotakne tal'],
+    anim: { frames: [
+      { p: { hip: [100, 104], torso: 180, legN: { t: [104, ST] }, legF: { a: 22, b: 22 }, footF: 120, armN: { a: 80, b: 85 }, armF: { a: 78, b: 82 } }, d: 1100, hold: 200, label: 'Počasi dol' },
+      { p: { hip: [84, 152], torso: 138, legN: { t: [104, ST] }, legF: { a: 88, b: 92 }, footF: 150, armN: { a: 100, b: 98 }, armF: { a: 96, b: 94 } }, d: 1000, hold: 250, label: 'Potisni gor' },
+    ] },
+    track: { metric: 'kneeMin', dir: -1, start: 150, end: 105, target: 90, targetMsg: 'Spusti se globlje', returnMsg: 'Na vrhu se zravnaj',
+      rules: [{ phase: 'down', check: 'kneeMax', min: 130, msg: 'Drugo nogo drži iztegnjeno naprej' }] },
+  },
   // ===== KARDIO NAPRAVE =====
   {
     id: 'bike', name: 'Sobno kolo – intervali', eq: ['bike'], muscles: ['cardio', 'legs'], level: 1, type: 'time', cam: null, met: 7,

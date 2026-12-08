@@ -13,6 +13,7 @@ const DEFAULT = {
   xp: 0,
   badges: {}, // id -> date
   prs: {}, // exId -> best reps/sec
+  skills: {}, // skillId -> { best, date }
   settings: { voice: true, vibrate: true, reminder: null, frontCam: true, record: false, restSec: 45 },
   blocker: { enabled: false, apps: [], mode: 'minutes', minutes: 60, minCorrectReps: 20, minScore: 70, unlockedUntil: 0 },
 };
@@ -75,6 +76,10 @@ export const BADGES = [
   { id: 'blocker', icon: '🔒', name: 'Digitalni detoks', desc: 'Vklopi blokado družbenih omrežij', test: () => state.blocker.enabled },
   { id: 'c30', icon: '🏆', name: 'Izziv opravljen', desc: 'Zaključi 30-dnevni izziv', test: () => !!state.badges._c30 },
   { id: 'c90', icon: '👑', name: '90 dni preobrazbe', desc: 'Zaključi 90-dnevni izziv', test: () => !!state.badges._c90 },
+  { id: 'gold1', icon: '🥇', name: 'Prvo zlato', desc: 'Osvoji zlato medaljo v izzivu spretnosti', test: () => skillMedals().gold >= 1 },
+  { id: 'mu1', icon: '🦅', name: 'Čez drog', desc: 'Prvi muscle-up, preverjen z AI', test: () => (state.skills.muscleup?.best || 0) >= 1 },
+  { id: 'push100', icon: '💯', name: '100 sklec', desc: '100 sklec v eni seriji', test: () => (state.skills.pushup?.best || 0) >= 100 },
+  { id: 'skillsall', icon: '🐐', name: 'Legenda kalistenike', desc: 'Zlato v vseh izzivih spretnosti', test: () => skillMedals().gold >= SKILLS.length },
   { id: 'weight', icon: '⚖️', name: 'Merim napredek', desc: 'Vpiši težo 5-krat', test: () => state.weights.length >= 5 },
   { id: 'water', icon: '💧', name: 'Hidriran', desc: '8 kozarcev vode v enem dnevu', test: () => Object.values(state.water).some((v) => v >= 8) },
 ];
@@ -94,4 +99,33 @@ export function dailyKcal() {
   const act = 1.2 + Math.min(6, state.profile.daysPerWeek) * 0.06;
   const base = bmr() * act;
   return Math.round(state.profile.goal === 'lose' ? base - 450 : state.profile.goal === 'muscle' ? base + 300 : base);
+}
+
+// ===== IZZIVI SPRETNOSTI (kalistenika) – vse v ENI seriji, preverjeno s kamero =====
+export const TIERS = [{ name: 'Bron', icon: '🥉', xp: 100 }, { name: 'Srebro', icon: '🥈', xp: 250 }, { name: 'Zlato', icon: '🥇', xp: 500 }];
+export const SKILLS = [
+  { id: 'pushup', ex: 'pushup', icon: '💪', name: '100 sklec', desc: 'Sklece v eni seriji brez počitka', tiers: [25, 50, 100] },
+  { id: 'pullup', ex: 'pullup', icon: '🧗', name: '30 zgibov', desc: 'Zgibi v eni seriji, brada nad drog', tiers: [10, 20, 30] },
+  { id: 'muscleup', ex: 'muscle_up', icon: '🦅', name: 'Muscle-up', desc: 'Iz visa v oporo nad drogom', tiers: [1, 3, 5] },
+  { id: 'squat', ex: 'squat', icon: '🦵', name: '200 počepov', desc: 'Počepi v eni seriji, polna globina', tiers: [50, 100, 200] },
+  { id: 'pistol', ex: 'pistol', icon: '🔫', name: 'Pistol počep', desc: 'Počepi na eni nogi (skupaj obe nogi)', tiers: [3, 10, 20] },
+  { id: 'handstand', ex: 'handstand', icon: '🤸', name: 'Stoja na rokah', desc: 'Sekunde pravilne stoje', tiers: [10, 30, 60], unit: 's' },
+  { id: 'lsit', ex: 'l_sit', icon: '📐', name: 'L-sed', desc: 'Sekunde z nogami vodoravno', tiers: [10, 20, 30], unit: 's' },
+  { id: 'plank', ex: 'plank', icon: '🧱', name: '5 minut deske', desc: 'Sekunde pravilne deske', tiers: [60, 180, 300], unit: 's' },
+  { id: 'dips', ex: 'bench_dip', icon: '🔻', name: 'Potiski za triceps', desc: 'Potiski na klopi/stolu v eni seriji', tiers: [20, 40, 60] },
+  { id: 'jacks', ex: 'jumping_jack', icon: '⭐', name: '200 poskokov', desc: 'Jumping jacks v eni seriji', tiers: [50, 100, 200] },
+];
+export const skillTier = (sk, best = state.skills[sk.id]?.best || 0) => sk.tiers.filter((t) => best >= t).length; // 0..3
+export function skillMedals() {
+  const c = { bronze: 0, silver: 0, gold: 0, total: 0 };
+  for (const sk of SKILLS) { const t = skillTier(sk); if (t >= 1) c.bronze++; if (t >= 2) c.silver++; if (t >= 3) c.gold++; c.total += t; }
+  return c;
+}
+export function caliRank() {
+  const n = skillMedals().total, max = SKILLS.length * 3;
+  if (n >= max) return '🐐 Legenda kalistenike';
+  if (n >= 20) return '🔥 Mojster ulice';
+  if (n >= 12) return '⚡ Kalistenik';
+  if (n >= 5) return '💪 Ulični športnik';
+  return '🌱 Začetnik';
 }
