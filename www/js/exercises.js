@@ -395,6 +395,193 @@ export const EXERCISES = [
   },
 ];
 
+// ===== DODATNE VAJE (alternative za menjavo) =====
+const base = (id) => EXERCISES.find((e) => e.id === id);
+const PUSH = base('pushup');
+const bench = (x, y, w) => [{ type: 'bench', x, y, w }];
+const LY = { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 } }; // leže na klopi
+const BENT = { hip: [82, 112], torso: 128, legN: { t: [104, ST] }, legF: { t: [98, ST] } }; // predklon
+const BACK = { hip: [100, 172], torso: -90, headA: -92 }; // leže na hrbtu
+
+const EXTRA = [
+  { ...PUSH, id: 'wide_pushup', name: 'Široke sklece', muscles: ['chest', 'shoulders', 'triceps'], level: 2,
+    steps: ['Dlani postavi precej širše od ramen (1,5× širina).', 'Telo ravno od glave do pet, trebuh stisnjen.', 'Spusti prsi proti tlom – komolci gredo vstran.', 'Potisni se gor.'] },
+  { ...PUSH, id: 'diamond_pushup', name: 'Diamantne sklece', muscles: ['triceps', 'chest'], level: 3,
+    steps: ['Dlani postavi skupaj pod prsi – palca in kazalca tvorita »diamant«.', 'Telo ravno, trebuh stisnjen.', 'Spusti se, komolci tesno ob telesu.', 'Potisni se gor s tricepsi.'],
+    mistakes: ['Komolci gredo vstran', 'Povešeni boki', 'Premajhen obseg'] },
+  {
+    id: 'incline_pushup', name: 'Sklece z rokami na klopi', eq: ['bench'], alt: ['none'], muscles: ['chest', 'triceps', 'shoulders'], level: 1, type: 'reps', cam: 'side', met: 6,
+    scene: bench(140, 140, 44),
+    steps: ['Dlani položi na rob klopi, stola ali mize.', 'Noge iztegni nazaj, telo v ravni liniji.', 'Spusti prsi do roba klopi.', 'Potisni se nazaj gor. Lažja različica klasičnih sklec.'],
+    mistakes: ['Povešeni boki', 'Komolci široko vstran'],
+    anim: { frames: [
+      { p: { hip: [100, 118], torso: 128, legN: { t: [44, 172], bend: -1 }, footN: -20, armN: { t: [158, 138], bend: -1 } }, d: 800, hold: 200, label: 'Spusti prsi k robu' },
+      { p: { hip: [106, 130], torso: 120, legN: { t: [44, 172], bend: -1 }, footN: -20, armN: { t: [158, 138], bend: -1 } }, d: 700, hold: 200, label: 'Potisni gor' },
+    ] },
+    track: { ...PUSH.track, require: { check: 'bodyTilt', max: 55, msg: 'Postavi se v položaj za sklece' } },
+  },
+  {
+    id: 'decline_pushup', name: 'Sklece z nogami na klopi', eq: ['bench'], alt: ['none'], muscles: ['chest', 'shoulders', 'triceps'], level: 3, type: 'reps', cam: 'side', met: 8,
+    scene: bench(16, 140, 44),
+    steps: ['Stopala položi na klop ali stol, dlani na tla.', 'Telo ravno, trebuh stisnjen.', 'Spusti se z obrazom proti tlom.', 'Potisni se gor. Bolj obremeni zgornji del prsi in ramena.'],
+    mistakes: ['Povešeni boki', 'Glava visi'],
+    anim: { frames: [
+      { p: { hip: [113, 130], torso: 98, legN: { t: [40, 134], bend: -1 }, footN: -30, armN: { t: [162, 177], bend: -1 } }, d: 800, hold: 200, label: 'Spusti se' },
+      { p: { hip: [114, 146], torso: 86, legN: { t: [40, 134], bend: -1 }, footN: -30, armN: { t: [162, 177], bend: -1 } }, d: 700, hold: 200, label: 'Potisni gor' },
+    ] },
+    track: { ...PUSH.track, require: { check: 'bodyTilt', max: 40, msg: 'Postavi se v položaj za sklece' }, rules: [{ phase: 'always', check: 'hipPike', max: 0.15, msg: 'Spusti boke – telo v ravni liniji' }] },
+  },
+  { ...base('pullup'), id: 'chin_up', name: 'Zgibi s podprijemom', muscles: ['biceps', 'back'], level: 2,
+    steps: ['Prijemi drog s podprijemom (dlani proti sebi) v širini ramen.', 'Vise z iztegnjenimi rokami.', 'Povleci se, dokler brada ni nad drogom.', 'Počasi se spusti. Bolj obremeni biceps kot navadni zgibi.'] },
+  {
+    id: 'db_pullover', name: 'Pulover z ročko', eq: ['dumbbell', 'bench'], muscles: ['back', 'chest'], level: 2, type: 'reps', cam: 'side', met: 4, props: ['db'],
+    scene: bench(46, 152, 110),
+    steps: ['Lezi na klop, ročko drži z obema rokama nad prsmi.', 'Komolca rahlo pokrčena.', 'Ročko v loku spuščaj za glavo, dokler ne začutiš raztega.', 'Z močjo hrbta jo vrni nad prsi.'],
+    mistakes: ['Premočno krčenje komolcev', 'Usločen hrbet'],
+    anim: { frames: [
+      { p: { ...LY, armN: { t: [136, 92], bend: 1 } }, d: 1000, hold: 150, label: 'Lok za glavo' },
+      { p: { ...LY, armN: { t: [184, 136], bend: 1 } }, d: 1000, hold: 250, label: 'Vrni nad prsi' },
+    ] },
+  },
+  {
+    id: 'superman', name: 'Superman', eq: [], muscles: ['back', 'glutes'], level: 1, type: 'reps', cam: 'side', met: 3,
+    steps: ['Lezi na trebuh, roke iztegni naprej.', 'Hkrati dvigni roke, prsi in noge od tal.', 'Zadrži 2 sekundi, stisni zadnjico.', 'Počasi spusti.'],
+    mistakes: ['Sunkovit gib', 'Pretiran zaklon vratu'],
+    anim: { frames: [
+      { p: { hip: [96, 172], torso: 90, headA: 92, legN: { a: -90, b: -90 }, legF: { a: -90, b: -90 }, footN: -90, footF: -90, armN: { a: 90, b: 90 }, armF: { a: 90, b: 90 } }, d: 800, hold: 200, label: 'Dvigni roke in noge' },
+      { p: { hip: [96, 172], torso: 102, headA: 106, legN: { a: -102, b: -104 }, legF: { a: -100, b: -102 }, footN: -100, footF: -100, armN: { a: 112, b: 114 }, armF: { a: 110, b: 112 } }, d: 800, hold: 500, label: 'Zadrži, spusti' },
+    ] },
+  },
+  {
+    id: 'pike_pushup', name: 'Sklece v piki (ramena)', eq: [], muscles: ['shoulders', 'triceps'], level: 2, type: 'reps', cam: 'side', met: 6,
+    steps: ['Iz položaja sklece dvigni boke visoko – telo kot obrnjen V.', 'Glava med rokama.', 'Upogni komolce in spusti teme proti tlom.', 'Potisni se nazaj gor.'],
+    mistakes: ['Boki prenizko', 'Komolci vstran'],
+    anim: { frames: [
+      { p: { hip: [100, 90], torso: 50, headA: 40, legN: { t: [72, 162], bend: -1 }, footN: -30, armN: { t: [150, 177], bend: -1 } }, d: 800, hold: 200, label: 'Teme proti tlom' },
+      { p: { hip: [104, 102], torso: 30, headA: 25, legN: { t: [72, 162], bend: -1 }, footN: -30, armN: { t: [150, 177], bend: -1 } }, d: 800, hold: 200, label: 'Potisni gor' },
+    ] },
+    track: { metric: 'elbow', dir: -1, start: 145, end: 110, target: 100, targetMsg: 'Spusti glavo nižje', returnMsg: 'Iztegni roke', rules: [] },
+  },
+  {
+    id: 'db_front_raise', name: 'Predročenje z ročkami', eq: ['dumbbell'], muscles: ['shoulders'], level: 1, type: 'reps', cam: 'side', met: 3.5, props: ['db'],
+    steps: ['Stoj pokončno, ročki pred stegni.', 'Z iztegnjenimi rokami dvigni ročki naprej do višine ramen.', 'Počasi spusti.'],
+    mistakes: ['Zamah s trupom', 'Dvigovanje nad ramena'],
+    anim: { frames: [
+      { p: stand({ armN: { a: 6, b: 6 }, armF: { a: 2, b: 2 } }), d: 800, hold: 150, label: 'Dvigni naprej' },
+      { p: stand({ armN: { a: 90, b: 92 }, armF: { a: 86, b: 88 } }), d: 900, hold: 250, label: 'Počasi spusti' },
+    ] },
+    track: { metric: 'abduction', dir: 1, start: 30, end: 70, target: 80, targetMsg: 'Dvigni do višine ramen', returnMsg: 'Spusti roke', rules: [{ phase: 'always', check: 'torsoLean', max: 15, msg: 'Ne zibaj se s trupom' }] },
+  },
+  { ...base('db_curl'), id: 'hammer_curl', name: 'Kladivo upogib z ročkami', muscles: ['biceps'],
+    steps: ['Ročki drži z dlanmi obrnjenimi druga proti drugi (kot kladivo).', 'Komolci ob telesu.', 'Dvigni ročki do ramen brez obračanja zapestij.', 'Počasi spusti.'] },
+  { ...base('db_curl'), id: 'bb_curl', name: 'Upogib s palico (biceps)', eq: ['barbell'], muscles: ['biceps'], props: ['bb'],
+    anim: { frames: base('db_curl').anim.frames.map((f) => ({ ...f, p: { ...f.p, plate: 13 } })) },
+    steps: ['Palico primi s podprijemom v širini ramen.', 'Komolci ob telesu, trup miren.', 'Dvigni palico do ramen.', 'Počasi spusti do iztegnjenih rok.'] },
+  {
+    id: 'db_overhead_ext', name: 'Triceps nad glavo z ročko', eq: ['dumbbell'], muscles: ['triceps'], level: 1, type: 'reps', cam: 'side', met: 3.5, props: ['db'],
+    steps: ['Ročko drži z obema rokama nad glavo.', 'Nadlakti ostanejo ob ušesih.', 'Upogni komolce in spusti ročko za glavo.', 'Iztegni roke nazaj gor.'],
+    mistakes: ['Komolci se razpirajo', 'Usločen hrbet'],
+    anim: { frames: [
+      { p: stand({ armN: { a: 172, b: 178 }, armF: { a: 170, b: 176 } }), d: 800, hold: 150, label: 'Spusti za glavo' },
+      { p: stand({ armN: { a: 168, b: 12 }, armF: { a: 166, b: 10 } }), d: 800, hold: 250, label: 'Iztegni gor' },
+    ] },
+    track: { metric: 'elbow', dir: -1, start: 145, end: 90, target: 75, targetMsg: 'Spusti ročko globlje za glavo', returnMsg: 'Popolnoma iztegni roke', rules: [] },
+  },
+  {
+    id: 'db_kickback', name: 'Triceps iztegi v predklonu', eq: ['dumbbell'], muscles: ['triceps'], level: 1, type: 'reps', cam: 'side', met: 3.5, props: ['db'],
+    steps: ['Predkloni se (~45°), hrbet raven.', 'Nadlaket drži vzporedno s trupom.', 'Iztegni komolec nazaj, dokler roka ni ravna.', 'Počasi vrni.'],
+    mistakes: ['Nadlaket se premika', 'Zamah'],
+    anim: { frames: [
+      { p: { ...BENT, armN: { a: -52, b: 30 }, armF: { a: -48, b: 32 } }, d: 700, hold: 150, label: 'Iztegni nazaj' },
+      { p: { ...BENT, armN: { a: -52, b: -50 }, armF: { a: -48, b: -46 } }, d: 800, hold: 250, label: 'Počasi vrni' },
+    ] },
+    track: { metric: 'elbow', dir: 1, start: 110, end: 150, target: 160, targetMsg: 'Popolnoma iztegni roko', returnMsg: 'Pokrči komolec', rules: [] },
+  },
+  {
+    id: 'sumo_squat', name: 'Sumo počep', eq: [], muscles: ['legs', 'glutes'], level: 1, type: 'reps', cam: 'front', met: 5,
+    steps: ['Stopala zelo široko, prsti obrnjeni navzven.', 'Prsi pokonci, roke sklenjene pred prsmi.', 'Spusti se, kolena potiskaj navzven v smeri prstov.', 'Potisni se gor in stisni zadnjico.'],
+    mistakes: ['Kolena padajo navznoter', 'Nagib naprej'],
+    anim: { frames: [
+      { p: front({ armL: { a: -14, b: 120 }, legL: { a: -22, b: -22 } }), d: 900, hold: 200, label: 'Spusti se – kolena ven' },
+      { p: front({ armL: { a: -14, b: 120 }, legL: { a: -82, b: -6 } }), d: 800, hold: 250, label: 'Potisni gor' },
+    ] },
+    track: { metric: 'kneeMin', dir: -1, start: 155, end: 115, target: 105, targetMsg: 'Počepni globlje', returnMsg: 'Zravnaj se', rules: [] },
+  },
+  {
+    id: 'bulgarian', name: 'Bolgarski počep', eq: ['bench'], alt: ['none'], muscles: ['legs', 'glutes'], level: 2, type: 'reps', cam: 'side', met: 6,
+    scene: bench(26, 140, 44),
+    steps: ['Stoj pred klopjo (ali stolom), zadnjo nogo položi nanjo.', 'Sprednje stopalo dovolj naprej.', 'Spusti zadnje koleno proti tlom, trup pokončen.', 'Potisni se gor skozi peto sprednje noge. Menjaj nogi.'],
+    mistakes: ['Sprednje koleno navznoter', 'Prekratka razdalja do klopi'],
+    anim: { frames: [
+      { p: { hip: [100, 108], torso: 180, legN: { t: [126, ST] }, legF: { t: [54, 135], bend: 1 }, footF: 60, armN: { a: 4, b: 4 }, armF: { a: -4, b: -2 } }, d: 900, hold: 200, label: 'Spusti zadnje koleno' },
+      { p: { hip: [96, 140], torso: 176, legN: { t: [126, ST] }, legF: { t: [54, 135], bend: 1 }, footF: 60, armN: { a: 4, b: 4 }, armF: { a: -4, b: -2 } }, d: 800, hold: 250, label: 'Potisni gor' },
+    ] },
+    track: { metric: 'knee', dir: -1, start: 150, end: 110, target: 100, targetMsg: 'Spusti se nižje', returnMsg: 'Zravnaj se', rules: [{ phase: 'down', check: 'torsoLean', max: 30, msg: 'Trup pokončno' }] },
+  },
+  {
+    id: 'jump_squat', name: 'Počep s poskokom', eq: [], muscles: ['legs', 'glutes', 'cardio'], level: 2, type: 'reps', cam: 'side', met: 9,
+    steps: ['Spusti se v počep.', 'Eksplozivno skoči čim višje.', 'Pristani mehko in takoj v naslednji počep.'],
+    mistakes: ['Trd pristanek', 'Kolena navznoter'],
+    anim: { frames: [
+      { p: { hip: [80, 146], torso: 142, legN: { t: [104, ST] }, legF: { t: [98, ST] }, armN: { a: -30, b: -20 }, armF: { a: -34, b: -24 } }, d: 300, hold: 80, label: 'Eksplozivno gor' },
+      { p: { hip: [100, 88], torso: 180, legN: { t: [106, 160] }, legF: { t: [100, 160] }, footN: 40, footF: 40, armN: { a: 160, b: 170 }, armF: { a: 156, b: 166 } }, d: 300, hold: 60, label: 'Skok' },
+      { p: { hip: [100, 104], torso: 180, legN: { t: [104, ST] }, legF: { t: [98, ST] }, armN: { a: 20, b: 20 }, armF: { a: 16, b: 16 } }, d: 450, hold: 60, label: 'Mehak pristanek' },
+    ] },
+    track: { metric: 'knee', dir: -1, start: 155, end: 115, target: 105, targetMsg: 'Počepni globlje pred skokom', returnMsg: '', rules: [] },
+  },
+  {
+    id: 'hip_thrust', name: 'Dvig bokov s hrbtom na klopi', eq: ['bench'], alt: ['none'], muscles: ['glutes', 'legs'], level: 2, type: 'reps', cam: 'side', met: 4,
+    scene: bench(20, 134, 44),
+    steps: ['Zgornji del hrbta nasloni na rob klopi (ali kavča).', 'Stopala na tleh, kolena pokrčena.', 'Skozi pete dvigni boke do ravne linije ramena–kolena.', 'Na vrhu močno stisni zadnjico, nato spusti.'],
+    mistakes: ['Usločen spodnji del hrbta', 'Premalo dvignjeni boki'],
+    anim: { frames: [
+      { p: { hip: [96, 164], torso: -128, headA: -110, legN: { t: [136, ST], bend: 1 }, armN: { a: -40, b: -60 } }, d: 800, hold: 150, label: 'Dvigni boke' },
+      { p: { hip: [100, 130], torso: -92, headA: -60, legN: { t: [136, ST], bend: 1 }, armN: { a: -60, b: -80 } }, d: 800, hold: 450, label: 'Stisni zadnjico' },
+    ] },
+    track: { metric: 'hipAngle', dir: 1, start: 130, end: 155, target: 165, targetMsg: 'Dvigni boke višje', returnMsg: 'Spusti boke', rules: [] },
+  },
+  {
+    id: 'donkey_kick', name: 'Brca nazaj na vseh štirih', eq: [], muscles: ['glutes'], level: 1, type: 'reps', cam: 'side', met: 3.5,
+    steps: ['Postavi se na vse štiri: dlani pod rameni, kolena pod boki.', 'Pokrčeno nogo potisni s peto proti stropu.', 'Na vrhu stisni zadnjico, hrbet ne usloči.', 'Vrni koleno pod bok. Menjaj nogi.'],
+    mistakes: ['Usločen hrbet', 'Zibanje'],
+    anim: { frames: [
+      { p: { hip: [100, 128], torso: 98, headA: 100, armN: { a: 0, b: 0 }, legN: { a: 0, b: -90 }, legF: { a: 0, b: -90 }, footN: -90, footF: -90 }, d: 700, hold: 150, label: 'Peta proti stropu' },
+      { p: { hip: [100, 128], torso: 98, headA: 100, armN: { a: 0, b: 0 }, legN: { a: -118, b: -180 }, legF: { a: 0, b: -90 }, footN: -200, footF: -90 }, d: 700, hold: 350, label: 'Stisni, vrni' },
+    ] },
+    track: { metric: 'hipAngle', dir: 1, start: 115, end: 145, target: 155, targetMsg: 'Nogo dvigni višje', returnMsg: 'Koleno vrni pod bok', rules: [] },
+  },
+  {
+    id: 'leg_raise', name: 'Dvig nog leže', eq: [], muscles: ['core'], level: 2, type: 'reps', cam: 'side', met: 3.8,
+    steps: ['Lezi na hrbet, roke ob telesu.', 'Iztegnjene noge dvigni do navpičnice.', 'Počasi jih spusti tik nad tla – spodnji del hrbta ostane na tleh.'],
+    mistakes: ['Usločen spodnji del hrbta', 'Sunkovit spust'],
+    anim: { frames: [
+      { p: { ...BACK, legN: { a: 92, b: 92 }, legF: { a: 90, b: 90 }, footN: 180, footF: 180, armN: { a: 88, b: 90 } }, d: 900, hold: 150, label: 'Dvigni noge' },
+      { p: { ...BACK, legN: { a: 178, b: 178 }, legF: { a: 176, b: 176 }, footN: 260, footF: 260, armN: { a: 88, b: 90 } }, d: 1100, hold: 250, label: 'Počasi spusti' },
+    ] },
+    track: { metric: 'hipAngle', dir: -1, start: 155, end: 115, target: 100, targetMsg: 'Noge dvigni višje', returnMsg: 'Noge spusti nižje', rules: [] },
+  },
+  {
+    id: 'dead_bug', name: 'Mrtvi hrošč', eq: [], muscles: ['core'], level: 1, type: 'reps', cam: null, met: 3,
+    steps: ['Lezi na hrbet, roke iztegni proti stropu, kolena pokrčena nad boki.', 'Hkrati iztegni nasprotno roko za glavo in nogo naprej.', 'Spodnji del hrbta pritisnjen ob tla.', 'Vrni in menjaj strani.'],
+    mistakes: ['Hrbet se dvigne od tal', 'Prehitro'],
+    anim: { frames: [
+      { p: { ...BACK, armN: { a: 180, b: 180 }, armF: { a: 180, b: 180 }, legN: { a: 180, b: 90 }, legF: { a: 180, b: 90 }, footN: 180, footF: 180 }, d: 900, hold: 150, label: 'Iztegni roko in nogo' },
+      { p: { ...BACK, armN: { a: 270, b: 272 }, armF: { a: 180, b: 180 }, legN: { a: 100, b: 98 }, legF: { a: 180, b: 90 }, footN: 180, footF: 180 }, d: 900, hold: 250, label: 'Vrni, menjaj' },
+    ] },
+  },
+];
+EXERCISES.push(...EXTRA);
+
+// obremenitev za predlog teže (ratio = 1RM / telesna teža, srednja raven, moški; db = na roko)
+const LOAD = {
+  db_curl: ['db', 0.17], hammer_curl: ['db', 0.18], db_press: ['db', 0.24], db_lateral: ['db', 0.09], db_front_raise: ['db', 0.1],
+  db_row: ['db', 0.38], goblet_squat: ['db1', 0.45], db_rdl: ['db', 0.4], db_bench: ['db', 0.34], db_pullover: ['db1', 0.3],
+  db_overhead_ext: ['db1', 0.25], db_kickback: ['db', 0.08], bb_deadlift: ['bb', 1.5], bb_squat: ['bb', 1.25], bb_bench: ['bb', 1.0],
+  bb_row: ['bb', 0.8], bb_curl: ['bb', 0.42], kb_swing: ['kb', 0.3],
+};
+for (const id of ['muscle_up', 'handstand', 'l_sit', 'pistol']) { const e = EXERCISES.find((x) => x.id === id); if (e) e.skill = true; }
+for (const [id, [kind, ratio]] of Object.entries(LOAD)) { const e = EXERCISES.find((x) => x.id === id); if (e) e.load = { kind, ratio }; }
+
 export const byId = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 
 export function availableFor(eqList) {
@@ -403,3 +590,11 @@ export function availableFor(eqList) {
 }
 
 export const canTrack = (ex) => !!ex.track && !!ex.cam;
+
+// alternative za menjavo: ista glavna mišična skupina, na voljo s tvojo opremo
+export function alternatives(ex, eqList) {
+  const av = availableFor(eqList);
+  const main = ex.muscles[0];
+  return av.filter((e) => e.id !== ex.id && e.type === ex.type && (e.muscles[0] === main || (e.muscles.includes(main) && e.muscles.indexOf(main) <= 1)))
+    .sort((a, b) => (b.muscles[0] === main) - (a.muscles[0] === main) || a.level - b.level);
+}

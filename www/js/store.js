@@ -14,6 +14,9 @@ const DEFAULT = {
   badges: {}, // id -> date
   prs: {}, // exId -> best reps/sec
   skills: {}, // skillId -> { best, date }
+  prefs: { exCount: 5, sets: 3, repGoal: 'hyper' },
+  saved: [], // shranjeni lastni treningi
+  loadLog: {}, // exId -> [{date, kg, reps, target}]
   settings: { voice: true, vibrate: true, reminder: null, frontCam: true, record: false, restSec: 45 },
   blocker: { enabled: false, apps: [], mode: 'minutes', minutes: 60, minCorrectReps: 20, minScore: 70, unlockedUntil: 0 },
 };
@@ -31,6 +34,8 @@ function merge(def, val) {
 export const state = (() => {
   try { return merge(DEFAULT, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return JSON.parse(JSON.stringify(DEFAULT)); }
 })();
+
+if (state.activeProgram && ['mine', 'db6'].includes(state.activeProgram.id)) state.activeProgram.id = 'split';
 
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.error(e); } }
 export function resetAll() { localStorage.removeItem(KEY); location.reload(); }

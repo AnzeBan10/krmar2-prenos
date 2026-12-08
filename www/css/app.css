@@ -271,3 +271,41 @@ details summary { font-weight: 700; cursor: pointer; } details[open] summary { m
 .perm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .perm-row span { display: flex; flex-direction: column; font-weight: 600; font-size: 14px; } .perm-row small { color: var(--muted); font-weight: 400; font-size: 12px; }
 .btn.sm { width: auto; padding: 8px 14px; font-size: 14px; flex-shrink: 0; margin: 0 !important; }
+
+/* sestavljalnik, urejevalnik, teža, faze */
+.build-cta { display: flex; align-items: center; gap: 14px; border-color: rgba(198,255,61,.45); background: linear-gradient(150deg, rgba(198,255,61,.12), var(--card) 60%); }
+.build-cta > span:first-child { font-size: 32px; } .build-cta > span:last-child { margin-left: auto; font-size: 26px; color: var(--acc); }
+.build-cta b { display: block; font-size: 16px; }
+.sec-h { margin: 8px 0 -4px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+.saved { display: flex; align-items: center; gap: 8px; } .saved > div { flex: 1; } .saved b { display: block; }
+.focus-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.focus { background: var(--card2); border: 2px solid var(--line); border-radius: 14px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; text-align: center; }
+.focus span { font-size: 24px; } .focus.on { border-color: var(--acc); background: rgba(198,255,61,.08); color: var(--acc); }
+.stepper { display: flex; align-items: center; gap: 12px; padding: 6px 0; } .stepper span { flex: 1; }
+.stepper button { width: 40px; height: 40px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); font-size: 22px; font-weight: 800; }
+.stepper b { min-width: 28px; text-align: center; font-size: 20px; color: var(--acc); }
+.goal-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.goal-pick button { background: var(--card2); border: 2px solid var(--line); border-radius: 12px; padding: 10px 4px; display: flex; flex-direction: column; }
+.goal-pick button.on { border-color: var(--acc); } .goal-pick small { color: var(--muted); font-size: 11px; }
+.mini { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px; font-size: 14px; font-weight: 700; }
+.items.edit .item { align-items: center; }
+.item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.item-main small { color: var(--muted); } .item-main .mini { padding: 1px 8px; }
+.wt { color: #ffd23d !important; font-weight: 700; }
+.item-act { display: flex; flex-direction: column; gap: 6px; }
+button.item { width: 100%; text-align: left; border: 0; }
+.sheet-body.left { text-align: left; max-height: 85vh; overflow-y: auto; }
+.phases { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: -4px; }
+.phases i { color: var(--muted); font-style: normal; }
+.phase { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line); padding: 5px 10px 5px 5px; border-radius: 99px; font-size: 13px; color: var(--muted); transition: .2s; }
+.phase b { width: 20px; height: 20px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; font-size: 11px; color: var(--txt); }
+.phase.on { border-color: var(--acc); color: var(--acc); background: rgba(198,255,61,.08); } .phase.on b { background: var(--acc); color: #0b0d12; }
+.ex-head { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; } .ex-head h1 { text-align: center; }
+.weight { border-color: rgba(255,210,61,.4); text-align: center; }
+.wrow { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0; } .wrow b { font-size: 22px; color: #ffd23d; }
+.wrow .mini { width: 42px; height: 42px; font-size: 22px; }
+.wrow.big b { font-size: 44px; color: var(--acc); min-width: 70px; }
+.howto .steps { counter-reset: s; list-style: none; padding: 0; gap: 8px; }
+.howto .steps li { counter-increment: s; display: flex; gap: 10px; align-items: flex-start; }
+.howto .steps li::before { content: counter(s); flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--acc); color: #0b0d12; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+.plan-link { margin-top: 4px; color: var(--acc) !important; }
