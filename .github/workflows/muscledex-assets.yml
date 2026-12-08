@@ -1,0 +1,49 @@
+name: Prenesi gradiva MuscledeX
+
+on:
+  push:
+    branches: [fitpro-ai]
+    paths: ['.github/workflows/muscledex-assets.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prenesi stran in poišči gradiva
+        run: |
+          mkdir -p md && cd md
+          UA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36"
+          for u in https://muscledex.app/ https://muscledex.app/app/ https://muscledex.app/robots.txt https://muscledex.app/sitemap.xml https://muscledex.app/manifest.json https://muscledex.app/app/manifest.json; do
+            f=$(echo "$u" | sed 's#https://##; s#/#_#g'); curl -sL -A "$UA" "$u" -o "page_$f.txt"; echo "== $u $(wc -c < page_$f.txt) B"; done
+          echo "===== HTML app ====="; cat page_muscledex.app_app_.txt | head -c 6000; echo
+          echo "===== HTML home ====="; cat page_muscledex.app_.txt | head -c 4000; echo
+          grep -ohE '(src|href)="[^"]+"' page_*.txt | sort -u | tee refs.txt
+          for r in $(grep -oE '"[^"]+\.(js|mjs|css)"' refs.txt | tr -d '"'); do
+            case "$r" in http*) url="$r";; /*) url="https://muscledex.app$r";; *) url="https://muscledex.app/app/$r";; esac
+            n=$(basename "$r"); curl -sL -A "$UA" "$url" -o "js_$n"; echo "== $url $(wc -c < js_$n) B"
+          done
+          echo "===== gradiva v kodi ====="
+          cat js_* page_* 2>/dev/null | grep -oE "[\"'\`][^\"'\` ]{2,200}\.(mp4|webm|gif|webp|png|jpg|svg|glb|gltf|json|lottie)[\"'\`]" | sort -u | head -400
+          echo "===== API ====="
+          cat js_* 2>/dev/null | grep -oE "https?://[a-zA-Z0-9./_-]+" | sort -u | head -120
+      - name: Prenesi slike
+        run: |
+          cd md; UA="Mozilla/5.0 Chrome/131"
+          for p in /app/body.webp /home/body-light.webp /og/open.jpg /home/body-dark.webp /favicon.ico /icon.png /apple-touch-icon.png; do
+            n=$(echo "$p" | sed 's#^/##; s#/#_#g'); curl -sfL -A "$UA" "https://muscledex.app$p" -o "img_$n" && echo "OK $p $(wc -c < img_$n)" || echo "NI $p"
+          done
+          for a in $(cat js_* page_* 2>/dev/null | grep -oE "[\"'\`]/[^\"'\` ]{2,200}\.(mp4|webm|gif|webp|png|jpg|glb|gltf)[\"'\`]" | tr -d "\"'\`" | sort -u | head -60); do
+            n=$(echo "$a" | sed 's#^/##; s#/#_#g'); curl -sfL -A "$UA" "https://muscledex.app$a" -o "asset_$n" && echo "OK $a $(wc -c < asset_$n)"
+          done
+          ls -la
+      - name: Naloži kot izdajo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd md
+          gh release view muscledex-assets -R ${{ github.repository }} >/dev/null 2>&1 || gh release create muscledex-assets -R ${{ github.repository }} --title "MuscledeX gradiva" --notes "Samodejno preneseno" --prerelease --target fitpro-ai
+          tar czf muscledex-all.tgz *
+          gh release upload muscledex-assets muscledex-all.tgz img_* --clobber -R ${{ github.repository }} || true
