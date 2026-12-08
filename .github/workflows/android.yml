@@ -41,7 +41,9 @@ jobs:
           ls -la www/models
 
       - name: Sinhroniziraj Capacitor
-        run: npx cap sync android
+        run: |
+          cp node_modules/@capacitor/core/dist/index.js www/lib/capacitor-core.js
+          npx cap sync android
 
       - name: Zgradi APK
         working-directory: android
@@ -121,3 +123,11 @@ jobs:
           path: |
             shot-*.png
             logcat.txt
+
+      - name: Preveri, da ni JavaScript napak in naloži posnetke zaslona k izdaji
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload fitpro-v1.0.${{ github.run_number }} shot-lite.png shot-full.png --clobber -R ${{ github.repository }} || true
+          if grep -q "Uncaught" logcat.txt; then echo "::error::JavaScript napaka ob zagonu"; grep "Uncaught" logcat.txt; exit 1; fi

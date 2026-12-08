@@ -1,6 +1,6 @@
 // Most do Android (Capacitor). V brskalniku deluje simulacija, da je aplikacijo mogoče preizkusiti.
-const Cap = window.Capacitor;
-export const isNative = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+import { Capacitor, registerPlugin } from '../lib/capacitor-core.js';
+export const isNative = (() => { try { return Capacitor.isNativePlatform(); } catch { return false; } })();
 
 const webBlocker = {
   async isAccessibilityEnabled() { return { enabled: false, available: false, usage: false, overlay: false }; },
@@ -20,8 +20,8 @@ const webBlocker = {
   async getStatus() { return { enabled: false, accessibility: false }; },
 };
 
-export const AppBlocker = isNative ? Cap.registerPlugin('AppBlocker') : webBlocker;
-export const LocalNotifications = isNative ? Cap.registerPlugin('LocalNotifications') : null;
+export const AppBlocker = isNative ? registerPlugin('AppBlocker') : webBlocker;
+export const LocalNotifications = isNative ? registerPlugin('LocalNotifications') : null;
 
 export const SOCIAL_PACKAGES = [
   'com.instagram.android', 'com.zhiliaoapp.musically', 'com.ss.android.ugc.trill', 'com.facebook.katana', 'com.facebook.lite',
