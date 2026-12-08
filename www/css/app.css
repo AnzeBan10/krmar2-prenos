@@ -339,3 +339,6 @@ button.item { width: 100%; text-align: left; border: 0; }
 .up { color: var(--acc); font-weight: 800; } .down { color: var(--red); font-weight: 800; }
 .next-rec { margin-top: 10px; background: var(--card2); border-radius: 12px; padding: 10px 12px; } .next-rec b { color: #ffd23d; }
 .left { text-align: left; } .right { text-align: right; }
+
+.lang-pick { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.lib-top { display: flex; gap: 8px; align-items: center; } .lib-top .search { flex: 1; }

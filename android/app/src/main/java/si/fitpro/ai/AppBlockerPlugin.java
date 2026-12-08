@@ -32,6 +32,7 @@ import org.json.JSONArray;
 public class AppBlockerPlugin extends Plugin {
     private TextToSpeech tts;
     private boolean ttsReady = false;
+    private String ttsLang = "sl";
 
     @Override
     public void load() {
@@ -190,6 +191,15 @@ public class AppBlockerPlugin extends Plugin {
     @PluginMethod
     public void speak(PluginCall call) {
         String text = call.getString("text", "");
+        String lang = call.getString("lang", "sl");
+        if (tts != null && ttsReady && lang != null && !lang.equals(ttsLang)) {
+            ttsLang = lang;
+            if ("en".equals(lang)) tts.setLanguage(Locale.US);
+            else {
+                int r = tts.setLanguage(new Locale("sl", "SI"));
+                if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) tts.setLanguage(new Locale("hr", "HR"));
+            }
+        }
         if (tts != null && ttsReady && text != null && !text.isEmpty()) {
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "fitpro");
         }

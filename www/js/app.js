@@ -4,6 +4,9 @@ import { PROGRAMS, programById, quickWorkout, estimateMinutes, FOCUS, buildWorko
 import { REP_GOALS, suggestWeight, recommend, repRange, logSet, adjustStep, fmtLoad, epley1RM, progressOf, sessionsOf } from './weights.js';
 import { scheduleAll, notifDefaults } from './notify.js';
 import { quoteFor } from './quotes.js';
+import { applyExLang, exLang, T } from './lang.js';
+applyExLang(state.settings.exLang);
+const setExLang = (l) => { state.settings.exLang = l; save(); location.reload(); };
 const CREDIT = '<a class="credit" href="https://pikselj.si/" target="_blank" rel="noopener">Izdelal <b>Pikselj</b> · pikselj.si</a>';
 let notifTimer = null;
 const reschedule = () => { clearTimeout(notifTimer); notifTimer = setTimeout(() => scheduleAll(), 1500); };
@@ -73,6 +76,7 @@ function onboarding() {
     () => `<div class="ob-hero"><div class="logo">FIT<span>PRO</span> AI</div>
       <h1>Tvoj osebni AI trener</h1>
       <div class="ob-credit">${CREDIT}</div>
+      <div class="lang-pick"><small class="muted">Jezik vaj / Exercise language</small><div class="seg"><button data-lang="sl" class="${exLang === 'sl' ? 'on' : ''}">🇸🇮 Slovenščina</button><button data-lang="en" class="${exLang === 'en' ? 'on' : ''}">🇬🇧 English</button></div></div>
       <ul class="ob-feat"><li>📸 Poslikaj opremo – dobiš vaje zanjo</li><li>🤖 Kamera preveri, ali vajo delaš pravilno</li><li>👑 90-dnevni izziv in drugi programi</li><li>🔒 Družbena omrežja se odklenejo šele po treningu</li></ul></div>`,
     () => `<h2>Kaj je tvoj cilj?</h2>${choice('goal', [['lose', '🔥', 'Hujšanje', 'Kurjenje maščob in kondicija'], ['muscle', '💪', 'Mišična masa', 'Moč in večje mišice'], ['fit', '⚡', 'Biti v formi', 'Zdravje, energija, gibljivost']], p.goal)}`,
     () => `<h2>Tvoja raven?</h2>${choice('level', [[1, '🌱', 'Začetnik', 'Malo ali nič treninga'], [2, '🌿', 'Srednji', 'Treniram občasno'], [3, '🌳', 'Napreden', 'Redno treniram']], p.level)}`,
@@ -91,6 +95,7 @@ function onboarding() {
     <div class="ob-body">${steps[ob.step]()}</div>
     <div class="ob-actions">${ob.step ? '<button class="btn ghost" data-ob="back">Nazaj</button>' : ''}<button class="btn primary" data-ob="next">${ob.step === steps.length - 1 ? 'Začni 🚀' : 'Naprej'}</button></div></div>`;
   app.onclick = (e) => {
+    const lg = e.target.closest('[data-lang]'); if (lg) { if (lg.dataset.lang !== exLang) setExLang(lg.dataset.lang); return; }
     const c = e.target.closest('[data-choice]');
     if (c) { const v = c.dataset.v; p[c.dataset.choice] = isNaN(+v) ? v : +v; save(); onboarding(); return; }
     const s = e.target.closest('.seg[data-f] button');
@@ -399,7 +404,7 @@ routes.skills = () => {
       <h2>${newTiers.length ? `${newTiers[newTiers.length - 1].name}na medalja!` : val > before ? 'Nov osebni rekord!' : 'Dobra serija!'}</h2>
       <p><b style="font-size:28px">${val}${sk.unit || ''}</b><br><span class="muted">${r.hold ? 'sekund pravilne drže' : `pravilnih od ${r.reps} ponovitev`} · rekord: ${Math.max(val, before)}${sk.unit || ''}</span></p>
       ${newTiers.length ? `<div class="xp-gain">+${newTiers.reduce((a, t) => a + t.xp, 0)} XP</div>` : ''}
-      ${r.tips && r.tips.length ? `<div class="tips"><b>Popravi:</b>${r.tips.slice(0, 3).map((t) => `<div>⚠️ ${t.m} <small>(${t.n}×)</small></div>`).join('')}</div>` : ''}
+      ${r.tips && r.tips.length ? `<div class="tips"><b>Popravi:</b>${r.tips.slice(0, 3).map((t) => `<div>⚠️ ${T(t.m)} <small>(${t.n}×)</small></div>`).join('')}</div>` : ''}
       ${r.recUrl ? `<video src="${r.recUrl}" controls playsinline class="replay"></video>` : ''}
       <button class="btn ghost" data-share-skill>📤 Deli</button>
       <button class="btn primary big" data-ok>Nadaljuj</button></div></div>`;
@@ -420,12 +425,13 @@ routes.library = () => {
     && (libFilter.mu === 'all' || e.muscles.includes(libFilter.mu)) && e.name.toLowerCase().includes(libFilter.q.toLowerCase()));
   app.innerHTML = shell('programs', `
     <header class="ph"><h1>Vaje</h1><div class="seg"><button onclick="location.hash='programs'">Programi</button><button onclick="location.hash='skills'">Izzivi</button><button class="on">Vaje</button></div></header>
-    <input class="search" placeholder="🔍 Išči vajo…" value="${esc(libFilter.q)}" id="q">
+    <div class="lib-top"><input class="search" placeholder="🔍 Išči vajo…" value="${esc(libFilter.q)}" id="q"><button class="mini" data-lang="${exLang === 'sl' ? 'en' : 'sl'}">${exLang === 'sl' ? '🇬🇧 EN' : '🇸🇮 SL'}</button></div>
     <div class="chips">${[['all', 'Vse'], ['mine', '✓ Moja oprema'], ...Object.entries(EQUIPMENT).filter(([k]) => k !== 'mat').map(([k, v]) => [k, v.icon + ' ' + v.name])].map(([k, n]) => `<button data-feq="${k}" class="${libFilter.eq === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="chips">${[['all', 'Vse mišice'], ...Object.entries(MUSCLES)].map(([k, n]) => `<button data-fmu="${k}" class="${libFilter.mu === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="lib">${list.map((e) => `<a class="lib-card" href="#exercise/${e.id}"><div class="thumb">${staticThumb(e)}</div><b>${e.name}</b><small>${e.muscles.map((m) => MUSCLES[m]).slice(0, 2).join(' · ')}</small>${canTrack(e) ? '<span class="ai">AI</span>' : ''}</a>`).join('') || '<p class="muted">Ni zadetkov.</p>'}</div>`);
   $('#q').oninput = (e) => { libFilter.q = e.target.value; const pos = e.target.selectionStart; routes.library(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); };
   app.onclick = (e) => {
+    const lg = e.target.closest('[data-lang]'); if (lg) return setExLang(lg.dataset.lang);
     const a = e.target.closest('[data-feq]'); if (a) { libFilter.eq = a.dataset.feq; routes.library(); }
     const m = e.target.closest('[data-fmu]'); if (m) { libFilter.mu = m.dataset.fmu; routes.library(); }
   };
@@ -625,7 +631,7 @@ function showSetResult(ex, r, setRes) {
       <div class="score-ring ${good ? 'good' : 'bad'}" style="--p:${r.score}"><b>${r.score}%</b><small>tehnika</small></div>
       <h2>${good ? 'Odlična serija! 💪' : 'Dobro, a lahko bolje'}</h2>
       ${r.hold ? `<p><b>${r.okSec} s</b> pravilne drže · ${r.badSec} s napačne</p>` : `<p><b>${r.correct}</b> pravilnih od <b>${r.reps}</b> ponovitev</p>`}
-      ${r.tips && r.tips.length ? `<div class="tips"><b>Popravi:</b>${r.tips.slice(0, 3).map((t) => `<div>⚠️ ${t.m} <small>(${t.n}×)</small></div>`).join('')}</div>` : ''}
+      ${r.tips && r.tips.length ? `<div class="tips"><b>Popravi:</b>${r.tips.slice(0, 3).map((t) => `<div>⚠️ ${T(t.m)} <small>(${t.n}×)</small></div>`).join('')}</div>` : ''}
       ${r.recUrl ? `<video src="${r.recUrl}" controls playsinline class="replay"></video><a class="btn ghost" download="fitpro-${ex.id}.webm" href="${r.recUrl}">💾 Shrani posnetek</a>` : ''}
       <button class="btn primary big" data-ok>Nadaljuj</button></div></div>`;
     ov.classList.add('show');
@@ -984,6 +990,8 @@ routes.profile = () => {
       <p class="muted small">Split razpored glede na dni na teden: 3 = potisk/poteg/noge · 4 = prsi/hrbet/noge/roke+ramena · 5 = prsi/hrbet/noge/ramena/roke.</p>
     </section>
     <section class="card"><h3>Moja oprema</h3>${eqPicker(state.equipment)}</section>
+    <section class="card"><h3>🌐 Jezik vaj</h3><p class="muted small">Imena vaj, navodila, napake in glasovni popravki AI trenerja.</p>
+      <div class="seg"><button data-lang="sl" class="${exLang === 'sl' ? 'on' : ''}">🇸🇮 Slovenščina</button><button data-lang="en" class="${exLang === 'en' ? 'on' : ''}">🇬🇧 English</button></div></section>
     <section class="card"><h3>Nastavitve</h3>
       <div class="toggle-row"><span>🔊 Glasovni trener</span><label class="switch"><input type="checkbox" id="s-voice" ${st.voice ? 'checked' : ''}><i></i></label></div>
       <div class="toggle-row"><span>📳 Vibracija</span><label class="switch"><input type="checkbox" id="s-vib" ${st.vibrate ? 'checked' : ''}><i></i></label></div>
@@ -1004,7 +1012,9 @@ routes.profile = () => {
     <button class="btn link danger" id="preset">Izbriši vse podatke</button>
     <p class="muted small center">FitPro AI · Vsi podatki ostanejo na tvoji napravi.</p>
     <div class="center">${CREDIT}</div>`);
-  app.onclick = (e) => { const eq = e.target.closest('[data-eq]'); if (eq) { toggleEq(eq.dataset.eq); eq.classList.toggle('on'); } };
+  app.onclick = (e) => {
+    const lg = e.target.closest('[data-lang]'); if (lg) { if (lg.dataset.lang !== exLang) setExLang(lg.dataset.lang); return; }
+    const eq = e.target.closest('[data-eq]'); if (eq) { toggleEq(eq.dataset.eq); eq.classList.toggle('on'); } };
   $('#psave').onclick = async () => {
     Object.assign(p, { name: $('#p-name').value.trim(), age: +$('#p-age').value, height: +$('#p-height').value, weight: +$('#p-weight').value, goal: $('#p-goal').value, level: +$('#p-level').value, daysPerWeek: +$('#p-days').value });
     state.prefs = { exCount: +$('#p-ex').value, sets: +$('#p-sets').value, repGoal: $('#p-rg').value };

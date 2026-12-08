@@ -2,7 +2,9 @@
 import { RepCounter, POSE_CONNECTIONS } from './coach-engine.js';
 import { Animator } from './animator.js';
 import { state, save } from './store.js';
-import { speak, vibrate } from './native.js';
+import { speak as speakRaw, vibrate } from './native.js';
+import { T, exLang } from './lang.js';
+const speak = (t, f) => speakRaw(T(t), f, exLang);
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -97,7 +99,7 @@ export function runCoach({ ex, target, setLabel = '' }) {
       $('.c-correct', ov).textContent = correct;
       if (!isHold) { $('.c-total', ov).textContent = r.reps; $('.c-bad', ov).textContent = r.reps - r.correct; }
       $('.c-bar', ov).style.width = Math.min(100, (correct / target) * 100) + '%';
-      const cue = r.cue || '';
+      const cue = T(r.cue || '');
       cueEl.textContent = cue; cueEl.className = 'coach-cue ' + (r.ok ? 'ok' : 'bad');
       if (r.rep) {
         if (state.settings.vibrate) vibrate(r.rep.ok ? 40 : [80, 60, 80]);
@@ -123,7 +125,7 @@ export function runCoach({ ex, target, setLabel = '' }) {
                 updateUi(r);
               }
             } else if (performance.now() >= startAt) {
-              cueEl.textContent = 'Ne vidim te – stopi v kader'; cueEl.className = 'coach-cue bad';
+              cueEl.textContent = T('Ne vidim te – stopi v kader'); cueEl.className = 'coach-cue bad';
             }
           } catch (e) { console.warn(e); }
           draw(lm, r ? r.ok : true);
@@ -168,7 +170,7 @@ export function runCoach({ ex, target, setLabel = '' }) {
       for (const n of [3, 2, 1]) { cdEl.textContent = n; cdEl.classList.add('show'); if (state.settings.voice) speak(String(n), true); await new Promise((r) => setTimeout(r, 900)); }
       cdEl.textContent = 'ZAČNI!'; setTimeout(() => cdEl.classList.remove('show'), 700);
       startAt = performance.now();
-      cueEl.textContent = 'Postavi se v začetni položaj'; cueEl.className = 'coach-cue';
+      cueEl.textContent = T('Postavi se v začetni položaj'); cueEl.className = 'coach-cue';
     })();
   });
 }
