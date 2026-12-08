@@ -49,7 +49,7 @@ for (const ex of EXERCISES.filter(e=>e.track && e.track.hold)) {
 {
   const ex=EXERCISES.find(e=>e.id==='muscle_up'); const F=ex.anim.frames.map(f=>f.p);
   const run=(seq)=>{const rc=new RepCounter(ex); let t=0; for(let r=0;r<3;r++) for(let i=0;i<seq.length-1;i++) for(let k=0;k<=20;k++){t+=33; rc.update(toLm(interp(F[seq[i]],F[seq[i+1]],k/20)),null,1,t);} return rc.summary();};
-  const full=run([0,1,2,1,0]), pull=run([0,1,0]);
+  const full=run([0,1,2,3,2,1,0]), pull=run([0,1,0]);
   console.log('MU full', JSON.stringify(full), 'pull-only', JSON.stringify(pull));
   if(full.correct<2 || pull.reps!==0) fails++;
 }

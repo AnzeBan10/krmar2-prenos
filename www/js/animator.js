@@ -133,7 +133,7 @@ function sceneSvg(scene = []) {
 }
 
 // ---------- risanje telesa (volumetrične oblike) ----------
-const BODY = { skin: '#dfe6f0', skinD: '#b9c3d3', far: '#6b7487', farD: '#545c6d', outline: '#0b0d12', shorts: '#2b3345', shortsF: '#232a39', shirt: '#3a4560', shirtF: '#2c3549', hair: '#2a2f3b', mus: '#c6ff3d' };
+const BODY = { skin: '#f2c6a0', skinD: '#d9a27c', far: '#a8775b', farD: '#8a5f47', outline: '#0b0d12', shorts: '#1e2a44', shortsF: '#18213a', shirt: '#3b7bff', shirtF: '#2a59bd', hair: '#3a2a20', mus: '#c6ff3d', shoe: '#f5f7fb', shoeF: '#9aa3b5' };
 const norm = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
 const perp = (v) => [-v[1], v[0]];
 const f1 = (n) => n.toFixed(1);
@@ -155,16 +155,16 @@ function smooth(pts, fill, extra = '') {
   }
   return `<path d="${d} Z" fill="${fill}" ${extra}/>`;
 }
-const OL = `stroke="${BODY.outline}" stroke-width="1.1" stroke-linejoin="round"`;
+const OL = `stroke="${BODY.outline}" stroke-width="1.5" stroke-linejoin="round"`;
 const GLOW = `filter="url(#glow)" opacity=".92"`;
 
 function sideTorso(j, p, mus) {
   const u = norm(sub(j.sh, j.hip)), fr = dir((p.torso ?? 180) - 90, 1);
   const at = (t, k) => add(add(j.hip, [u[0] * t, u[1] * t]), [fr[0] * k, fr[1] * k]);
-  const pts = [at(-3, 8), at(14, 7.5), at(30, 9.5), at(44, 10), at(52, 6), at(55, 0), at(51, -6.5), at(34, -7), at(16, -6.5), at(1, -9), at(-5, -3)];
+  const pts = [at(-3, 9.5), at(14, 9), at(30, 11.5), at(44, 12), at(52, 7.5), at(56, 0), at(52, -8), at(34, -8.5), at(16, -8), at(1, -10.5), at(-5, -3.5)];
   let s = smooth(pts, BODY.shirt, OL);
   // kratke hlače
-  s += smooth([at(-4, 8.3), at(9, 8), at(9, -7.5), at(-1, -9.6), at(-6, -2)], BODY.shorts, OL);
+  s += smooth([at(-5, 10), at(10, 9.6), at(10, -9), at(-1, -11.2), at(-7, -2.5)], BODY.shorts, OL);
   if (mus.has('chest')) s += smooth([at(34, 2), at(44, 9.6), at(50, 6), at(46, 1)], BODY.mus, GLOW);
   if (mus.has('core')) s += smooth([at(12, 2.5), at(14, 7.2), at(29, 9), at(31, 3)], BODY.mus, GLOW);
   if (mus.has('back')) s += smooth([at(22, -2), at(30, -6.8), at(50, -6.2), at(46, -1)], BODY.mus, GLOW);
@@ -174,37 +174,39 @@ function sideTorso(j, p, mus) {
 
 function sideArm(sh, el, wr, near, mus, torsoA) {
   const fill = near ? BODY.skin : BODY.far;
-  let s = capsule(sh, el, 4.9, 3.7, near ? BODY.shirt : BODY.shirtF, OL);
-  s += capsule(el, wr, 3.6, 2.7, fill, OL);
+  let s = capsule(sh, el, 6.6, 5.2, fill, OL);
+  // rokav majice
+  { const u0 = norm(sub(el, sh)); s += capsule(sh, add(sh, [u0[0] * 10, u0[1] * 10]), 7.2, 6.4, near ? BODY.shirt : BODY.shirtF, OL); }
+  s += capsule(el, wr, 5.1, 3.9, fill, OL);
   if (near) {
-    if (mus.has('shoulders')) s += `<circle cx="${f1(sh[0])}" cy="${f1(sh[1])}" r="5.3" fill="${BODY.mus}" ${GLOW}/>`;
+    if (mus.has('shoulders')) s += `<circle cx="${f1(sh[0])}" cy="${f1(sh[1])}" r="6.6" fill="${BODY.mus}" ${GLOW}/>`;
     const u = norm(sub(el, sh)), n = perp(u);
     const mid = add(sh, [u[0] * 15, u[1] * 15]);
     // biceps je na strani, kamor je obrnjena dlan (spredaj), triceps zadaj
     const f = dir(torsoA - 90, 1), sign = n[0] * f[0] + n[1] * f[1] >= 0 ? 1 : -1;
-    if (mus.has('biceps')) s += capsule(add(sh, [u[0] * 7 + n[0] * 2 * sign, u[1] * 7 + n[1] * 2 * sign]), add(mid, [u[0] * 7 + n[0] * 1.6 * sign, u[1] * 7 + n[1] * 1.6 * sign]), 2.6, 2.3, BODY.mus, GLOW);
-    if (mus.has('triceps')) s += capsule(add(sh, [u[0] * 7 - n[0] * 2 * sign, u[1] * 7 - n[1] * 2 * sign]), add(mid, [u[0] * 7 - n[0] * 1.6 * sign, u[1] * 7 - n[1] * 1.6 * sign]), 2.6, 2.3, BODY.mus, GLOW);
+    if (mus.has('biceps')) s += capsule(add(sh, [u[0] * 7 + n[0] * 2 * sign, u[1] * 7 + n[1] * 2 * sign]), add(mid, [u[0] * 7 + n[0] * 1.6 * sign, u[1] * 7 + n[1] * 1.6 * sign]), 3.4, 3, BODY.mus, GLOW);
+    if (mus.has('triceps')) s += capsule(add(sh, [u[0] * 7 - n[0] * 2 * sign, u[1] * 7 - n[1] * 2 * sign]), add(mid, [u[0] * 7 - n[0] * 1.6 * sign, u[1] * 7 - n[1] * 1.6 * sign]), 3.4, 3, BODY.mus, GLOW);
   }
-  s += `<circle cx="${f1(wr[0])}" cy="${f1(wr[1])}" r="3.2" fill="${fill}" ${OL}/>`;
+  s += `<circle cx="${f1(wr[0])}" cy="${f1(wr[1])}" r="4.6" fill="${fill}" ${OL}/>`;
   return s;
 }
 
 function sideLeg(hip, kn, an, toe, near, mus) {
   const fill = near ? BODY.skin : BODY.far;
-  let s = capsule(hip, kn, 6.6, 4.6, fill, OL);
-  if (near && mus.has('legs')) s += capsule(hip, kn, 5.4, 3.6, BODY.mus, GLOW);
-  s += capsule(kn, an, 4.4, 3, fill, OL);
+  let s = capsule(hip, kn, 8.2, 5.8, fill, OL);
+  if (near && mus.has('legs')) s += capsule(hip, kn, 6.6, 4.4, BODY.mus, GLOW);
+  s += capsule(kn, an, 5.6, 3.8, fill, OL);
   if (near && mus.has('calves')) { const u = norm(sub(an, kn)); s += capsule(add(kn, [u[0] * 5, u[1] * 5]), add(kn, [u[0] * 22, u[1] * 22]), 3.6, 2.4, BODY.mus, GLOW); }
   // stopalo (čevelj)
   const fu = norm(sub(toe, an)), fn = perp(fu);
   const heel = add(an, [-fu[0] * 3, -fu[1] * 3]);
-  s += capsule(heel, add(toe, [fu[0] * 1.5, fu[1] * 1.5]), 3, 2.4, near ? '#e9edf4' : '#5d6578', OL);
+  s += capsule(heel, add(toe, [fu[0] * 2, fu[1] * 2]), 3.8, 3, near ? BODY.shoe : BODY.shoeF, OL);
   return s;
 }
 
 function sideHead(j, p) {
   const ha = p.headA ?? p.torso ?? 180, fa = ha - 90;
-  let s = capsule(j.sh, j.neck, 3.6, 3.4, BODY.skinD, OL);
+  let s = capsule(j.sh, j.neck, 4.4, 4.2, BODY.skinD, OL);
   s += `<circle cx="${f1(j.head[0])}" cy="${f1(j.head[1])}" r="${L.head}" fill="${BODY.skin}" ${OL}/>`;
   // lasje na zadnji/zgornji strani
   const back = dir(fa + 180, 1), up = dir(ha, 1);
@@ -220,10 +222,10 @@ function frontFigure(j, p, ex, mus, props) {
   let s = '';
   const legFill = BODY.skin;
   for (const sd of ['L', 'R']) {
-    s += capsule(j['hip' + sd], j['kn' + sd], 6.4, 4.6, legFill, OL);
-    if (mus.has('legs')) s += capsule(j['hip' + sd], j['kn' + sd], 5.2, 3.6, BODY.mus, GLOW);
-    s += capsule(j['kn' + sd], j['an' + sd], 4.4, 3, legFill, OL);
-    s += capsule(j['an' + sd], j['toe' + sd], 3, 2.6, '#e9edf4', OL);
+    s += capsule(j['hip' + sd], j['kn' + sd], 7.8, 5.6, legFill, OL);
+    if (mus.has('legs')) s += capsule(j['hip' + sd], j['kn' + sd], 6.4, 4.4, BODY.mus, GLOW);
+    s += capsule(j['kn' + sd], j['an' + sd], 5.4, 3.8, legFill, OL);
+    s += capsule(j['an' + sd], j['toe' + sd], 3.8, 3.2, BODY.shoe, OL);
   }
   // trup
   const sl = j.shL, sr = j.shR, hl = j.hipL, hr = j.hipR;
@@ -238,11 +240,12 @@ function frontFigure(j, p, ex, mus, props) {
   s += `<path d="M${f1(j.head[0] - 10)} ${f1(j.head[1] - 1)} A10 10 0 0 1 ${f1(j.head[0] + 10)} ${f1(j.head[1] - 1)} Q${f1(j.head[0])} ${f1(j.head[1] - 7)} ${f1(j.head[0] - 10)} ${f1(j.head[1] - 1)} Z" fill="${BODY.hair}"/>`;
   s += `<circle cx="${f1(j.head[0] - 3.5)}" cy="${f1(j.head[1] + 1)}" r="1.1" fill="#0f1218"/><circle cx="${f1(j.head[0] + 3.5)}" cy="${f1(j.head[1] + 1)}" r="1.1" fill="#0f1218"/>`;
   for (const sd of ['L', 'R']) {
-    s += capsule(j['sh' + sd], j['el' + sd], 4.8, 3.7, BODY.shirt, OL);
+    s += capsule(j['sh' + sd], j['el' + sd], 6.4, 5, BODY.skin, OL);
+    { const u0 = norm(sub(j['el' + sd], j['sh' + sd])); s += capsule(j['sh' + sd], add(j['sh' + sd], [u0[0] * 10, u0[1] * 10]), 7, 6.2, BODY.shirt, OL); }
     if (mus.has('shoulders')) s += `<circle cx="${f1(j['sh' + sd][0])}" cy="${f1(j['sh' + sd][1])}" r="5.3" fill="${BODY.mus}" ${GLOW}/>`;
-    if (mus.has('biceps') || mus.has('triceps')) s += capsule(j['sh' + sd], j['el' + sd], 3.4, 2.6, BODY.mus, GLOW);
-    s += capsule(j['el' + sd], j['wr' + sd], 3.6, 2.7, BODY.skin, OL);
-    s += `<circle cx="${f1(j['wr' + sd][0])}" cy="${f1(j['wr' + sd][1])}" r="3.1" fill="${BODY.skin}" ${OL}/>`;
+    if (mus.has('biceps') || mus.has('triceps')) s += capsule(j['sh' + sd], j['el' + sd], 4.4, 3.4, BODY.mus, GLOW);
+    s += capsule(j['el' + sd], j['wr' + sd], 5, 3.8, BODY.skin, OL);
+    s += `<circle cx="${f1(j['wr' + sd][0])}" cy="${f1(j['wr' + sd][1])}" r="4.4" fill="${BODY.skin}" ${OL}/>`;
   }
   if (props.includes('db')) s += dumbbell(j.wrL, true) + dumbbell(j.wrR, true);
   if (props.includes('kb')) s += kettlebell(j.wrL) + kettlebell(j.wrR);
@@ -282,7 +285,8 @@ export function renderPose(p, ex) {
 }
 
 // Samodejni izrez (viewBox), da figura zapolni okvir
-const VB = new WeakMap();
+const VB = new WeakMap(), RAW = new WeakMap();
+export const isTall = (ex) => { fitBox(ex, 1.25); return (RAW.get(ex) || 1) < 0.75; };
 export function fitBox(ex, aspect = 1.25) {
   if (VB.has(ex) && VB.get(ex).aspect === aspect) return VB.get(ex).box;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -301,6 +305,7 @@ export function fitBox(ex, aspect = 1.25) {
   }
   if (!ex.noGround) take([x0, GROUND + 6]);
   let w = x1 - x0 + 20, h = y1 - y0 + 16;
+  RAW.set(ex, (x1 - x0 + 20) / (y1 - y0 + 16));
   w = Math.max(w, 90); h = Math.max(h, 80);
   if (w / h < aspect) w = h * aspect; else h = w / aspect;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -332,7 +337,7 @@ export class Animator {
     this.onPhase = opts.onPhase || null;
     const vb = fitBox(ex, opts.aspect || 1.25);
     // prosojni »duhovi« skrajnih položajev (začetek / konec giba)
-    const ghosts = opts.ghosts === false ? '' : ex.anim.frames.slice(0, 2).map((f) => `<g opacity=".16">${renderPose(f.p, { ...ex, noGround: true, scene: [], muscles: [] })}</g>`).join('');
+    const ghosts = opts.ghosts === false ? '' : ex.anim.frames.slice(0, 2).map((f) => `<g opacity=".13">${renderPose(f.p, { ...ex, noGround: true, scene: [], muscles: [] })}</g>`).join('');
     el.innerHTML = `<svg viewBox="${vb.join(' ')}" class="anim-svg" xmlns="http://www.w3.org/2000/svg"><g class="ghost">${ghosts}</g><g class="fig"></g><g class="arr"></g></svg>`;
     this.g = el.querySelector('.fig'); this.arr = el.querySelector('.arr');
     this.showArrow = opts.arrow !== false;

@@ -31,6 +31,7 @@ jobs:
         run: |
           node test/engine.test.mjs
           node test/progression.test.mjs
+          node test/anim.test.mjs
 
       - name: Prenesi AI modele (vključeni v APK – deluje brez interneta)
         run: |

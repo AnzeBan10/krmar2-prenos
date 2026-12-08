@@ -65,7 +65,7 @@ export const LABEL_EN = {
   'Boke naprej – gor': 'Hips forward – up', 'Dvigni – hrbet raven': 'Lift – back flat', 'Nadzorovano spusti': 'Lower under control', 'Spusti do prsi': 'Lower to chest',
   'Povleci k popku': 'Pull to belly button', 'Eksplozivno – boki naprej': 'Explosive – hips forward', 'Girja do prsi': 'Kettlebell to chest', 'Povleci se gor': 'Pull up',
   'Počasi dol': 'Slowly down', 'Kolena gor': 'Knees up', 'Potisni se gor': 'Push yourself up', 'Stopi dol': 'Step down', 'Eksplozivno povleci': 'Pull explosively',
-  'Prsi čez drog': 'Chest over the bar', 'Iztegni roke – opora': 'Lock out – support', 'Stisni trebuh': 'Brace abs', 'Drži noge vodoravno': 'Hold legs horizontal',
+  'Prsi čez drog': 'Chest over the bar', 'Prevrni zapestja': 'Turn the wrists over', 'Nadzorovano nazaj': 'Lower under control', 'Iztegni roke – opora': 'Lock out – support', 'Stisni trebuh': 'Brace abs', 'Drži noge vodoravno': 'Hold legs horizontal',
   'Ramena dol': 'Shoulders down', 'Enakomerno vrti': 'Pedal steadily', 'Lahkoten tek': 'Easy jog', 'Spusti prsi k robu': 'Chest to the edge', 'Lok za glavo': 'Arc behind head',
   'Vrni nad prsi': 'Back over chest', 'Dvigni roke in noge': 'Lift arms and legs', 'Zadrži, spusti': 'Hold, lower', 'Teme proti tlom': 'Head toward floor',
   'Dvigni naprej': 'Raise forward', 'Spusti za glavo': 'Lower behind head', 'Iztegni gor': 'Extend up', 'Iztegni nazaj': 'Extend back', 'Počasi vrni': 'Return slowly',

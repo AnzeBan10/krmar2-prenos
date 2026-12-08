@@ -1,5 +1,5 @@
 import { EXERCISES, EQUIPMENT, MUSCLES, byId, availableFor, canTrack, alternatives } from './exercises.js';
-import { Animator, staticThumb } from './animator.js';
+import { Animator, staticThumb, isTall } from './animator.js';
 import { PROGRAMS, programById, quickWorkout, estimateMinutes, FOCUS, buildWorkout, itemFor, prefs, GOALS, goalById, goalStatus } from './programs.js';
 import { REP_GOALS, suggestWeight, recommend, repRange, logSet, adjustStep, fmtLoad, epley1RM, progressOf, sessionsOf } from './weights.js';
 import { scheduleAll, notifDefaults } from './notify.js';
@@ -29,7 +29,9 @@ function mountAnims(root = app) {
     const box = el.parentElement;
     if (MEDIA[el.dataset.anim]) { el.innerHTML = mediaHtml(el.dataset.anim); return; }
     const chips = $$('.phase', box.parentElement);
-    const a = new Animator(el, byId[el.dataset.anim], { labelEl: box.querySelector('.anim-label'), onPhase: (i) => chips.forEach((c, k) => c.classList.toggle('on', k === i)) });
+    const exA = byId[el.dataset.anim], tall = isTall(exA);
+    if (tall) box.classList.add('tall');
+    const a = new Animator(el, exA, { aspect: tall ? 0.8 : 1.25, labelEl: box.querySelector('.anim-label'), onPhase: (i) => chips.forEach((c, k) => c.classList.toggle('on', k === i)) });
     a.start(); animators.push(a);
   });
 }
