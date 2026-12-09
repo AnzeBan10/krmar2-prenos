@@ -22,24 +22,25 @@ OUTDIR = OUTDIR or 'www/models3d'
 
 TARGETS = [
     ('macrodetails/caucasian-male-young', 1.0),
-    ('macrodetails/universal-male-young-maxmuscle-averageweight', .25),
-    ('macrodetails/universal-male-young-maxmuscle-minweight', .75),
-    ('macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions', .25),
-    ('macrodetails/proportions/male-young-maxmuscle-minweight-idealproportions', .75),
-    ('torso/torso-vshape-incr', 1.0),
-    ('torso/torso-muscle-pectoral-incr', .85),
-    ('torso/torso-muscle-dorsi-incr', 1.0),
+    ('macrodetails/universal-male-young-maxmuscle-averageweight', .4),
+    ('macrodetails/universal-male-young-maxmuscle-minweight', .6),
+    ('macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions', .4),
+    ('macrodetails/proportions/male-young-maxmuscle-minweight-idealproportions', .6),
+    ('torso/torso-vshape-incr', .55),
+    ('torso/torso-muscle-pectoral-incr', .6),
+    ('torso/torso-muscle-dorsi-incr', .55),
     ('stomach/stomach-tone-incr', 1.0),
-    ('measure/measure-shoulder-dist-incr', .45),
-    ('measure/measure-waist-circ-decr', .55),
-    ('measure/measure-neck-circ-incr', .45),
-    ('measure/measure-upperarm-circ-incr', .55),
-    ('measure/measure-frontchest-dist-incr', .25),
+    ('measure/measure-shoulder-dist-incr', .1),
+    ('measure/measure-waist-circ-decr', .3),
+    ('measure/measure-neck-circ-incr', .25),
+    ('measure/measure-upperarm-circ-incr', .25),
+    ('measure/measure-thigh-circ-incr', .3),
+    ('measure/measure-calf-circ-incr', .25),
 ]
 for sd in 'lr':
-    TARGETS += [(f'armslegs/{sd}-upperarm-muscle-incr', 1.0), (f'armslegs/{sd}-upperarm-shoulder-muscle-incr', 1.0),
-                (f'armslegs/{sd}-lowerarm-muscle-incr', .85), (f'armslegs/{sd}-upperleg-muscle-incr', .8),
-                (f'armslegs/{sd}-lowerleg-muscle-incr', 1.0), (f'armslegs/{sd}-upperarm-fat-decr', .8),
+    TARGETS += [(f'armslegs/{sd}-upperarm-muscle-incr', .8), (f'armslegs/{sd}-upperarm-shoulder-muscle-incr', .7),
+                (f'armslegs/{sd}-lowerarm-muscle-incr', .6), (f'armslegs/{sd}-upperleg-muscle-incr', 1.0),
+                (f'armslegs/{sd}-lowerleg-muscle-incr', .8), (f'armslegs/{sd}-upperarm-fat-decr', .6),
                 (f'armslegs/{sd}-upperleg-fat-decr', .5)]
 WHITE = '#efefec'
 
@@ -301,7 +302,7 @@ def main():
     ST = T[fs]; su = np.unique(ST); sre = -np.ones(len(P), int); sre[su] = np.arange(len(su))
     SP = P[su] + N[su] * .007
     # zrahljaj hlačnice (rahlo širše spodaj), gladke
-    SP = SP + N[su] * .012 * np.clip((pos['Hips'][1] - P[su, 1]) / .32, 0, 1)[:, None]
+    SP = SP + N[su] * .01 * np.clip((pos['Hips'][1] - P[su, 1]) / .32, 0, 1)[:, None]
     STs = sre[ST]
     # zravnaj nazobčan rob (pas in hlačnici): glajenje samo vzdolž roba
     from collections import Counter, defaultdict
@@ -313,7 +314,7 @@ def main():
         if n == 1: badj[a].add(b); badj[b].add(a)
     bv = np.array(sorted(badj)); bn = [np.array(sorted(badj[v])) for v in bv]
     for _ in range(40):
-        SP[bv] = .5 * SP[bv] + .5 * np.array([SP[n].mean(0) for n in bn])
+        SP[bv, 1] = .5 * SP[bv, 1] + .5 * np.array([SP[n, 1].mean() for n in bn])
     snb = neighbors(len(SP), STs)
     inner = np.array([i for i in range(len(SP)) if i not in badj])
     for _ in range(3):
@@ -342,7 +343,7 @@ def main():
                 if abs(P[i, 1] - yl) < .0045 and abs(P[i, 0]) < .07: gw[i] = max(gw[i], 1)
     gw[H > .3] = 0
     for _ in range(2): gw = np.array([.4 * gw[i] + .6 * gw[nb[i]].mean() for i in range(len(P))])
-    P = P - N * (gw * .0085)[:, None]
+    P = P - N * (gw * .007)[:, None]
     N = normals(P, T)
     # senčenje gub
     lap = np.array([P[nb[i]].mean(0) - P[i] for i in range(len(P))])
