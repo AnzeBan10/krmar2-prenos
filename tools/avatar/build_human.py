@@ -26,11 +26,10 @@ TARGETS = [
     ('macrodetails/universal-male-young-maxmuscle-minweight', .6),
     ('macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions', .4),
     ('macrodetails/proportions/male-young-maxmuscle-minweight-idealproportions', .6),
-    ('torso/torso-vshape-incr', .55),
     ('torso/torso-muscle-pectoral-incr', .3),
-    ('torso/torso-muscle-dorsi-incr', .55),
+    ('torso/torso-muscle-dorsi-incr', .15),
     ('stomach/stomach-tone-incr', 1.0),
-    ('measure/measure-shoulder-dist-incr', .1),
+    ('measure/measure-shoulder-dist-decr', .4),
     ('measure/measure-waist-circ-decr', .3),
     ('measure/measure-bust-circ-decr', .45),
     ('measure/measure-frontchest-dist-decr', .6),
@@ -40,7 +39,7 @@ TARGETS = [
     ('measure/measure-calf-circ-incr', .25),
 ]
 for sd in 'lr':
-    TARGETS += [(f'armslegs/{sd}-upperarm-muscle-incr', .8), (f'armslegs/{sd}-upperarm-shoulder-muscle-incr', .7),
+    TARGETS += [(f'armslegs/{sd}-upperarm-muscle-incr', .8), (f'armslegs/{sd}-upperarm-shoulder-muscle-incr', .45),
                 (f'armslegs/{sd}-lowerarm-muscle-incr', .6), (f'armslegs/{sd}-upperleg-muscle-incr', 1.0),
                 (f'armslegs/{sd}-lowerleg-muscle-incr', .8), (f'armslegs/{sd}-upperarm-fat-decr', .6),
                 (f'armslegs/{sd}-upperleg-fat-decr', .5)]
