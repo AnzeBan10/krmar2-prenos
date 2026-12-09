@@ -1,7 +1,6 @@
 // 3D animacija vaj: bel 3D model človeka z okostjem (Xbot), premikan po podatkih o gibanju vsake vaje.
 // Mišice, ki jih vaja trenira, so obarvane (glavne koralno rdeče, pomožne svetlejše).
 import * as THREE from 'three';
-import { GLTFLoader } from '../lib/three/jsm/loaders/GLTFLoader.js';
 import { solve, poseAt, GROUND } from './animator.js';
 import { EX_REGIONS } from './muscles.js';
 
@@ -11,75 +10,61 @@ const SUPINE = new Set(['db_bench', 'bb_bench', 'db_pullover']);
 let shared = null; // { renderer, canvas }
 let modelP = null;
 
-// Avatar (white_muscular_calisthenics_avatar.glb) je statičen in sestavljen iz poimenovanih delov
-// (Z gor, spredaj −Y). Tu mu zgradimo okostje (imena kosti kot Mixamo) in vsak del pripnemo na svojo kost.
-const H = 1.78 / 3.21; // višina 1,78 m
-const cv = (x, y, z) => new THREE.Vector3(x * H, z * H, -y * H); // izvorne koordinate → three (Y gor, spredaj +Z)
-const RIG = [
-  // ime, starš, položaj (izvorne koordinate)
-  ['Hips', null, [0, 0, 1.5]], ['Spine', 'Hips', [0, 0, 1.78]], ['Spine1', 'Spine', [0, 0, 2.05]], ['Spine2', 'Spine1', [0, 0, 2.3]],
-  ['Neck', 'Spine2', [0, 0, 2.6]], ['Head', 'Neck', [0, 0, 2.8]], ['HeadTop', 'Head', [0, 0, 3.2]],
-];
-for (const [sd, sx] of [['Left', 1], ['Right', -1]]) {
-  RIG.push([sd + 'Shoulder', 'Spine2', [sx * 0.18, 0.02, 2.5]], [sd + 'Arm', sd + 'Shoulder', [sx * 0.43, 0, 2.48]], [sd + 'ForeArm', sd + 'Arm', [sx * 0.78, -0.005, 2.32]],
-    [sd + 'Hand', sd + 'ForeArm', [sx * 1.08, -0.02, 2.2]], [sd + 'HandEnd', sd + 'Hand', [sx * 1.2, -0.045, 2.16]],
-    [sd + 'UpLeg', 'Hips', [sx * 0.19, 0, 1.47]], [sd + 'Leg', sd + 'UpLeg', [sx * 0.216, 0, 0.85]], [sd + 'Foot', sd + 'Leg', [sx * 0.22, 0, 0.27]],
-    [sd + 'ToeBase', sd + 'Foot', [sx * 0.22, -0.36, 0.07]]);
-}
-// del modela → kost
-function boneOfPart(n) {
-  const m = n.match(/^([LR])_(.+)$/);
-  if (!m) return { pelvis: 'Hips', abdomen: 'Spine', ribcage: 'Spine2', upper_back: 'Spine2', neck: 'Neck', head: 'Head' }[n] || 'Spine1';
-  const sd = m[1] === 'R' ? 'Left' : 'Right', p = m[2]; // R_ je pri x>0 = levi bok lika, ki gleda proti +Z
-  if (/^(foot|ankle)$/.test(p)) return sd + 'Foot';
-  if (/^(calf|calf_muscle|knee)$/.test(p)) return sd + 'Leg';
-  if (/^(thigh|quadriceps|hamstring)$/.test(p)) return sd + 'UpLeg';
-  if (p === 'glute') return 'Hips';
-  if (/^(oblique|ab_segment_\d|ab_line)$/.test(p)) return 'Spine';
-  if (/^(pectoral|pec_seam|lat|trap)$/.test(p)) return 'Spine2';
-  if (/^(deltoid|upper_arm|biceps|triceps)$/.test(p)) return sd + 'Arm';
-  if (/^(elbow|forearm|forearm_muscle)$/.test(p)) return sd + 'ForeArm';
-  if (/^(hand|finger_\d)$/.test(p)) return sd + 'Hand';
-  return 'Spine1';
-}
-// del modela → mišična regija (za barvanje)
-function regionsOfPart(n) {
-  const p = n.replace(/^[LR]_/, '');
-  return ({ pectoral: ['chest'], deltoid: ['delts', 'rear_delts'], biceps: ['biceps'], triceps: ['triceps'], forearm_muscle: ['forearms'],
-    abdomen: ['abs'], ab_segment_1: ['abs'], ab_segment_2: ['abs'], ab_segment_3: ['abs'], oblique: ['obliques'], lat: ['lats'], trap: ['traps'],
-    upper_back: ['traps', 'rear_delts', 'lats'], pelvis: ['lower_back'], glute: ['glutes'], quadriceps: ['quads'], hamstring: ['hamstrings'], calf_muscle: ['calves'] })[p] || [];
-}
-function buildRig(gltf) {
+// Avatar FitPro: gladek mišičast 3D model (zgrajen s tools/avatar/build_avatar.py po referenci uporabnika).
+// Datoteka avatar.bin: 'FPAV', dolžina glave, JSON (kosti, regije), nato pozicije, normale, trikotniki,
+// indeksi kosti (4×u8), uteži (4×u8) in mišična regija (u8) za vsako oglišče.
+const BASE = new THREE.Color('#e9e9e6');
+async function loadAvatar() {
+  const buf = await (await fetch(new URL('../models3d/avatar.bin', import.meta.url).href)).arrayBuffer();
+  const dv = new DataView(buf);
+  if (String.fromCharCode(...new Uint8Array(buf, 0, 4)) !== 'FPAV') throw new Error('avatar.bin ni veljaven');
+  const hl = dv.getUint32(4, true);
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl)));
+  let o = 8 + hl;
+  const nv = head.nv, nf = head.nf;
+  const take = (T, n) => { const a = new T(buf.slice(o, o + n * T.BYTES_PER_ELEMENT)); o += n * T.BYTES_PER_ELEMENT; return a; };
+  const pos = take(Float32Array, nv * 3), nrm = take(Float32Array, nv * 3);
+  const idx = take(nv < 65536 ? Uint16Array : Uint32Array, nf * 3);
+  const si = take(Uint8Array, nv * 4), sw8 = take(Uint8Array, nv * 4), region = take(Uint8Array, nv);
+  const sw = new Float32Array(nv * 4);
+  for (let i = 0; i < nv; i++) { let t = 0; for (let k = 0; k < 4; k++) t += sw8[i * 4 + k]; for (let k = 0; k < 4; k++) sw[i * 4 + k] = t ? sw8[i * 4 + k] / t : k === 0 ? 1 : 0; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Uint16Array.from(si), 4));
+  g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+  const col = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) BASE.toArray(col, i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  // okostje
   const root = new THREE.Group(); root.name = 'avatar';
-  const bones = {};
-  for (const [name, parent, pos] of RIG) {
-    const b = new THREE.Bone(); b.name = name; bones[name] = b;
-    const w = cv(...pos);
-    if (parent) { b.position.copy(w.sub(cv(...RIG.find((r) => r[0] === parent)[2]))); bones[parent].add(b); } else { b.position.copy(w); root.add(b); }
+  const bones = {}, list = [];
+  for (const b of head.bones) {
+    const bone = new THREE.Bone(); bone.name = b.name; bones[b.name] = bone; list.push(bone);
+    const w = new THREE.Vector3(...b.pos);
+    if (b.parent) { const pp = head.bones.find((x) => x.name === b.parent).pos; bone.position.copy(w.sub(new THREE.Vector3(...pp))); bones[b.parent].add(bone); } else { bone.position.copy(w); root.add(bone); }
   }
-  const src = gltf.scene; src.rotation.x = -Math.PI / 2; src.scale.setScalar(H);
-  root.add(src); root.updateMatrixWorld(true);
-  const meshes = [];
-  src.traverse((o) => { if (o.isMesh) meshes.push(o); });
-  for (const o of meshes) {
-    const name = (o.name || o.parent?.name || '').replace(/\.\d+$/, '');
-    if (name === 'ground') { o.removeFromParent(); continue; }
-    o.userData.part = name; o.userData.regions = regionsOfPart(name);
-    o.geometry.computeVertexNormals();
-    bones[boneOfPart(name)].attach(o);
-    o.castShadow = true;
-    o.userData.base = new THREE.MeshStandardMaterial({ vertexColors: !!o.geometry.attributes.color, color: o.geometry.attributes.color ? '#ffffff' : '#f1f1ee', roughness: 0.55, metalness: 0 });
-    o.material = o.userData.base;
-  }
-  src.removeFromParent();
-  return { root, bones, meshes: meshes.filter((m) => m.userData.part !== 'ground') };
+  root.updateMatrixWorld(true);
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0.0 });
+  const mesh = new THREE.SkinnedMesh(g, mat);
+  mesh.castShadow = true; mesh.frustumCulled = false;
+  root.add(mesh);
+  mesh.bind(new THREE.Skeleton(list));
+  const regionIdx = Object.fromEntries(head.regions.map((r, i) => [r, i]));
+  return { root, bones, mesh, region, regionIdx, regions: head.regions };
 }
 function loadModel() {
-  if (!modelP) {
-    modelP = new Promise((res, rej) => new GLTFLoader().load(new URL('../models3d/avatar.glb', import.meta.url).href, res, undefined, rej))
-      .then(buildRig).catch((e) => { modelP = null; throw e; });
-  }
+  if (!modelP) modelP = loadAvatar().catch((e) => { modelP = null; throw e; });
   return modelP;
+}
+// obarvaj mišice (glavne zeleno, pomožne svetlo zeleno, ostalo belo)
+function paint(rig, roles) {
+  const c = rig.mesh.geometry.attributes.color, R = rig.regions;
+  for (let i = 0; i < rig.region.length; i++) {
+    const role = roles[R[rig.region[i]]];
+    (role === 'P' ? COL.P : role === 'S' ? COL.S : BASE).toArray(c.array, i * 3);
+  }
+  c.needsUpdate = true;
 }
 
 function getRenderer() {
@@ -143,17 +128,12 @@ export function mount3D(container, ex, opts = {}) {
   loadModel().then((rig) => {
     if (stopped) return;
     status.remove();
-    const { root, bones, meshes } = rig;
+    const { root, bones } = rig;
     scene.add(root);
-    // obarvaj mišice te vaje: glavne zeleno (rahlo žarijo), pomožne svetlo zeleno, ostalo belo
     const roles = {};
     const m = EX_REGIONS[ex.id];
     if (m) { for (const r of m.s) roles[r] = 'S'; for (const r of m.p) roles[r] = 'P'; }
-    for (const o of meshes) {
-      const rs = o.userData.regions.map((r) => roles[r]);
-      const role = rs.includes('P') ? 'P' : rs.includes('S') ? 'S' : null;
-      o.material = role ? new THREE.MeshStandardMaterial({ color: COL[role], emissive: COL[role], emissiveIntensity: role === 'P' ? 0.28 : 0.1, roughness: 0.5 }) : o.userData.base;
-    }
+    paint(rig, roles);
     // mirovna poza
     for (const b of Object.values(bones)) { if (!b.userData.q0) { b.userData.q0 = b.quaternion.clone(); b.userData.p0 = b.position.clone(); } }
     root.updateMatrixWorld(true);
@@ -322,3 +302,4 @@ export function mount3D(container, ex, opts = {}) {
   function stop() { stopped = true; cancelAnimationFrame(raf); ro.disconnect(); }
   return { stop, set speed(v) { opts.speed = v; } };
 }
+export { loadModel as _loadModel, paint as _paint };
