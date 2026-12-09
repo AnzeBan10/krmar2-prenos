@@ -1,6 +1,6 @@
 // Zaslon AI trenerja: kamera + zaznava drže + štetje + povratne informacije + snemanje
 import { RepCounter, POSE_CONNECTIONS } from './coach-engine.js';
-import { Animator } from './animator.js';
+import { MEDIA, mediaHtml } from './media.js';
 import { state, save } from './store.js';
 import { speak as speakRaw, vibrate } from './native.js';
 import { T, exLang } from './lang.js';
@@ -38,7 +38,9 @@ export function runCoach({ ex, target, setLabel = '' }) {
     ov.classList.add('show');
     const video = $('.coach-video', ov), canvas = $('.coach-canvas', ov), ctx = canvas.getContext('2d');
     const cueEl = $('.coach-cue', ov), cdEl = $('.coach-countdown', ov);
-    const anim = new Animator($('.pip-anim', ov), ex, { speed: 1 }); anim.start();
+    $('.pip-anim', ov).innerHTML = MEDIA[ex.id] ? mediaHtml(ex.id) : '';
+    if (!MEDIA[ex.id]) $('.coach-pip', ov).style.display = 'none';
+    const anim = { stop() {} };
     let front = state.settings.frontCam;
     let stream = null, landmarker = null, running = true, counter = new RepCounter(ex), lastVideoTime = -1;
     let recorder = null, chunks = [], recUrl = null, recording = state.settings.record;

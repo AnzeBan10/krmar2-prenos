@@ -390,3 +390,8 @@ button.item { width: 100%; text-align: left; border: 0; }
 .demo-inset { position: absolute; top: 10px; right: 10px; width: 78px; height: 96px; border-radius: 12px; overflow: hidden; background: #2a2e35; border: 2px solid rgba(255,255,255,.18); padding: 0; display: flex; flex-direction: column; }
 .demo-inset img { width: 100%; flex: 1; min-height: 0; object-fit: contain; } .demo-inset small { font-size: 10px; background: rgba(0,0,0,.6); color: #ddd; padding: 2px 0; }
 .anim-box { background: radial-gradient(circle at 50% 42%, #2c3038, #16191e); }
+
+.thumb-ph { width: 100%; height: 100%; display: grid; place-items: center; font-size: 26px; background: #2a2e35; }
+.media-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 64px; height: 100%; min-height: 200px; color: var(--muted); } .media-ph small { font-size: 14px; }
+.still-tag { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.5); color: #ddd; font-size: 12px; padding: 4px 10px; border-radius: 99px; }
+.coach-pip .pip-anim { background: #2a2e35; } .coach-pip .pip-anim img { width: 100%; height: 100%; object-fit: contain; }

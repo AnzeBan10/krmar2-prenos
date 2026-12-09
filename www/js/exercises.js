@@ -637,11 +637,13 @@ EXERCISES.push(
 );
 for (const [id, r] of [['lat_pulldown', 0.65], ['cable_row', 0.65], ['leg_press', 2.0], ['leg_extension', 0.6], ['triceps_pushdown', 0.35]]) EXERCISES.find((e) => e.id === id).load = { kind: 'stack', ratio: r };
 
+// brez slike lika (MuscledeX) – skrito iz seznamov
+for (const id of ['wall_sit', 'bike', 'treadmill_run']) { const e = EXERCISES.find((x) => x.id === id); if (e) e.hidden = true; }
 export const byId = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 
 export function availableFor(eqList) {
   const have = new Set(['none', 'mat', ...eqList]);
-  return EXERCISES.filter((e) => e.eq.every((q) => have.has(q)) || (e.alt && e.alt.every((q) => have.has(q))));
+  return EXERCISES.filter((e) => !e.hidden && ( e.eq.every((q) => have.has(q)) || (e.alt && e.alt.every((q) => have.has(q)))));
 }
 
 export const canTrack = (ex) => !!ex.track && !!ex.cam;

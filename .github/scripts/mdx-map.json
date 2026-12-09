@@ -320,5 +320,23 @@
   "w": 977,
   "h": 1260,
   "loop": "cell-triceps-pushdown-cable.loop.avif"
+ },
+ "pistol": {
+  "stem": "cell-squat-none-bodyweight-single-leg-box",
+  "url": "/app/pics/h/cell-squat-none-bodyweight-single-leg-box.23faa3a7f6.avif",
+  "w": 1017,
+  "h": 1012
+ },
+ "jump_squat": {
+  "stem": "movement-squat",
+  "url": "/app/pics/h/movement-squat.df06cc8b94.avif",
+  "w": 1200,
+  "h": 872
+ },
+ "muscle_up": {
+  "stem": "cell-pull-up-overhand-bodyweight-wide-grip",
+  "url": "/app/pics/h/cell-pull-up-overhand-bodyweight-wide-grip.ce44331359.avif",
+  "w": 870,
+  "h": 1260
  }
 }

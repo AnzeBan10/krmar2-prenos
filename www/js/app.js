@@ -7,7 +7,7 @@ import { quoteFor } from './quotes.js';
 import { applyExLang, exLang, T } from './lang.js';
 import { REGIONS, regionName, weeklySets, laggingMuscles, missions, pinMission, unpinMission, bodyMapSvg, exercisesFor, EX_REGIONS, WEEK_TARGET, weekStart, exerciseMapSvg, MAPCOL } from './muscles.js';
 import { MEDIA, mediaHtml, loadMedia, hasMedia } from './media.js';
-const thumb = (ex) => (hasMedia(ex.id) ? `<img class="thumb-img" src="${MEDIA[ex.id].img}" alt="" loading="lazy">` : staticThumb(ex));
+const thumb = (ex) => (hasMedia(ex.id) && MEDIA[ex.id].img ? `<img class="thumb-img" src="${MEDIA[ex.id].img}" alt="" loading="lazy">` : `<div class="thumb-ph">${(EQUIPMENT[ex.eq[0]] || EQUIPMENT.none).icon}</div>`);
 applyExLang(state.settings.exLang);
 const setExLang = (l) => { state.settings.exLang = l; save(); location.reload(); };
 const CREDIT = '<a class="credit" href="https://pikselj.si/" target="_blank" rel="noopener">Izdelal <b>Pikselj</b> · pikselj.si</a>';
@@ -26,32 +26,12 @@ const fmtDate = (d) => new Date(d + 'T12:00').toLocaleDateString('sl-SI', { day:
 let animators = [];
 const stopAnims = () => { animators.forEach((a) => a.stop()); animators = []; };
 function mountAnims(root = app) {
+  // prikaz vaje: prava animacija lika (MuscledeX), sicer slika lika
   $$('[data-anim]', root).forEach((el) => {
-    const box = el.parentElement;
-    const md = MEDIA[el.dataset.anim];
-    // prava animacija (posnetek gibanja) ima prednost
-    if (md && md.loop && !el.dataset.forceAnim) {
-      el.innerHTML = mediaHtml(el.dataset.anim);
-      box.classList.add('has-media');
-      if (!box.querySelector('.demo-toggle')) {
-        const b = document.createElement('button'); b.className = 'demo-toggle'; b.textContent = '🎬 Animirana postava';
-        b.onclick = () => { el.dataset.forceAnim = '1'; b.remove(); box.classList.remove('has-media'); stopAnims(); mountAnims(box.parentElement); };
-        box.appendChild(b);
-      }
-      return;
-    }
-    // sicer animirana postava + slika lika v kotu (pravilen položaj)
-    if (md && md.img && !box.querySelector('.demo-inset')) {
-      const i = document.createElement('button'); i.className = 'demo-inset';
-      i.innerHTML = `<img src="${md.img}" alt=""><small>📷 položaj</small>`;
-      i.onclick = () => { const ov = $('#overlay'); ov.innerHTML = `<div class="sheet" data-x><div class="sheet-body"><img src="${md.img}" style="width:100%;max-height:70vh;object-fit:contain;background:#22262d;border-radius:14px"><p class="muted small">Pravilen položaj</p><button class="btn primary" data-x>Zapri</button></div></div>`; ov.classList.add('show'); ov.onclick = (e) => { if (e.target.closest('[data-x]') === e.target || e.target.matches('button')) { ov.classList.remove('show'); ov.innerHTML = ''; ov.onclick = null; } }; };
-      box.appendChild(i);
-    }
-    const chips = $$('.phase', box.parentElement);
-    const exA = byId[el.dataset.anim], tall = isTall(exA);
-    if (tall) box.classList.add('tall');
-    const a = new Animator(el, exA, { aspect: tall ? 0.8 : 1.25, labelEl: box.querySelector('.anim-label'), onPhase: (i) => chips.forEach((c, k) => c.classList.toggle('on', k === i)) });
-    a.start(); animators.push(a);
+    const box = el.parentElement, id = el.dataset.anim, md = MEDIA[id];
+    box.classList.add('has-media');
+    el.innerHTML = md ? mediaHtml(id) : `<div class="media-ph">${(EQUIPMENT[byId[id]?.eq[0]] || EQUIPMENT.none).icon}<small>${esc(byId[id]?.name || '')}</small></div>`;
+    if (md && !md.loop && !box.querySelector('.still-tag')) { const t = document.createElement('span'); t.className = 'still-tag'; t.textContent = 'Pravilen položaj'; box.appendChild(t); }
   });
 }
 
@@ -443,6 +423,7 @@ function exMusclesCard(ex) {
     <small class="muted"><b class="mp">●</b> glavne · <b class="ms">●</b> pomožne</small></div></section>`;
 }
 function phasesHtml(ex) {
+  return '';
   const fr = ex.anim.frames;
   if (fr.length > 6 || fr.every((f) => f.label === fr[0].label)) return '';
   return `<div class="phases">${fr.map((f, i) => `<div class="phase"><div class="ph-img">${frameThumb(ex, i)}</div><span><b>${i + 1}</b>${f.label || ''}</span></div>`).join('<i>→</i>')}</div>`;
