@@ -1,0 +1,37 @@
+name: MakeHuman sredstva (koža, lasje, oblačila)
+on:
+  workflow_dispatch:
+  push:
+    branches: [fitpro-ai]
+    paths: ['.github/workflows/mh-assets.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prenesi MakeHuman 1.1 (CC0 sistemska sredstva)
+        run: |
+          set -x
+          mkdir -p dl && cd dl
+          for u in \
+            https://download.tuxfamily.org/makehuman/releases/1.1.1/makehuman-1.1.1-windows.zip \
+            https://files.makehumancommunity.org/releases/1.1.1/makehuman-1.1.1-windows.zip \
+            https://github.com/makehumancommunity/makehuman/releases/download/v1.1.1/makehuman-1.1.1-windows.zip \
+            https://download.tuxfamily.org/makehuman/releases/1.1.1/makehuman-1.1.1-all-platforms.tar.gz \
+            https://launchpad.net/~makehuman-official/+archive/ubuntu/makehuman-11x/+files/makehuman_1.1.1.orig.tar.gz ; do
+            curl -fL --retry 3 -o pkg "$u" && { echo "OK $u"; ls -la pkg; break; } || echo "FAIL $u"
+          done
+          file pkg
+          mkdir x && (unzip -q pkg -d x || tar xzf pkg -C x)
+          find x -type d \( -path "*data/skins*" -o -path "*data/hair*" -o -path "*data/clothes*" -o -path "*data/eyebrows*" -o -path "*data/eyelashes*" \) -maxdepth 6 | head -80
+          D=$(dirname $(find x -type d -path "*data/skins" | head -1))
+          echo "DATA=$D"
+          ls $D/skins $D/hair $D/clothes $D/eyebrows $D/eyelashes $D/teeth 2>&1 | head -100
+          tar czf ../mh-assets.tgz -C $D skins hair clothes eyebrows eyelashes teeth eyes 2>/dev/null || tar czf ../mh-assets.tgz -C $D skins hair clothes eyebrows eyelashes
+          ls -la ../mh-assets.tgz
+      - name: Objavi
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete mh-assets -y --cleanup-tag -R ${{ github.repository }} || true
+          gh release create mh-assets mh-assets.tgz -R ${{ github.repository }} --target ${{ github.sha }} --prerelease -t "MakeHuman sredstva (CC0)" -n "Koža, lasje, obrvi, trepalnice in oblačila iz MakeHuman 1.1 (CC0) za 3D avatar."
