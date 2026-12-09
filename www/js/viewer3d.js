@@ -26,6 +26,8 @@ async function loadAvatar() {
   const pos = take(Float32Array, nv * 3), nrm = take(Float32Array, nv * 3);
   const idx = take(nv < 65536 ? Uint16Array : Uint32Array, nf * 3);
   const si = take(Uint8Array, nv * 4), sw8 = take(Uint8Array, nv * 4), region = take(Uint8Array, nv);
+  const ao8 = head.ao ? take(Uint8Array, nv) : null;
+  const ao = new Float32Array(nv); for (let i = 0; i < nv; i++) ao[i] = ao8 ? ao8[i] / 255 : 1;
   const sw = new Float32Array(nv * 4);
   for (let i = 0; i < nv; i++) { let t = 0; for (let k = 0; k < 4; k++) t += sw8[i * 4 + k]; for (let k = 0; k < 4; k++) sw[i * 4 + k] = t ? sw8[i * 4 + k] / t : k === 0 ? 1 : 0; }
   const g = new THREE.BufferGeometry();
@@ -33,7 +35,7 @@ async function loadAvatar() {
   g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
   g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Uint16Array.from(si), 4));
   g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
-  const col = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) BASE.toArray(col, i * 3);
+  const col = new Float32Array(nv * 3);
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
   // okostje
@@ -45,13 +47,15 @@ async function loadAvatar() {
     if (b.parent) { const pp = head.bones.find((x) => x.name === b.parent).pos; bone.position.copy(w.sub(new THREE.Vector3(...pp))); bones[b.parent].add(bone); } else { bone.position.copy(w); root.add(bone); }
   }
   root.updateMatrixWorld(true);
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0.0 });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.0 });
   const mesh = new THREE.SkinnedMesh(g, mat);
   mesh.castShadow = true; mesh.frustumCulled = false;
   root.add(mesh);
   mesh.bind(new THREE.Skeleton(list));
   const regionIdx = Object.fromEntries(head.regions.map((r, i) => [r, i]));
-  return { root, bones, mesh, region, regionIdx, regions: head.regions };
+  const rig = { root, bones, mesh, region, ao, regionIdx, regions: head.regions };
+  paint(rig, {});
+  return rig;
 }
 function loadModel() {
   if (!modelP) modelP = loadAvatar().catch((e) => { modelP = null; throw e; });
@@ -61,8 +65,10 @@ function loadModel() {
 function paint(rig, roles) {
   const c = rig.mesh.geometry.attributes.color, R = rig.regions;
   for (let i = 0; i < rig.region.length; i++) {
-    const role = roles[R[rig.region[i]]];
-    (role === 'P' ? COL.P : role === 'S' ? COL.S : BASE).toArray(c.array, i * 3);
+    const role = roles[R[rig.region[i]]], a = rig.ao[i];
+    const k = role ? 0.55 + 0.45 * a : a; // žlebovi med mišicami so temnejši
+    const src = role === 'P' ? COL.P : role === 'S' ? COL.S : BASE;
+    c.array[i * 3] = src.r * k; c.array[i * 3 + 1] = src.g * k; c.array[i * 3 + 2] = src.b * k;
   }
   c.needsUpdate = true;
 }
