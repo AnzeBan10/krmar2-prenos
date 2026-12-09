@@ -5,15 +5,79 @@ import { GLTFLoader } from '../lib/three/jsm/loaders/GLTFLoader.js';
 import { solve, poseAt, GROUND } from './animator.js';
 import { EX_REGIONS } from './muscles.js';
 
-const COL = { base: new THREE.Color('#f2f2f3'), P: new THREE.Color('#ff5a4e'), S: new THREE.Color('#ffa08e') };
+const COL = { P: new THREE.Color('#22c55e'), S: new THREE.Color('#8fe3aa') };
 const SUPINE = new Set(['db_bench', 'bb_bench', 'db_pullover']);
 
 let shared = null; // { renderer, canvas }
 let modelP = null;
 
+// Avatar (white_muscular_calisthenics_avatar.glb) je statičen in sestavljen iz poimenovanih delov
+// (Z gor, spredaj −Y). Tu mu zgradimo okostje (imena kosti kot Mixamo) in vsak del pripnemo na svojo kost.
+const H = 1.78 / 3.21; // višina 1,78 m
+const cv = (x, y, z) => new THREE.Vector3(x * H, z * H, -y * H); // izvorne koordinate → three (Y gor, spredaj +Z)
+const RIG = [
+  // ime, starš, položaj (izvorne koordinate)
+  ['Hips', null, [0, 0, 1.5]], ['Spine', 'Hips', [0, 0, 1.78]], ['Spine1', 'Spine', [0, 0, 2.05]], ['Spine2', 'Spine1', [0, 0, 2.3]],
+  ['Neck', 'Spine2', [0, 0, 2.6]], ['Head', 'Neck', [0, 0, 2.8]], ['HeadTop', 'Head', [0, 0, 3.2]],
+];
+for (const [sd, sx] of [['Left', 1], ['Right', -1]]) {
+  RIG.push([sd + 'Shoulder', 'Spine2', [sx * 0.18, 0.02, 2.5]], [sd + 'Arm', sd + 'Shoulder', [sx * 0.43, 0, 2.48]], [sd + 'ForeArm', sd + 'Arm', [sx * 0.78, -0.005, 2.32]],
+    [sd + 'Hand', sd + 'ForeArm', [sx * 1.08, -0.02, 2.2]], [sd + 'HandEnd', sd + 'Hand', [sx * 1.2, -0.045, 2.16]],
+    [sd + 'UpLeg', 'Hips', [sx * 0.19, 0, 1.47]], [sd + 'Leg', sd + 'UpLeg', [sx * 0.216, 0, 0.85]], [sd + 'Foot', sd + 'Leg', [sx * 0.22, 0, 0.27]],
+    [sd + 'ToeBase', sd + 'Foot', [sx * 0.22, -0.36, 0.07]]);
+}
+// del modela → kost
+function boneOfPart(n) {
+  const m = n.match(/^([LR])_(.+)$/);
+  if (!m) return { pelvis: 'Hips', abdomen: 'Spine', ribcage: 'Spine2', upper_back: 'Spine2', neck: 'Neck', head: 'Head' }[n] || 'Spine1';
+  const sd = m[1] === 'R' ? 'Left' : 'Right', p = m[2]; // R_ je pri x>0 = levi bok lika, ki gleda proti +Z
+  if (/^(foot|ankle)$/.test(p)) return sd + 'Foot';
+  if (/^(calf|calf_muscle|knee)$/.test(p)) return sd + 'Leg';
+  if (/^(thigh|quadriceps|hamstring)$/.test(p)) return sd + 'UpLeg';
+  if (p === 'glute') return 'Hips';
+  if (/^(oblique|ab_segment_\d|ab_line)$/.test(p)) return 'Spine';
+  if (/^(pectoral|pec_seam|lat|trap)$/.test(p)) return 'Spine2';
+  if (/^(deltoid|upper_arm|biceps|triceps)$/.test(p)) return sd + 'Arm';
+  if (/^(elbow|forearm|forearm_muscle)$/.test(p)) return sd + 'ForeArm';
+  if (/^(hand|finger_\d)$/.test(p)) return sd + 'Hand';
+  return 'Spine1';
+}
+// del modela → mišična regija (za barvanje)
+function regionsOfPart(n) {
+  const p = n.replace(/^[LR]_/, '');
+  return ({ pectoral: ['chest'], deltoid: ['delts', 'rear_delts'], biceps: ['biceps'], triceps: ['triceps'], forearm_muscle: ['forearms'],
+    abdomen: ['abs'], ab_segment_1: ['abs'], ab_segment_2: ['abs'], ab_segment_3: ['abs'], oblique: ['obliques'], lat: ['lats'], trap: ['traps'],
+    upper_back: ['traps', 'rear_delts', 'lats'], pelvis: ['lower_back'], glute: ['glutes'], quadriceps: ['quads'], hamstring: ['hamstrings'], calf_muscle: ['calves'] })[p] || [];
+}
+function buildRig(gltf) {
+  const root = new THREE.Group(); root.name = 'avatar';
+  const bones = {};
+  for (const [name, parent, pos] of RIG) {
+    const b = new THREE.Bone(); b.name = name; bones[name] = b;
+    const w = cv(...pos);
+    if (parent) { b.position.copy(w.sub(cv(...RIG.find((r) => r[0] === parent)[2]))); bones[parent].add(b); } else { b.position.copy(w); root.add(b); }
+  }
+  const src = gltf.scene; src.rotation.x = -Math.PI / 2; src.scale.setScalar(H);
+  root.add(src); root.updateMatrixWorld(true);
+  const meshes = [];
+  src.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  for (const o of meshes) {
+    const name = (o.name || o.parent?.name || '').replace(/\.\d+$/, '');
+    if (name === 'ground') { o.removeFromParent(); continue; }
+    o.userData.part = name; o.userData.regions = regionsOfPart(name);
+    o.geometry.computeVertexNormals();
+    bones[boneOfPart(name)].attach(o);
+    o.castShadow = true;
+    o.userData.base = new THREE.MeshStandardMaterial({ vertexColors: !!o.geometry.attributes.color, color: o.geometry.attributes.color ? '#ffffff' : '#f1f1ee', roughness: 0.55, metalness: 0 });
+    o.material = o.userData.base;
+  }
+  src.removeFromParent();
+  return { root, bones, meshes: meshes.filter((m) => m.userData.part !== 'ground') };
+}
 function loadModel() {
   if (!modelP) {
-    modelP = new Promise((res, rej) => new GLTFLoader().load(new URL('../models3d/xbot.glb', import.meta.url).href, res, undefined, rej)).catch((e) => { modelP = null; throw e; });
+    modelP = new Promise((res, rej) => new GLTFLoader().load(new URL('../models3d/avatar.glb', import.meta.url).href, res, undefined, rej))
+      .then(buildRig).catch((e) => { modelP = null; throw e; });
   }
   return modelP;
 }
@@ -34,50 +98,6 @@ function getRenderer() {
 }
 
 const nm = (s) => s.replace(/[^A-Za-z]/g, '').replace(/^mixamorig/, '');
-
-// barvanje mišic po vplivu kosti in smeri normale (spredaj/zadaj)
-function regionOfVertex(bone, nz, ny, tAlong) {
-  const front = nz > 0.05, back = nz < -0.05;
-  switch (bone) {
-    case 'Hips': return back && ny < 0.6 ? 'glutes' : null;
-    case 'Spine': return front ? 'abs' : back ? 'lower_back' : 'obliques';
-    case 'Spine1': return front ? 'abs' : back ? 'lats' : 'obliques';
-    case 'Spine2': return front ? 'chest' : back ? 'lats' : 'lats';
-    case 'Neck': case 'LeftShoulder': case 'RightShoulder': return back || !front ? 'traps' : null;
-    case 'LeftArm': case 'RightArm': return tAlong < 0.3 ? (back ? 'rear_delts' : 'delts') : front ? 'biceps' : back ? 'triceps' : null;
-    case 'LeftForeArm': case 'RightForeArm': return 'forearms';
-    case 'LeftUpLeg': case 'RightUpLeg': return front ? 'quads' : back ? 'hamstrings' : null;
-    case 'LeftLeg': case 'RightLeg': return back ? 'calves' : null;
-    default: return null;
-  }
-}
-
-function paintMuscles(mesh, bones, roles) {
-  const g = mesh.geometry;
-  const n = g.attributes.position.count;
-  if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  const col = g.attributes.color, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, nrm = g.attributes.normal, pos = g.attributes.position;
-  const boneNames = mesh.skeleton.bones.map((b) => nm(b.name));
-  // višina telesa v vezni pozi (za oceno »zgoraj/spodaj«)
-  let minY = Infinity, maxY = -Infinity;
-  for (let i = 0; i < n; i++) { const y = pos.getY(i); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
-  const bonePos = mesh.skeleton.boneInverses.map((m) => new THREE.Vector3().setFromMatrixPosition(m.clone().invert()));
-  const v = new THREE.Vector3();
-  for (let i = 0; i < n; i++) {
-    let best = 0, bi = 0;
-    for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > best) { best = w; bi = si.getComponent(i, k); } }
-    const bn = boneNames[bi];
-    v.fromBufferAttribute(pos, i);
-    let tAlong = 1;
-    const child = mesh.skeleton.bones[bi].children.find((c) => c.isBone);
-    if (child) { const ci = mesh.skeleton.bones.indexOf(child); const a = bonePos[bi], b = bonePos[ci]; const ab = b.clone().sub(a); tAlong = Math.max(0, Math.min(1, v.clone().sub(a).dot(ab) / ab.lengthSq())); }
-    const r = regionOfVertex(bn, nrm.getZ(i), (v.y - minY) / (maxY - minY), tAlong);
-    const role = r && roles[r];
-    const c = role === 'P' ? COL.P : role === 'S' ? COL.S : COL.base;
-    col.setXYZ(i, c.r, c.g, c.b);
-  }
-  col.needsUpdate = true;
-}
 
 function propMeshes() {
   const iron = new THREE.MeshStandardMaterial({ color: '#2b2e33', roughness: 0.45, metalness: 0.6 });
@@ -120,26 +140,20 @@ export function mount3D(container, ex, opts = {}) {
   resize();
   const ro = new ResizeObserver(resize); ro.observe(container);
 
-  loadModel().then((gltf) => {
+  loadModel().then((rig) => {
     if (stopped) return;
     status.remove();
-    const root = gltf.scene; // uporabimo en primerek (vsakič ponastavimo pozo)
+    const { root, bones, meshes } = rig;
     scene.add(root);
-    const bones = {};
-    root.traverse((o) => {
-      if (o.isBone) bones[nm(o.name)] = o;
-      if (o.isSkinnedMesh) { o.castShadow = true; o.frustumCulled = false; }
-    });
-    // material: bel »glinen« videz + barve mišic
+    // obarvaj mišice te vaje: glavne zeleno (rahlo žarijo), pomožne svetlo zeleno, ostalo belo
     const roles = {};
     const m = EX_REGIONS[ex.id];
     if (m) { for (const r of m.s) roles[r] = 'S'; for (const r of m.p) roles[r] = 'P'; }
-    root.traverse((o) => {
-      if (!o.isSkinnedMesh) return;
-      if (!o.userData.rest) o.userData.rest = true;
-      paintMuscles(o, bones, roles);
-      o.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.0 });
-    });
+    for (const o of meshes) {
+      const rs = o.userData.regions.map((r) => roles[r]);
+      const role = rs.includes('P') ? 'P' : rs.includes('S') ? 'S' : null;
+      o.material = role ? new THREE.MeshStandardMaterial({ color: COL[role], emissive: COL[role], emissiveIntensity: role === 'P' ? 0.28 : 0.1, roughness: 0.5 }) : o.userData.base;
+    }
     // mirovna poza
     for (const b of Object.values(bones)) { if (!b.userData.q0) { b.userData.q0 = b.quaternion.clone(); b.userData.p0 = b.position.clone(); } }
     root.updateMatrixWorld(true);
@@ -253,7 +267,7 @@ export function mount3D(container, ex, opts = {}) {
       }
       root.updateMatrixWorld(true);
       // stik s tlemi: točke, ki so v animaciji na tleh, postavi na tla
-      if (!ex.noGround) {
+      if (!ex.noGround && !(ex.scene || []).some((it) => it.type === 'bar')) {
         const cands = view === 'front' ? [[j.anL, 'LeftToeBase'], [j.anR, 'RightToeBase'], [j.wrL, 'RightHand'], [j.wrR, 'LeftHand']] : [[j.toeN, 'RightToeBase'], [j.toeF, 'LeftToeBase'], [j.anN, 'RightFoot'], [j.anF, 'LeftFoot'], [j.wrN, 'RightHand'], [j.wrF, 'LeftHand']];
         let minY = Infinity;
         for (const [pt, bn] of cands) if (pt[1] >= GROUND - 7 && bones[bn]) minY = Math.min(minY, wp(bones[bn]).y);

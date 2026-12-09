@@ -377,7 +377,7 @@ button.item { width: 100%; text-align: left; border: 0; }
 
 .ex-mus { display: flex; gap: 12px; align-items: center; } .ex-mus .map-pair { width: 110px; height: 140px; }
 .mus-list { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
-.mp { color: #ff6b5e; } .ms { color: #ffb1a3; }
+.mp { color: #22c55e; } .ms { color: #9be8b4; }
 
 .anim-box.has-media { background: radial-gradient(circle at 50% 45%, #2b2f36, #15181d); }
 .anim-box.has-media .anim { aspect-ratio: 1.1; display: grid; place-items: center; }
@@ -402,7 +402,7 @@ button.item { width: 100%; text-align: left; border: 0; }
 .anim-box.has-3d { background: radial-gradient(ellipse at 50% 35%, #2a303a 0%, #171a20 75%); }
 .view-tg { position: absolute; top: 8px; right: 8px; display: flex; background: rgba(0,0,0,.45); border-radius: 999px; padding: 2px; z-index: 3; }
 .view-tg button { border: 0; background: none; color: #cfd5de; font: 600 12px/1 inherit; padding: 6px 11px; border-radius: 999px; }
-.view-tg button.on { background: #ff5a4e; color: #fff; }
+.view-tg button.on { background: #22c55e; color: #fff; }
 .drag-hint { position: absolute; left: 10px; top: 10px; font-size: 11px; color: rgba(255,255,255,.55); z-index: 2; pointer-events: none; }
 .scan-thumbs { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0; }
 .scan-thumbs:empty { display: none; }

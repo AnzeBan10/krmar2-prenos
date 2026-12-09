@@ -117,7 +117,7 @@ export function exerciseMapSvg(exId, side = 'front') {
   let s = silhouette();
   for (const [r, d] of Object.entries(map)) {
     const role = m.p.includes(r) ? 'p' : m.s.includes(r) ? 's' : '';
-    const fill = role === 'p' ? '#ff5a4e' : role === 's' ? '#ffa08e' : '#e4e7eb';
+    const fill = role === 'p' ? '#22c55e' : role === 's' ? '#9be8b4' : '#e4e7eb';
     const a = `fill="${fill}" stroke="#9aa1aa" stroke-width=".8"`;
     s += `<path d="${d}" ${a}/><path d="${d}" transform="translate(200 0) scale(-1 1)" ${a}/>`;
   }
