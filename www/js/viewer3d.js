@@ -75,7 +75,7 @@ function loadModel() {
   return modelP;
 }
 // obarvaj mišice na koži: glavne izrazito zeleno, pomožne rahlo zeleno
-const TINT = { P: [0.22, 1.3, 0.3], S: [0.62, 1.18, 0.6] };
+const TINT = { P: [0.08, 0.78, 0.24], S: [0.5, 0.92, 0.58] };
 function paint(rig, roles) {
   const c = rig.mesh.geometry.attributes.color, R = rig.regions;
   for (let i = 0; i < rig.region.length; i++) {

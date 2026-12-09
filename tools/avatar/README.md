@@ -1,7 +1,7 @@
 # 3D človek FitPro
 
 `www/models3d/human.bin` (+ teksture) zgradi `build_human.py` iz odprtih sredstev **MakeHuman** (CC0):
-navaden atletski moški s pravim obrazom, kožo, očmi, obrvmi, trepalnicami, kratkimi lasmi, športnimi copati
+bel mišičast moški (kot kip) s pravim obrazom, brez las, z izrazitimi mišicami (žlebovi, trebušne ploščice), športnimi copati
 in kratkimi športnimi hlačami. Zgoraj je gol, da se med vajo vidijo zeleno obarvane mišice.
 
 1. Osnova (mreža, oblike, okostje, oči):

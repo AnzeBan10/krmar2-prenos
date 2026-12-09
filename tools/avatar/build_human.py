@@ -22,17 +22,22 @@ OUTDIR = OUTDIR or 'www/models3d'
 
 TARGETS = [
     ('macrodetails/caucasian-male-young', 1.0),
-    ('macrodetails/universal-male-young-averagemuscle-averageweight', .1),
-    ('macrodetails/universal-male-young-maxmuscle-averageweight', .6),
-    ('macrodetails/universal-male-young-maxmuscle-minweight', .25),
-    ('macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions', .75),
-    ('torso/torso-vshape-incr', .35),
-    ('stomach/stomach-tone-incr', .6),
-    ('measure/measure-shoulder-dist-incr', .15),
+    ('macrodetails/universal-male-young-maxmuscle-averageweight', .5),
+    ('macrodetails/universal-male-young-maxmuscle-minweight', .5),
+    ('macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions', .5),
+    ('macrodetails/proportions/male-young-maxmuscle-minweight-idealproportions', .5),
+    ('torso/torso-vshape-incr', .5),
+    ('torso/torso-muscle-pectoral-incr', .45),
+    ('torso/torso-muscle-dorsi-incr', .45),
+    ('stomach/stomach-tone-incr', 1.0),
+    ('measure/measure-shoulder-dist-incr', .2),
+    ('measure/measure-waist-circ-decr', .2),
 ]
 for sd in 'lr':
-    TARGETS += [(f'armslegs/{sd}-upperarm-muscle-incr', .35), (f'armslegs/{sd}-upperarm-shoulder-muscle-incr', .3),
-                (f'armslegs/{sd}-lowerleg-muscle-incr', .3)]
+    TARGETS += [(f'armslegs/{sd}-upperarm-muscle-incr', .6), (f'armslegs/{sd}-upperarm-shoulder-muscle-incr', .6),
+                (f'armslegs/{sd}-lowerarm-muscle-incr', .4), (f'armslegs/{sd}-upperleg-muscle-incr', .5),
+                (f'armslegs/{sd}-lowerleg-muscle-incr', .6), (f'armslegs/{sd}-upperarm-fat-decr', .4)]
+WHITE = '#efefec'
 
 REGIONS = ['none', 'chest', 'delts', 'rear_delts', 'traps', 'lats', 'lower_back', 'biceps', 'triceps', 'forearms',
            'abs', 'obliques', 'glutes', 'quads', 'hamstrings', 'calves']
@@ -218,13 +223,13 @@ def main():
         P = M(P)
         P2, UV, T2, (A2,) = split_uv(P, T, TT, pvt, [A])
         tex = save_tex(tex_src, os.path.join(OUTDIR, tex_name), size, alpha) if tex_src else None
-        parts.append(dict(name=name, P=P2, UV=UV, T=T2, A=A2, mat=dict(mat, map=tex)))
+        m = dict(mat)
+        if tex: m['map'] = tex
+        parts.append(dict(name=name, P=P2, UV=UV if tex else None, T=T2, A=A2, mat=m))
         print(name, len(P2), 'oglišč', len(T2), 'trikotnikov', ('skrije %d' % len(dele)) if dele else '')
     X = ASSETS
-    proxy('eyes', os.path.join(DATA, 'eyes/high-poly/high-poly.mhclo'), os.path.join(DATA, 'eyes/materials/brown_eye.png'), 'eyes.png', 512, True, dict(alphaTest=.3, rough=.15))
-    proxy('lashes', f'{X}/eyelashes/eyelashes01/eyelashes01.mhclo', f'{X}/eyelashes/eyelashes01/eyelashes01.png', 'lashes.png', 256, True, dict(alphaTest=.35, rough=.8, double=True))
-    proxy('brows', f'{X}/eyebrows/eyebrow001/eyebrow001.mhclo', f'{X}/eyebrows/eyebrow001/eyebrow001.png', 'brows.png', 256, True, dict(alphaTest=.25, rough=.8, double=True))
-    proxy('hair', f'{X}/hair/short02/short02.mhclo', f'{X}/hair/short02/short02_diffuse.png', 'hair.png', 1024, True, dict(alphaTest=.4, rough=.7, double=True))
+    # oči kot pri kipu: bele, brez šarenice
+    proxy('eyes', os.path.join(DATA, 'eyes/low-poly/low-poly.mhclo'), None, None, 0, False, dict(color=WHITE, rough=.5))
     proxy('shoes', f'{X}/clothes/shoes05/shoes05.mhclo', f'{X}/clothes/shoes05/shoes05_diffuse.png', 'shoes.jpg', 512, False, dict(rough=.6))
     # ---------------- telo ----------------
     keepF = [(f, ft) for f, ft in zip(Fb, FTb) if not all(v in hidden for v in f)]
@@ -313,14 +318,35 @@ def main():
     # robovi hlač so odprti: dvostranski material
     parts[-1]['mat']['double'] = True
     print('hlače', len(SP), 'oglišč')
-    # senčenje gub (rahlo)
+    # žlebovi med mišicami in trebušne ploščice (da se mišice lepo vidijo na belem)
+    gw = np.zeros(len(P))
+    PAIRS = {('abs', 'chest'), ('chest', 'delts'), ('biceps', 'delts'), ('delts', 'triceps'), ('biceps', 'triceps'), ('abs', 'obliques'),
+             ('hamstrings', 'quads'), ('glutes', 'hamstrings'), ('lats', 'obliques'), ('lats', 'lower_back'), ('delts', 'traps'),
+             ('chest', 'obliques'), ('delts', 'rear_delts'), ('rear_delts', 'triceps'), ('biceps', 'forearms'), ('forearms', 'triceps'),
+             ('calves', 'none'), ('lats', 'rear_delts')}
+    for i in range(len(P)):
+        ri = REGIONS[region[i]]
+        for rj in set(REGIONS[x] for x in region[nb[i]]):
+            if tuple(sorted((ri, rj))) in PAIRS: gw[i] = 1; break
+    ab = region == RI['abs']
+    if ab.any():
+        ya = P[ab, 1]; y_lo, y_hi = np.percentile(ya, 6), np.percentile(ya, 97)
+        lines = [y_lo + (y_hi - y_lo) * f for f in (.32, .57, .8)]
+        for i in np.where(ab)[0]:
+            if abs(P[i, 0]) < .0045: gw[i] = 1
+            for yl in lines:
+                if abs(P[i, 1] - yl) < .0045 and abs(P[i, 0]) < .07: gw[i] = max(gw[i], 1)
+    gw[H > .3] = 0
+    for _ in range(2): gw = np.array([.4 * gw[i] + .6 * gw[nb[i]].mean() for i in range(len(P))])
+    P = P - N * (gw * .0065)[:, None]
+    N = normals(P, T)
+    # senčenje gub
     lap = np.array([P[nb[i]].mean(0) - P[i] for i in range(len(P))])
     conc = (lap * N).sum(1)
     for _ in range(2): conc = np.array([.5 * conc[i] + .5 * conc[nb[i]].mean() for i in range(len(P))])
-    ao = np.clip(1 - conc / (np.percentile(np.abs(conc), 97) + 1e-9) * .22, .75, 1.0)
-    P2, UV, T2, (A2, R2, AO2) = split_uv(P, T, TT, VTs, [A, region, ao])
-    skin = save_tex(f'{X}/skins/young_caucasian_male/young_lightskinned_male_diffuse.png', os.path.join(OUTDIR, 'skin.jpg'), 1024)
-    parts.insert(0, dict(name='body', P=P2, UV=UV, T=T2, A=A2, R=R2.astype(np.uint8), AO=AO2, mat=dict(map=skin, rough=.62, body=True)))
+    ao = np.clip(1 - conc / (np.percentile(np.abs(conc), 96) + 1e-9) * .55, .5, 1.0)
+    P2, T2, A2, R2, AO2 = P, T, A, region, ao  # brez teksture: brez cepljenja po UV šivih (gladke normale)
+    parts.insert(0, dict(name='body', P=P2, UV=None, T=T2, A=A2, R=R2.astype(np.uint8), AO=AO2, mat=dict(color=WHITE, rough=.5, body=True)))
     print('telo', len(P2), 'oglišč', len(T2), 'trikotnikov')
     # ---------------- zapis ----------------
     head = {'v': 3, 'bones': [{'name': b, 'parent': PARENT[b], 'pos': np.round(pos[b], 5).tolist()} for b in APP], 'regions': REGIONS,
