@@ -26,7 +26,8 @@ export const EX_REGIONS = {
   chin_up: R(['lats', 'biceps']), db_pullover: R(['lats'], ['chest', 'triceps']), superman: R(['lower_back'], ['glutes', 'rear_delts']), pike_pushup: R(['delts'], ['triceps']),
   db_front_raise: R(['delts']), hammer_curl: R(['biceps', 'forearms']), bb_curl: R(['biceps'], ['forearms']), db_overhead_ext: R(['triceps']), db_kickback: R(['triceps']),
   sumo_squat: R(['quads', 'glutes']), bulgarian: R(['quads', 'glutes'], ['hamstrings']), jump_squat: R(['quads', 'glutes'], ['calves']), hip_thrust: R(['glutes'], ['hamstrings']),
-  donkey_kick: R(['glutes']), leg_raise: R(['abs'], ['obliques']), dead_bug: R(['abs'], ['obliques']),
+  donkey_kick: R(['glutes']), lat_pulldown: R(['lats'], ['biceps', 'rear_delts']), cable_row: R(['lats'], ['rear_delts', 'biceps', 'traps']),
+  leg_press: R(['quads', 'glutes'], ['hamstrings']), leg_extension: R(['quads']), triceps_pushdown: R(['triceps']), leg_raise: R(['abs'], ['obliques']), dead_bug: R(['abs'], ['obliques']),
 };
 export const exercisesFor = (region) => [...Object.entries(EX_REGIONS).filter(([, v]) => v.p.includes(region)), ...Object.entries(EX_REGIONS).filter(([, v]) => v.s.includes(region))].map(([id]) => id);
 

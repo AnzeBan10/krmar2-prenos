@@ -28,15 +28,24 @@ const stopAnims = () => { animators.forEach((a) => a.stop()); animators = []; };
 function mountAnims(root = app) {
   $$('[data-anim]', root).forEach((el) => {
     const box = el.parentElement;
-    if (hasMedia(el.dataset.anim) && !el.dataset.forceAnim) {
+    const md = MEDIA[el.dataset.anim];
+    // prava animacija (posnetek gibanja) ima prednost
+    if (md && md.loop && !el.dataset.forceAnim) {
       el.innerHTML = mediaHtml(el.dataset.anim);
       box.classList.add('has-media');
       if (!box.querySelector('.demo-toggle')) {
-        const b = document.createElement('button'); b.className = 'demo-toggle'; b.textContent = '🎬 Animacija gibanja';
+        const b = document.createElement('button'); b.className = 'demo-toggle'; b.textContent = '🎬 Animirana postava';
         b.onclick = () => { el.dataset.forceAnim = '1'; b.remove(); box.classList.remove('has-media'); stopAnims(); mountAnims(box.parentElement); };
         box.appendChild(b);
       }
       return;
+    }
+    // sicer animirana postava + slika lika v kotu (pravilen položaj)
+    if (md && md.img && !box.querySelector('.demo-inset')) {
+      const i = document.createElement('button'); i.className = 'demo-inset';
+      i.innerHTML = `<img src="${md.img}" alt=""><small>📷 položaj</small>`;
+      i.onclick = () => { const ov = $('#overlay'); ov.innerHTML = `<div class="sheet" data-x><div class="sheet-body"><img src="${md.img}" style="width:100%;max-height:70vh;object-fit:contain;background:#22262d;border-radius:14px"><p class="muted small">Pravilen položaj</p><button class="btn primary" data-x>Zapri</button></div></div>`; ov.classList.add('show'); ov.onclick = (e) => { if (e.target.closest('[data-x]') === e.target || e.target.matches('button')) { ov.classList.remove('show'); ov.innerHTML = ''; ov.onclick = null; } }; };
+      box.appendChild(i);
     }
     const chips = $$('.phase', box.parentElement);
     const exA = byId[el.dataset.anim], tall = isTall(exA);

@@ -285,5 +285,40 @@
   "url": "/app/pics/h/movement-pull-up.5f16c6946d.avif",
   "w": 920,
   "h": 1260
+ },
+ "lat_pulldown": {
+  "stem": "cell-lat-pulldown-wide-overhand-machine",
+  "url": "/app/pics/h/cell-lat-pulldown-wide-overhand-machine.04697cfa61.avif",
+  "w": 889,
+  "h": 1234,
+  "loop": "cell-lat-pulldown-wide-overhand-machine.loop.avif"
+ },
+ "cable_row": {
+  "stem": "cell-row-close-neutral-cable",
+  "url": "/app/pics/h/cell-row-close-neutral-cable.aa46fade36.avif",
+  "w": 1200,
+  "h": 913,
+  "loop": "cell-row-close-neutral-cable.loop.avif"
+ },
+ "leg_press": {
+  "stem": "cell-leg-press-machine",
+  "url": "/app/pics/h/cell-leg-press-machine.f79ff17b08.avif",
+  "w": 741,
+  "h": 558,
+  "loop": "cell-leg-press-machine.loop.avif"
+ },
+ "leg_extension": {
+  "stem": "cell-leg-extension-machine-single-leg",
+  "url": "/app/pics/h/cell-leg-extension-machine-single-leg.9be20e7028.avif",
+  "w": 1075,
+  "h": 1197,
+  "loop": "cell-leg-extension-machine-single-leg.loop.avif"
+ },
+ "triceps_pushdown": {
+  "stem": "cell-triceps-pushdown-cable",
+  "url": "/app/pics/h/cell-triceps-pushdown-cable.16c302e874.avif",
+  "w": 977,
+  "h": 1260,
+  "loop": "cell-triceps-pushdown-cable.loop.avif"
  }
 }

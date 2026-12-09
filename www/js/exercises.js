@@ -11,6 +11,7 @@ export const EQUIPMENT = {
   bench: { name: 'Klop', icon: '🛋️' },
   bike: { name: 'Sobno kolo', icon: '🚴' },
   treadmill: { name: 'Tekoča steza', icon: '🏃' },
+  machine: { name: 'Fitnes naprave (kabel, preša)', icon: '🏢' },
 };
 
 export const MUSCLES = {
@@ -584,6 +585,57 @@ const LOAD = {
 };
 for (const id of ['muscle_up', 'handstand', 'l_sit', 'pistol']) { const e = EXERCISES.find((x) => x.id === id); if (e) e.skill = true; }
 for (const [id, [kind, ratio]] of Object.entries(LOAD)) { const e = EXERCISES.find((x) => x.id === id); if (e) e.load = { kind, ratio }; }
+
+// ===== FITNES NAPRAVE (prave animacije iz MuscledeX) =====
+const SEAT = (x = 72) => [{ type: 'bench', x, y: 148, w: 46 }];
+EXERCISES.push(
+  {
+    id: 'lat_pulldown', name: 'Poteg na lat napravi', eq: ['machine'], muscles: ['back', 'biceps'], level: 1, type: 'reps', cam: null, met: 5, scene: SEAT(),
+    steps: ['Usedi se, kolena zatakni pod blazinice.', 'Drog primi širše od ramen z nadprijemom.', 'Prsi gor, povleci drog do zgornjega dela prsi.', 'Stisni lopatice navzdol in nazaj, nato počasi vrni.'],
+    mistakes: ['Zaklon s trupom', 'Vlečenje za vrat', 'Prehiter povratek'],
+    anim: { frames: [
+      { p: { hip: [100, 141], torso: 180, legN: { a: 90, b: 0 }, armN: { el: [104, 62], wr: [108, 36] } }, d: 900, hold: 150, label: 'Povleci do prsi' },
+      { p: { hip: [100, 141], torso: 176, legN: { a: 90, b: 0 }, armN: { el: [94, 110], wr: [106, 86] } }, d: 1000, hold: 250, label: 'Počasi gor' },
+    ] },
+  },
+  {
+    id: 'cable_row', name: 'Veslanje na kablu sede', eq: ['machine'], muscles: ['back', 'biceps'], level: 1, type: 'reps', cam: null, met: 5, scene: SEAT(70),
+    steps: ['Usedi se, stopala na opori, kolena rahlo pokrčena.', 'Ročaj primi z iztegnjenimi rokami, hrbet raven.', 'Povleci ročaj proti trebuhu, komolci ob telesu.', 'Stisni lopatice, nato počasi iztegni roke.'],
+    mistakes: ['Zibanje s trupom naprej-nazaj', 'Okrogel hrbet', 'Dvigovanje ramen'],
+    anim: { frames: [
+      { p: { hip: [96, 141], torso: 172, legN: { t: [152, 150], bend: 1 }, armN: { el: [122, 92], wr: [148, 94] } }, d: 800, hold: 150, label: 'Povleci k trebuhu' },
+      { p: { hip: [96, 141], torso: 182, legN: { t: [152, 150], bend: 1 }, armN: { el: [80, 100], wr: [102, 106] } }, d: 900, hold: 250, label: 'Počasi iztegni' },
+    ] },
+  },
+  {
+    id: 'leg_press', name: 'Nožna preša', eq: ['machine'], muscles: ['legs', 'glutes'], level: 1, type: 'reps', cam: null, met: 5,
+    steps: ['Usedi se, hrbet in zadnjica trdno na sedežu.', 'Stopala v širini ramen na sredino plošče.', 'Spusti ploščo, dokler kolena niso pod ~90°.', 'Potisni skozi pete, kolen na vrhu ne zakleni.'],
+    mistakes: ['Zaklepanje kolen', 'Dvigovanje zadnjice s sedeža', 'Kolena navznoter'],
+    anim: { frames: [
+      { p: { hip: [84, 148], torso: -135, headA: -150, legN: { t: [112, 112], bend: 1 }, footN: 150, armN: { a: 20, b: 40 } }, d: 900, hold: 150, label: 'Potisni skozi pete' },
+      { p: { hip: [84, 148], torso: -135, headA: -150, legN: { t: [136, 96], bend: 1 }, footN: 150, armN: { a: 20, b: 40 } }, d: 1000, hold: 200, label: 'Počasi spusti' },
+    ] },
+  },
+  {
+    id: 'leg_extension', name: 'Iztegovanje nog na napravi', eq: ['machine'], muscles: ['legs'], level: 1, type: 'reps', cam: null, met: 4, scene: SEAT(66),
+    steps: ['Usedi se, hrbet ob naslon, blazinica nad gležnji.', 'Primi ročaje ob sedežu.', 'Iztegni kolena do skoraj ravnih nog, stisni sprednja stegna.', 'Počasi spusti.'],
+    mistakes: ['Zamah', 'Dvigovanje zadnjice', 'Prehiter spust'],
+    anim: { frames: [
+      { p: { hip: [96, 141], torso: 184, legN: { a: 90, b: 2 }, legF: { a: 90, b: 0 }, armN: { a: 8, b: 20 } }, d: 800, hold: 150, label: 'Iztegni kolena' },
+      { p: { hip: [96, 141], torso: 184, legN: { a: 90, b: 86 }, legF: { a: 90, b: 0 }, armN: { a: 8, b: 20 } }, d: 1000, hold: 300, label: 'Počasi spusti' },
+    ] },
+  },
+  {
+    id: 'triceps_pushdown', name: 'Potisk tricepsa na kablu', eq: ['machine'], muscles: ['triceps'], level: 1, type: 'reps', cam: null, met: 4,
+    steps: ['Stoj pred kablom, drog primi z nadprijemom.', 'Komolci ob telesu, nadlakti mirne.', 'Potisni drog navzdol do iztegnjenih rok.', 'Počasi vrni do višine prsi.'],
+    mistakes: ['Komolci se premikajo naprej', 'Nagibanje nad drog', 'Premajhen obseg'],
+    anim: { frames: [
+      { p: { hip: [100, 104], torso: 176, legN: { t: [104, 177] }, legF: { t: [98, 177] }, armN: { el: [101, 80], wr: [124, 70] }, armF: { el: [99, 80], wr: [122, 70] } }, d: 700, hold: 150, label: 'Potisni dol' },
+      { p: { hip: [100, 104], torso: 176, legN: { t: [104, 177] }, legF: { t: [98, 177] }, armN: { el: [101, 80], wr: [106, 106] }, armF: { el: [99, 80], wr: [104, 106] } }, d: 900, hold: 250, label: 'Počasi gor' },
+    ] },
+  },
+);
+for (const [id, r] of [['lat_pulldown', 0.65], ['cable_row', 0.65], ['leg_press', 2.0], ['leg_extension', 0.6], ['triceps_pushdown', 0.35]]) EXERCISES.find((e) => e.id === id).load = { kind: 'stack', ratio: r };
 
 export const byId = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 

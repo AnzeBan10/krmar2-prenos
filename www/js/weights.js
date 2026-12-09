@@ -21,9 +21,10 @@ export function repRange(goalKey = state.prefs?.repGoal || 'hyper') {
 const round = (kind, kg) => {
   if (kind === 'bb') return Math.max(20, Math.round(kg / 2.5) * 2.5);
   if (kind === 'kb') return Math.max(4, Math.round(kg / 4) * 4);
+  if (kind === 'stack') return Math.max(5, Math.round(kg / 5) * 5);
   return kg < 10 ? Math.max(1, Math.round(kg)) : Math.round(kg / 2) * 2;
 };
-const plateStep = (kind, kg) => (kind === 'bb' ? 2.5 : kind === 'kb' ? 4 : kg < 10 ? 1 : 2);
+const plateStep = (kind, kg) => (kind === 'bb' ? 2.5 : kind === 'kb' ? 4 : kind === 'stack' ? 5 : kg < 10 ? 1 : 2);
 export const epley1RM = (kg, reps) => kg * (1 + Math.min(reps, 15) / 30);
 const fromRM = (rm, reps) => rm / (1 + reps / 30);
 
@@ -33,6 +34,7 @@ export function fmtLoad(kind, kg) {
   if (kind === 'db1') return `1 ročka ${kg} kg`;
   if (kind === 'bb') return `${kg} kg (palica + ploščice)`;
   if (kind === 'kb') return `girja ${kg} kg`;
+  if (kind === 'stack') return `${kg} kg (naprava)`;
   return `${kg} kg`;
 }
 

@@ -55,6 +55,11 @@ export const EX_EN = {
   dead_bug: ['Dead bug', ['Lie on your back, arms toward the ceiling, knees bent over the hips.', 'Extend the opposite arm overhead and leg forward at the same time.', 'Keep your lower back pressed to the floor.', 'Return and switch sides.'], ['Back lifting off the floor', 'Moving too fast']],
 };
 
+EX_EN.lat_pulldown = ['Lat pulldown', ['Sit down, knees under the pads.', 'Grip the bar wider than shoulders, overhand.', 'Chest up, pull the bar to your upper chest.', 'Squeeze shoulder blades down and back, then return slowly.'], ['Leaning back', 'Pulling behind the neck', 'Returning too fast']];
+EX_EN.cable_row = ['Seated cable row', ['Sit, feet on the platform, knees slightly bent.', 'Grab the handle with straight arms, back flat.', 'Pull the handle to your stomach, elbows close.', 'Squeeze shoulder blades, then extend slowly.'], ['Rocking the torso', 'Rounded back', 'Shrugging']];
+EX_EN.leg_press = ['Leg press', ['Sit with back and hips firmly on the seat.', 'Feet shoulder-width in the middle of the plate.', 'Lower until knees are at ~90°.', 'Press through your heels, do not lock the knees.'], ['Locking the knees', 'Hips lifting off the seat', 'Knees caving in']];
+EX_EN.leg_extension = ['Leg extension', ['Sit with your back on the pad, roller above the ankles.', 'Hold the handles.', 'Extend your knees almost straight, squeeze the quads.', 'Lower slowly.'], ['Swinging', 'Lifting the hips', 'Dropping too fast']];
+EX_EN.triceps_pushdown = ['Cable triceps pushdown', ['Stand at the cable, grip the bar overhand.', 'Elbows at your sides, upper arms still.', 'Push the bar down to straight arms.', 'Return slowly to chest height.'], ['Elbows drifting forward', 'Leaning over the bar', 'Partial range']];
 export const LABEL_EN = {
   'Vdih – spuščaj se': 'Inhale – lower', 'Izdih – potisni gor': 'Exhale – push up', 'Korak naprej': 'Step forward', 'Spusti zadnje koleno': 'Lower the back knee',
   'Drži – telo ravno': 'Hold – body straight', 'Enakomerno dihaj': 'Breathe steadily', 'Dvigni boke': 'Lift your hips', 'Stisni zadnjico': 'Squeeze glutes',
@@ -70,7 +75,7 @@ export const LABEL_EN = {
   'Vrni nad prsi': 'Back over chest', 'Dvigni roke in noge': 'Lift arms and legs', 'Zadrži, spusti': 'Hold, lower', 'Teme proti tlom': 'Head toward floor',
   'Dvigni naprej': 'Raise forward', 'Spusti za glavo': 'Lower behind head', 'Iztegni gor': 'Extend up', 'Iztegni nazaj': 'Extend back', 'Počasi vrni': 'Return slowly',
   'Spusti se – kolena ven': 'Go down – knees out', 'Eksplozivno gor': 'Explode up', 'Skok': 'Jump', 'Mehak pristanek': 'Soft landing', 'Peta proti stropu': 'Heel to ceiling',
-  'Stisni, vrni': 'Squeeze, return', 'Dvigni noge': 'Raise legs', 'Iztegni roko in nogo': 'Extend arm and leg', 'Vrni, menjaj': 'Return, switch',
+  'Stisni, vrni': 'Squeeze, return', 'Povleci do prsi': 'Pull to chest', 'Počasi gor': 'Slowly up', 'Povleci k trebuhu': 'Pull to stomach', 'Počasi iztegni': 'Extend slowly', 'Potisni skozi pete': 'Push through heels', 'Iztegni kolena': 'Extend the knees', 'Potisni dol': 'Push down', 'Dvigni noge': 'Raise legs', 'Iztegni roko in nogo': 'Extend arm and leg', 'Vrni, menjaj': 'Return, switch',
 };
 
 export const CUE_EN = {
@@ -109,4 +114,4 @@ export const CUE_EN = {
 CUE_EN['Spusti roke ob telo'] = 'Lower your arms to your sides';
 
 export const MUSCLES_EN = { legs: 'Legs', glutes: 'Glutes', chest: 'Chest', back: 'Back', shoulders: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps', core: 'Core', calves: 'Calves', cardio: 'Cardio' };
-export const EQUIPMENT_EN = { none: 'No equipment', mat: 'Mat', dumbbell: 'Dumbbells', barbell: 'Barbell', kettlebell: 'Kettlebell', pullup_bar: 'Pull-up bar', bench: 'Bench', bike: 'Stationary bike', treadmill: 'Treadmill' };
+export const EQUIPMENT_EN = { none: 'No equipment', mat: 'Mat', dumbbell: 'Dumbbells', barbell: 'Barbell', kettlebell: 'Kettlebell', pullup_bar: 'Pull-up bar', bench: 'Bench', bike: 'Stationary bike', treadmill: 'Treadmill', machine: 'Gym machines (cable, press)' };

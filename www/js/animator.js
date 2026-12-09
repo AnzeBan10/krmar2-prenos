@@ -135,7 +135,7 @@ function sceneSvg(scene = []) {
 }
 
 // ---------- risanje telesa: bel anatomski model (kot MuscledeX) z obarvanimi mišicami ----------
-const BODY = { skin: '#eceef1', skinD: '#d3d7dc', far: '#9fa5ad', farD: '#868c94', outline: '#1a1d22', trunk: '#e3e6ea', trunkF: '#9fa5ad', pelvis: '#d6dadf', hair: '#c9cdd3', shoe: '#e3e6ea', shoeF: '#8d939b', P: '#ff5a4e', S: '#ffa08e' };
+const BODY = { skin: '#f4f4f5', skinD: '#e2e3e6', far: '#b7bbc1', farD: '#9ea3aa', outline: '#5c626b', trunk: '#f1f2f4', trunkF: '#b7bbc1', pelvis: '#e6e8eb', hair: '#c9cdd3', shoe: '#e3e6ea', shoeF: '#8d939b', P: '#ff5a4e', S: '#ffa08e' };
 const COARSE = { chest: ['chest'], back: ['lats', 'traps'], shoulders: ['delts'], biceps: ['biceps'], triceps: ['triceps'], core: ['abs'], legs: ['quads', 'hamstrings'], glutes: ['glutes'], calves: ['calves'], cardio: [] };
 function regionsFor(ex) {
   const m = EX_REGIONS[ex.id];
@@ -163,7 +163,7 @@ function smooth(pts, fill, extra = '') {
   }
   return `<path d="${d} Z" fill="${fill}" ${extra}/>`;
 }
-const OL = `stroke="${BODY.outline}" stroke-width="1.5" stroke-linejoin="round"`;
+const OL = `stroke="${BODY.outline}" stroke-width=".9" stroke-linejoin="round" stroke-opacity=".6"`;
 const MUS = (role) => `fill="${BODY[role]}" opacity="${role === 'P' ? 0.95 : 0.85}" stroke="#b8352c" stroke-width=".5"`;
 // del okončine (od t0 do t1 vzdolž segmenta, odmik k strani)
 function part(a, b, t0, t1, off, ra, rb, role) {
@@ -264,7 +264,16 @@ function frontFigure(j, p, ex, H, props) {
   return s;
 }
 
-const DEFS = `<defs><radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>`;
+const VOL = `<filter id="vol" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="b"/>
+  <feDiffuseLighting in="b" surfaceScale="3.2" diffuseConstant="1.05" lighting-color="#ffffff" result="d"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting>
+  <feSpecularLighting in="b" surfaceScale="3.2" specularConstant=".5" specularExponent="16" lighting-color="#ffffff" result="sp"><feDistantLight azimuth="235" elevation="52"/></feSpecularLighting>
+  <feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/>
+  <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"/>
+  <feComposite in="lit" in2="sp2" operator="arithmetic" k1="0" k2="1" k3=".6" k4="0"/>
+</filter>`;
+const VG = (inner) => `<g filter="url(#vol)">${inner}</g>`;
+const DEFS = `<defs>${VOL}<radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>`;
 
 export function renderPose(p, ex) {
   const j = solve(p);
@@ -277,15 +286,15 @@ export function renderPose(p, ex) {
     s += `<ellipse cx="${f1(xs.reduce((a, b) => a + b, 0) / xs.length)}" cy="${GROUND + 1}" rx="34" ry="4" fill="url(#shadow)"/>`;
   }
   s += sceneSvg(ex.scene);
-  if (p.view === 'front') return s + frontFigure(j, p, ex, H, props);
+  if (p.view === 'front') return s + VG(frontFigure(j, p, ex, H, props));
   const ta = p.torso ?? 180;
-  s += sideLeg(j.hip, j.knF, j.anF, j.toeF, false, H, ta);
-  s += sideArm(j.sh, j.elF, j.wrF, false, H, ta);
+  s += VG(sideLeg(j.hip, j.knF, j.anF, j.toeF, false, H, ta));
+  s += VG(sideArm(j.sh, j.elF, j.wrF, false, H, ta));
   if (props.includes('db')) s += dumbbell(j.wrF);
-  s += sideTorso(j, p, H);
-  s += sideHead(j, p);
-  s += sideLeg(j.hip, j.knN, j.anN, j.toeN, true, H, ta);
-  s += sideArm(j.sh, j.elN, j.wrN, true, H, ta);
+  s += VG(sideTorso(j, p, H));
+  s += VG(sideHead(j, p));
+  s += VG(sideLeg(j.hip, j.knN, j.anN, j.toeN, true, H, ta));
+  s += VG(sideArm(j.sh, j.elN, j.wrN, true, H, ta));
   if (props.includes('db')) s += dumbbell(j.wrN);
   if (props.includes('bb')) s += barbell(j.wrN, p.plate || 19);
   if (props.includes('kb')) s += kettlebell(j.wrN);
