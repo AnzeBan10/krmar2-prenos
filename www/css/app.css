@@ -395,3 +395,18 @@ button.item { width: 100%; text-align: left; border: 0; }
 .media-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 64px; height: 100%; min-height: 200px; color: var(--muted); } .media-ph small { font-size: 14px; }
 .still-tag { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.5); color: #ddd; font-size: 12px; padding: 4px 10px; border-radius: 99px; }
 .coach-pip .pip-anim { background: #2a2e35; } .coach-pip .pip-anim img { width: 100%; height: 100%; object-fit: contain; }
+/* 3D prikaz vaje */
+.has-3d .anim { position: relative; touch-action: pan-y; }
+.view3d { display: block; width: 100%; height: 100%; cursor: grab; }
+.v3d-status { position: absolute; inset: 0; display: grid; place-items: center; color: #8b93a1; font-size: 13px; }
+.anim-box.has-3d { background: radial-gradient(ellipse at 50% 35%, #2a303a 0%, #171a20 75%); }
+.view-tg { position: absolute; top: 8px; right: 8px; display: flex; background: rgba(0,0,0,.45); border-radius: 999px; padding: 2px; z-index: 3; }
+.view-tg button { border: 0; background: none; color: #cfd5de; font: 600 12px/1 inherit; padding: 6px 11px; border-radius: 999px; }
+.view-tg button.on { background: #ff5a4e; color: #fff; }
+.drag-hint { position: absolute; left: 10px; top: 10px; font-size: 11px; color: rgba(255,255,255,.55); z-index: 2; pointer-events: none; }
+.scan-thumbs { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0; }
+.scan-thumbs:empty { display: none; }
+.sth { position: relative; flex: 0 0 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 2px solid #333; }
+.sth img { width: 100%; height: 100%; object-fit: cover; }
+.sth span { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; text-align: center; }
+.sth.ok { border-color: #3ecf8e; } .sth.no { border-color: #e5484d; }

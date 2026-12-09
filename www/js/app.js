@@ -26,12 +26,34 @@ const fmtDate = (d) => new Date(d + 'T12:00').toLocaleDateString('sl-SI', { day:
 let animators = [];
 const stopAnims = () => { animators.forEach((a) => a.stop()); animators = []; };
 function mountAnims(root = app) {
-  // prikaz vaje: prava animacija lika (MuscledeX), sicer slika lika
+  // prikaz vaje: 3D animacija lika (obarvane mišice); MuscledeX posnetek kot druga možnost
   $$('[data-anim]', root).forEach((el) => {
-    const box = el.parentElement, id = el.dataset.anim, md = MEDIA[id];
-    box.classList.add('has-media');
-    el.innerHTML = md ? mediaHtml(id) : `<div class="media-ph">${(EQUIPMENT[byId[id]?.eq[0]] || EQUIPMENT.none).icon}<small>${esc(byId[id]?.name || '')}</small></div>`;
-    if (md && !md.loop && !box.querySelector('.still-tag')) { const t = document.createElement('span'); t.className = 'still-tag'; t.textContent = 'Pravilen položaj'; box.appendChild(t); }
+    const box = el.parentElement, id = el.dataset.anim, ex = byId[id], md = MEDIA[id];
+    box.classList.add('has-media', 'has-3d');
+    const show = (mode) => {
+      animators = animators.filter((a) => { if (a._el === el) { a.stop(); return false; } return true; });
+      box.querySelector('.still-tag')?.remove();
+      if (mode === '3d' && ex?.anim) {
+        el.innerHTML = '';
+        import('./viewer3d.js').then(({ mount3D }) => {
+          if (!el.isConnected) return;
+          const lbl = box.querySelector('.anim-label');
+          const c = mount3D(el, ex, { onPhase: (i, l) => { if (lbl) lbl.textContent = l ? T(l) : ''; } });
+          c._el = el; animators.push(c);
+        }).catch(() => show('media'));
+      } else {
+        el.innerHTML = md ? mediaHtml(id) : `<div class="media-ph">${(EQUIPMENT[ex?.eq[0]] || EQUIPMENT.none).icon}<small>${esc(ex?.name || '')}</small></div>`;
+      }
+      box.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === mode));
+    };
+    if (md && ex?.anim && !box.querySelector('.view-tg')) {
+      const tg = document.createElement('div'); tg.className = 'view-tg';
+      tg.innerHTML = '<button data-view="3d">3D</button><button data-view="media">Video</button>';
+      tg.onclick = (e) => { const b = e.target.closest('[data-view]'); if (b) { e.stopPropagation(); show(b.dataset.view); } };
+      box.appendChild(tg);
+    }
+    if (ex?.anim && !box.querySelector('.drag-hint')) { const h = document.createElement('span'); h.className = 'drag-hint'; h.textContent = '↔ povleci za obračanje'; box.appendChild(h); }
+    show(ex?.anim ? '3d' : 'media');
   });
 }
 
@@ -890,10 +912,10 @@ routes.scan = (mode) => {
     ${setupMode ? `<div class="card setup-scan"><p style="margin:0"><b>Korak 1/2</b> · Slikaj napravo za napravo. Kar prepozna, tapni <b>»Dodaj v mojo opremo«</b>. Ko končaš, tapni <b>Končal sem</b>.</p>
       <div class="tags" id="mineq">${state.equipment.map((q) => `<span>${EQUIPMENT[q].icon} ${EQUIPMENT[q].name}</span>`).join('') || '<span>še nič</span>'}</div>
       <button class="btn primary" data-setup-next>✅ Končal sem – naprej na testni dan</button></div>` : ''}
-    <p class="muted">Usmeri kamero v fitnes opremo (ročke, palica, drog, klop, kolo …) in jo poslikaj. AI jo prepozna in predlaga vaje.</p>
+    <p class="muted">Usmeri kamero v fitnes opremo (ročke, palica, drog, klop, kolo …) in jo poslikaj. AI jo prepozna in predlaga vaje. Iz galerije lahko izbereš več slik naenkrat.</p>
     <div class="scan-box"><video playsinline muted autoplay id="sv"></video><div class="scan-frame"></div><canvas id="sc" hidden></canvas><img id="si" hidden></div>
-    <div class="scan-btns"><label class="btn ghost">🖼 Galerija<input type="file" accept="image/*" id="sf" hidden></label><button class="btn primary big" id="shot">📸 Poslikaj</button></div>
-    <div id="scan-res"></div>`);
+    <div class="scan-btns"><label class="btn ghost">🖼 Galerija (več slik)<input type="file" accept="image/*" id="sf" multiple hidden></label><button class="btn primary big" id="shot">📸 Poslikaj</button></div>
+    <div class="scan-thumbs" id="sth"></div><div id="scan-res"></div>`);
   let stream = null;
   const v = $('#sv');
   navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then((s) => { stream = s; v.srcObject = s; }).catch(() => { $('.scan-box').classList.add('nocam'); });
@@ -918,10 +940,33 @@ routes.scan = (mode) => {
     $('.scan-box').classList.add('frozen'); const img = $('#si'); img.src = c.toDataURL('image/jpeg', 0.85); img.hidden = false;
     vibrate(30); analyze(c);
   };
-  $('#sf').onchange = (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    const img = $('#si'); img.onload = () => { $('.scan-box').classList.add('frozen'); img.hidden = false; analyze(img); };
-    img.src = URL.createObjectURL(f);
+  $('#sf').onchange = async (e) => {
+    const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+    if (files.length === 1) {
+      const img = $('#si'); img.onload = () => { $('.scan-box').classList.add('frozen'); img.hidden = false; analyze(img); };
+      img.src = URL.createObjectURL(files[0]); return;
+    }
+    // več slik naenkrat: analiziraj vsako in združi prepoznano opremo
+    const res = $('#scan-res'), th = $('#sth');
+    th.innerHTML = files.map((f, i) => `<div class="sth" id="sth${i}"><img src="${URL.createObjectURL(f)}"><span>…</span></div>`).join('');
+    res.innerHTML = `<div class="card center"><div class="spinner"></div><p id="sp">Analiziram ${files.length} slik…</p></div>`;
+    try {
+      const { classifyImage } = await import('./scanner.js');
+      const best = {}, raw = [];
+      for (let i = 0; i < files.length; i++) {
+        const img = th.querySelector(`#sth${i} img`);
+        if (!img.complete) await new Promise((r) => { img.onload = r; img.onerror = r; });
+        const sp = $('#sp'); if (sp) sp.textContent = `Analiziram sliko ${i + 1}/${files.length}…`;
+        const out = await classifyImage(img, (p) => { const el = $('#sp'); if (el) el.textContent = `Prenašam AI model (samo prvič)… ${Math.round(p * 100)} %`; });
+        for (const f of out.found) if (!best[f.eq] || best[f.eq].score < f.score) best[f.eq] = f;
+        raw.push(...out.raw);
+        const tag = th.querySelector(`#sth${i} span`);
+        if (tag) { tag.textContent = out.found.length ? out.found.map((f) => EQUIPMENT[f.eq].icon).join('') : '–'; tag.parentElement.classList.add(out.found.length ? 'ok' : 'no'); }
+        if (!res.isConnected) return;
+      }
+      state.badges._scan = today(); save(); announceBadges();
+      showScanResult({ found: Object.values(best).sort((a, b) => b.score - a.score), raw: raw.sort((a, b) => b.score - a.score) });
+    } catch (err) { if (!res.isConnected) return; res.innerHTML = `<div class="card"><p>⚠️ ${esc(err.message)}</p>${manualEq([])}<div id="scan-ex"></div></div>`; bindScan([]); }
   };
 };
 function manualEq(sel) {

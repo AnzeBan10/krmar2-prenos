@@ -346,6 +346,21 @@ function motionArrow(pa, pb) {
   return `<g class="arrow" stroke="#c6ff3d" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".95"><path d="M${f1(s0[0])} ${f1(s0[1])} L${f1(s1[0])} ${f1(s1[1])}" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="16" to="0" dur=".6s" repeatCount="indefinite"/></path><path d="M${f1(h1[0])} ${f1(h1[1])} L${f1(s1[0])} ${f1(s1[1])} L${f1(h2[0])} ${f1(h2[1])}"/></g>`;
 }
 
+// poza ob času ms (za 3D prikaz)
+export function poseAt(ex, ms) {
+  const fr = ex.anim.frames;
+  const total = fr.reduce((t, f) => t + (f.d ?? 700) + (f.hold ?? 150), 0);
+  let t = ((ms % total) + total) % total;
+  for (let i = 0; i < fr.length; i++) {
+    const f = fr[i], hold = f.hold ?? 150, d = f.d ?? 700;
+    if (t < hold) return { pose: f.p, label: f.label, idx: i };
+    t -= hold;
+    if (t < d) { const nx = fr[(i + 1) % fr.length]; return { pose: interp(f.p, nx.p, ease(t / d)), label: f.label, idx: i }; }
+    t -= d;
+  }
+  return { pose: fr[0].p, label: fr[0].label, idx: 0 };
+}
+
 // Predvajalnik animacije za element
 export class Animator {
   constructor(el, ex, opts = {}) {
