@@ -31,7 +31,11 @@ TARGETS = [
     ('torso/torso-muscle-dorsi-incr', .55),
     ('stomach/stomach-tone-incr', 1.0),
     ('measure/measure-shoulder-dist-incr', .1),
-    ('measure/measure-waist-circ-decr', .3),
+    ('measure/measure-waist-circ-decr', .65),
+    ('measure/measure-underbust-circ-decr', .35),
+    ('measure/measure-hips-circ-decr', .35),
+    ('torso/torso-scale-horiz-decr', .35),
+    ('torso/torso-scale-depth-decr', .2),
     ('measure/measure-neck-circ-incr', .25),
     ('measure/measure-upperarm-circ-incr', .25),
     ('measure/measure-thigh-circ-incr', .3),
@@ -341,15 +345,44 @@ def main():
             if abs(P[i, 0]) < .0045: gw[i] = 1
             for yl in lines:
                 if abs(P[i, 1] - yl) < .0045 and abs(P[i, 0]) < .07: gw[i] = max(gw[i], 1)
+    # ločnice znotraj mišic (glave ramen, štiriglava, meča, nazobčana mišica, hrbtenica)
+    def ang_around(p, a, c, side):
+        ax = pos[c] - pos[a]; ax = ax / np.linalg.norm(ax)
+        rv = p - pos[a]; rv = rv - ax * np.dot(rv, ax)
+        fw = np.array([0, 0, 1.]) - ax * ax[2]; fw /= np.linalg.norm(fw)
+        lt = np.cross(ax, fw) * (1 if side == 'Left' else -1)
+        return np.degrees(np.arctan2(np.dot(rv, lt), np.dot(rv, fw))), np.linalg.norm(rv)
+    for i in range(len(P)):
+        b = APP[dom[i]]; sname = b.replace('Left', '').replace('Right', ''); side = 'Left' if 'Left' in b else 'Right'; rn = REGIONS[region[i]]; p = P[i]
+        g = 0
+        if rn in ('quads',):
+            a, r = ang_around(p, side + 'UpLeg', side + 'Leg', side)
+            t = t_on(p, side + 'UpLeg', side + 'Leg')
+            if .15 < t < .85:
+                for ak in (-38, 30):
+                    if abs(a - ak) < np.degrees(.0045 / max(r, .03)): g = .9
+        elif rn in ('delts', 'rear_delts'):
+            a, r = ang_around(p, side + 'Arm', side + 'ForeArm', side)
+            for ak in (-55, 55):
+                if abs(a - ak) < np.degrees(.004 / max(r, .03)): g = .8
+        elif rn == 'calves':
+            a, r = ang_around(p, side + 'Leg', side + 'Foot', side)
+            if t_on(p, side + 'Leg', side + 'Foot') < .55 and abs(abs(a) - 180) < np.degrees(.0045 / max(r, .03)): g = .9
+        elif rn == 'obliques' and pos['Spine2'][1] - .14 < p[1] < pos['Spine2'][1] + .02 and abs(p[0]) > .085 and N[i, 2] > -.2:
+            v = (p[1] + .55 * abs(p[0])) / .026
+            if abs(v - np.round(v)) < .17: g = .85
+        elif rn == 'lower_back' and abs(p[0]) < .005: g = .7
+        elif rn == 'chest' and abs(p[0]) < .004 and p[1] < pos['Spine2'][1] + .1: g = .6
+        gw[i] = max(gw[i], g)
     gw[H > .3] = 0
     for _ in range(2): gw = np.array([.4 * gw[i] + .6 * gw[nb[i]].mean() for i in range(len(P))])
-    P = P - N * (gw * .007)[:, None]
+    P = P - N * (gw * .0105)[:, None]
     N = normals(P, T)
     # senčenje gub
     lap = np.array([P[nb[i]].mean(0) - P[i] for i in range(len(P))])
     conc = (lap * N).sum(1)
     for _ in range(2): conc = np.array([.5 * conc[i] + .5 * conc[nb[i]].mean() for i in range(len(P))])
-    ao = np.clip(1 - conc / (np.percentile(np.abs(conc), 96) + 1e-9) * .65, .45, 1.0)
+    ao = np.clip(1 - conc / (np.percentile(np.abs(conc), 95) + 1e-9) * .7, .42, 1.0)
     P2, T2, A2, R2, AO2 = P, T, A, region, ao  # brez teksture: brez cepljenja po UV šivih (gladke normale)
     parts.insert(0, dict(name='body', P=P2, UV=None, T=T2, A=A2, R=R2.astype(np.uint8), AO=AO2, mat=dict(color=WHITE, rough=.5, body=True)))
     print('telo', len(P2), 'oglišč', len(T2), 'trikotnikov')
