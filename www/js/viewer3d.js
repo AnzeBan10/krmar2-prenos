@@ -43,6 +43,7 @@ async function loadAvatar() {
     const si = take(Uint8Array, nv * 4), sw8 = take(Uint8Array, nv * 4);
     const region = p.region ? take(Uint8Array, nv) : null;
     const ao8 = p.ao ? take(Uint8Array, nv) : null;
+    const md = p.morph ? take(Float32Array, nv * 3) : null, mn = p.morph ? take(Float32Array, nv * 3) : null;
     const sw = new Float32Array(nv * 4);
     for (let i = 0; i < nv; i++) { let t = 0; for (let k = 0; k < 4; k++) t += sw8[i * 4 + k]; for (let k = 0; k < 4; k++) sw[i * 4 + k] = t ? sw8[i * 4 + k] / t : k === 0 ? 1 : 0; }
     const g = new THREE.BufferGeometry();
@@ -52,6 +53,7 @@ async function loadAvatar() {
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Uint16Array.from(si), 4));
     g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
+    if (md) { g.morphAttributes.position = [new THREE.BufferAttribute(md, 3)]; g.morphAttributes.normal = [new THREE.BufferAttribute(mn, 3)]; g.morphTargetsRelative = true; }
     const m = p.mat || {};
     const mat = new THREE.MeshStandardMaterial({ roughness: m.rough ?? 0.6, metalness: 0, color: m.color || '#ffffff' });
     if (m.map) mat.map = tex(m.map);
@@ -61,12 +63,15 @@ async function loadAvatar() {
     const mesh = new THREE.SkinnedMesh(g, mat);
     mesh.name = p.name; mesh.castShadow = !m.alphaTest; mesh.frustumCulled = false;
     root.add(mesh); mesh.bind(skeleton);
+    if (md) mesh.morphTargetInfluences = [0.25];
     if (m.body) {
       const ao = new Float32Array(nv); for (let i = 0; i < nv; i++) ao[i] = ao8 ? ao8[i] / 255 : 1;
       body = { mesh, region, ao };
     }
   }
-  const rig = { root, bones, mesh: body.mesh, region: body.region, ao: body.ao, regions: head.regions };
+  const V3 = (a) => new THREE.Vector3(...a);
+  const grip = head.grip ? Object.fromEntries(Object.entries(head.grip).map(([k, g]) => [k, { p: V3(g.p), axis: V3(g.axis), n: V3(g.n) }])) : null;
+  const rig = { root, bones, mesh: body.mesh, region: body.region, ao: body.ao, regions: head.regions, grip };
   paint(rig, {});
   return rig;
 }
@@ -192,14 +197,22 @@ export function mount3D(container, ex, opts = {}) {
     }
 
     const qTmp = new THREE.Quaternion(), mTmp = new THREE.Matrix4();
-    const aim = (bone, childName, dirWorld) => {
+    // usmeri kost proti cilju z dodatno referenčno osjo (os pregiba), da se kost ne zvija in ne skače med smermi
+    const REF = { w: new THREE.Vector3(1, 0, 0), r: new THREE.Vector3(1, 0, 0) };
+    const _m0 = new THREE.Matrix4(), _m1 = new THREE.Matrix4(), _pq = new THREE.Quaternion();
+    const aim = (bone, childName, dirWorld, refW = REF.w, refR = REF.r) => {
       const child = bones[childName]; if (!bone || !child) return;
       bone.parent.updateMatrixWorld(true);
-      const parentQ = new THREE.Quaternion(); bone.parent.getWorldQuaternion(parentQ);
-      const dl = dirWorld.clone().applyQuaternion(parentQ.clone().invert());
-      const c = child.position.clone().normalize();
-      // smer otroka v lastnem prostoru kosti je c (ob mirovni rotaciji q0): rotacija, ki c preslika v dl
-      bone.quaternion.setFromUnitVectors(c, dl.normalize());
+      bone.parent.getWorldQuaternion(_pq); const pqi = _pq.clone().invert();
+      const d1 = dirWorld.clone().normalize().applyQuaternion(pqi);
+      const r1 = refW.clone().applyQuaternion(pqi); r1.sub(d1.clone().multiplyScalar(r1.dot(d1)));
+      const d0 = child.position.clone().normalize();
+      const r0 = refR.clone(); r0.sub(d0.clone().multiplyScalar(r0.dot(d0)));
+      if (r1.lengthSq() < 1e-6 || r0.lengthSq() < 1e-6) { bone.quaternion.setFromUnitVectors(d0, d1); bone.updateMatrixWorld(true); return; }
+      r1.normalize(); r0.normalize();
+      _m1.makeBasis(d1, r1, new THREE.Vector3().crossVectors(d1, r1));
+      _m0.makeBasis(d0, r0, new THREE.Vector3().crossVectors(d0, r0)).transpose();
+      bone.quaternion.setFromRotationMatrix(_m1.multiply(_m0));
       bone.updateMatrixWorld(true);
     };
 
@@ -224,8 +237,12 @@ export function mount3D(container, ex, opts = {}) {
       aim(B, end, endPos.sub(wp(B)).normalize());
     };
 
+    const hangs = (ex.scene || []).some((it) => it.type === 'bar');
+    let lastGrip = null, lastJ = null, lastView = 'side';
+    const cands0 = () => { const j = lastJ; if (!j) return []; return lastView === 'front' ? [[j.wrL, 'RightHand'], [j.wrR, 'LeftHand']] : [[j.wrN, 'RightHand'], [j.wrF, 'LeftHand']]; };
     function applyPose(p) {
       const j = solve(p), view = p.view === 'front' ? 'front' : 'side';
+      lastJ = j; lastView = view;
       for (const b of Object.values(bones)) { b.quaternion.copy(b.userData.q0); b.position.copy(b.userData.p0); }
       // položaj bokov
       const hipW = view === 'front' ? P3([(j.hipL[0] + j.hipR[0]) / 2, (j.hipL[1] + j.hipR[1]) / 2], view) : P3(j.hip, view);
@@ -243,6 +260,8 @@ export function mount3D(container, ex, opts = {}) {
       }
       fwd.sub(up.clone().multiplyScalar(fwd.dot(up))).normalize();
       const left = new THREE.Vector3().crossVectors(up, fwd).normalize();
+      // od strani: vse okončine se pregibajo okoli bočne osi; od spredaj: okoli osi naprej
+      if (view === 'front') { REF.w.copy(fwd); REF.r.set(0, 0, 1); } else { REF.w.copy(left); REF.r.set(1, 0, 0); }
       mTmp.makeBasis(left, up, fwd); qTmp.setFromRotationMatrix(mTmp);
       const hips = bones.Hips;
       hips.parent.updateMatrixWorld(true);
@@ -256,12 +275,15 @@ export function mount3D(container, ex, opts = {}) {
       const L = view === 'front'
         ? { R: { sh: j.shL, el: j.elL, wr: j.wrL, hip: j.hipL, kn: j.knL, an: j.anL, toe: j.toeL }, L: { sh: j.shR, el: j.elR, wr: j.wrR, hip: j.hipR, kn: j.knR, an: j.anR, toe: j.toeR } }
         : { R: { sh: j.sh, el: j.elN, wr: j.wrN, hip: j.hip, kn: j.knN, an: j.anN, toe: j.toeN }, L: { sh: j.sh, el: j.elF, wr: j.wrF, hip: j.hip, kn: j.knF, an: j.anF, toe: j.toeF } };
+      // palico in girjo držiš z obema rokama: daljna roka sledi bližnji
+      const twoHand = (p.props || ex.props || []).some((x) => x === 'bb' || x === 'kb');
+      if (view === 'side' && twoHand) { L.L.el = j.elN; L.L.wr = j.wrN; }
       for (const s of ['R', 'L']) {
         const q = L[s], side = s === 'R' ? 'Right' : 'Left';
         const hx = wp(bones[side + 'UpLeg']).x, sx = wp(bones[side + 'Arm']).x;
         const fix = (v, x) => (view === 'side' ? v.setX(x) : v);
         ik2(side + 'UpLeg', side + 'Leg', side + 'Foot', fix(P3(q.an, view), hx), fix(P3(q.kn, view), hx).add(fwd.clone().multiplyScalar(0.02)));
-        aim(bones[side + 'Foot'], side + 'ToeBase', D3(q.an, q.toe, view));
+        aim(bones[side + 'Foot'], side + 'ToeBase', D3(q.an, q.toe, view), left, new THREE.Vector3(1, 0, 0));
         // roka glede na dejansko 3D ramo (trup 3D lika je drugačne dolžine kot na risbi)
         const sh3 = wp(bones[side + 'Arm']), rel = (pt) => P3(pt, view).sub(P3(q.sh, view));
         const wrT = sh3.clone().add(rel(q.wr)), elT = sh3.clone().add(rel(q.el));
@@ -280,9 +302,10 @@ export function mount3D(container, ex, opts = {}) {
           const elbowDown = (bn) => (bn === 'RightHand' ? j.elN : j.elF)[1] >= GROUND - 14; // deska na podlakteh
           const handsOn = cands.filter(([pt, bn]) => bn.endsWith('Hand') && pt[1] >= GROUND - 7 && !elbowDown(bn)).map(([, bn]) => bn);
           const feetOn = cands.filter(([pt, bn]) => !bn.endsWith('Hand') && pt[1] >= GROUND - 7).map(([, bn]) => bn);
-          if (handsOn.length && feetOn.length) {
-            const piv = feetOn.map((bn) => wp(bones[bn])).reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / feetOn.length);
+          if (handsOn.length && feetOn.length && Math.abs(up.y) < 0.55) { // samo pri (skoraj) vodoravnem trupu: sklece, deska
             const hand = handsOn.map((bn) => wp(bones[bn])).reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / handsOn.length);
+            // vrtišče: stopalo, ki je najdlje od dlani (zadnja noga ostane na tleh)
+            const piv = feetOn.map((bn) => wp(bones[bn])).sort((a, b) => Math.abs(b.z - hand.z) - Math.abs(a.z - hand.z))[0];
             const vy = hand.y - piv.y, vz = hand.z - piv.z, L = Math.hypot(vy, vz), ty = 0.045 - piv.y;
             if (L > 0.3 && hand.y > 0.07 && Math.abs(ty) < L) {
               const a0 = Math.atan2(vy, vz), a1 = Math.atan2(ty, Math.sign(vz) * Math.sqrt(L * L - ty * ty));
@@ -296,6 +319,23 @@ export function mount3D(container, ex, opts = {}) {
             }
           }
         }
+        // strm trup (npr. sklece v piki): spusti boke, da dlani dosežejo tla, stopala ostanejo na mestu (koleni se malo pokrčita)
+        if (view === 'side' && Math.abs(up.y) >= 0.55) {
+          const handsOn = cands.filter(([pt, bn]) => bn.endsWith('Hand') && pt[1] >= GROUND - 7 && (bn === 'RightHand' ? j.elN : j.elF)[1] < GROUND - 14).map(([, bn]) => bn);
+          const feetOn = cands.filter(([pt, bn]) => bn.endsWith('Foot') && pt[1] >= GROUND - 7).map(([, bn]) => bn);
+          if (handsOn.length && feetOn.length) {
+            const hy = Math.min(...handsOn.map((bn) => wp(bones[bn]).y));
+            if (hy > 0.06) {
+              const keep = ['Right', 'Left'].map((sd) => ({ sd, foot: wp(bones[sd + 'Foot']), knee: wp(bones[sd + 'Leg']), toe: wp(bones[sd + 'ToeBase']) }));
+              hips.position.copy(hips.parent.worldToLocal(wp(hips).add(new THREE.Vector3(0, -(hy - 0.045), 0)))); root.updateMatrixWorld(true);
+              for (const k of keep) {
+                ik2(k.sd + 'UpLeg', k.sd + 'Leg', k.sd + 'Foot', k.foot, k.knee.clone().add(fwd.clone().multiplyScalar(0.1)));
+                aim(bones[k.sd + 'Foot'], k.sd + 'ToeBase', k.toe.clone().sub(k.foot), left, new THREE.Vector3(1, 0, 0));
+              }
+              root.updateMatrixWorld(true);
+            }
+          }
+        }
         // dlani, ki so v animaciji na tleh, naj se res dotikajo tal (roke 3D lika so drugačne dolžine kot pri 2D)
         for (const [pt, bn] of cands) {
           if (!bn.endsWith('Hand') || pt[1] < GROUND - 7) continue;
@@ -304,31 +344,50 @@ export function mount3D(container, ex, opts = {}) {
           if (h.y > 0.05) { ik2(sd + 'Arm', sd + 'ForeArm', sd + 'Hand', new THREE.Vector3(h.x, 0.04, h.z), wp(bones[sd + 'ForeArm']).add(new THREE.Vector3(0, 0.05, 0))); }
           // dlan položi ravno na tla, prsti naprej (v smeri glave)
           const fw = view === 'front' ? new THREE.Vector3(0, -0.15, 1) : new THREE.Vector3(0, -0.15, Math.sign(wp(bones.Head).z - wp(hips).z) || 1);
-          aim(bones[sd + 'Hand'], sd + 'HandEnd', fw.normalize());
+          aim(bones[sd + 'Hand'], sd + 'HandEnd', fw.normalize(), left, new THREE.Vector3(1, 0, 0));
         }
         root.updateMatrixWorld(true);
       }
-      // rekviziti na dlaneh
+      // rekviziti v zaprti pesti
       const pr = p.props || ex.props || [];
-      const hR = wp(bones.RightHand), hL = wp(bones.LeftHand);
-      const palm = (b) => { const h = wp(b), f = wp(b.children.find((c) => c.isBone) || b); return h.add(f.sub(h).multiplyScalar(0.55)); };
-      const pR = palm(bones.RightHand), pL = palm(bones.LeftHand);
+      const hq = new THREE.Quaternion();
+      const grip = (sd) => {
+        const hb = bones[sd + 'Hand'];
+        if (!rig.grip) { const h = wp(hb), f = wp(hb.children.find((c) => c.isBone) || hb); return { p: h.add(f.sub(h).multiplyScalar(0.55)), a: new THREE.Vector3(1, 0, 0) }; }
+        hb.getWorldQuaternion(hq);
+        return { p: hb.localToWorld(rig.grip[sd].p.clone()), a: rig.grip[sd].axis.clone().applyQuaternion(hq).normalize() };
+      };
+      const gR = grip('Right'), gL = grip('Left');
+      const holds = pr.includes('db') || pr.includes('bb') || pr.includes('kb') || hangs;
+      const onFloor = cands0().some(([pt, bn]) => bn.endsWith('Hand') && pt[1] >= GROUND - 7);
+      if (rig.mesh.morphTargetInfluences) rig.mesh.morphTargetInfluences[0] = holds ? 1 : onFloor ? 0 : 0.3;
+      const X = new THREE.Vector3(1, 0, 0);
       dbs[0].visible = dbs[1].visible = pr.includes('db');
-      if (pr.includes('db')) { dbs[0].position.copy(pR); dbs[1].position.copy(pL); }
+      if (pr.includes('db')) { dbs[0].position.copy(gR.p); dbs[0].quaternion.setFromUnitVectors(X, gR.a); dbs[1].position.copy(gL.p); dbs[1].quaternion.setFromUnitVectors(X, gL.a); }
       bar.visible = pr.includes('bb');
-      if (bar.visible) { const c = pR.clone().add(pL).multiplyScalar(0.5); bar.position.copy(c); const r = (p.plate || 19) * S; bar.children.forEach((o) => { if (o.name === 'plate') o.scale.set(r, 1, r); }); }
+      if (bar.visible) {
+        bar.position.copy(gR.p).add(gL.p).multiplyScalar(0.5);
+        bar.quaternion.setFromUnitVectors(X, left.clone().normalize()); // palica je vedno vodoravno čez telo
+        const r = (p.plate || 19) * S; bar.children.forEach((o) => { if (o.name === 'plate') o.scale.set(r, 1, r); });
+      }
       kb.visible = pr.includes('kb');
-      if (kb.visible) kb.position.copy(pR.clone().add(pL).multiplyScalar(0.5)).add(new THREE.Vector3(0, -0.1, 0));
-      void hR; void hL;
+      if (kb.visible) kb.position.copy(gR.p).add(gL.p).multiplyScalar(0.5).add(new THREE.Vector3(0, -0.11, 0));
+      lastGrip = [gR.p, gL.p];
     }
 
     // okvir kamere: sredina in velikost giba
     const box = new THREE.Box3();
     let handTop = -Infinity;
-    for (const f of ex.anim.frames) { applyPose(f.p); handTop = Math.max(handTop, wp(bones.RightHand).y, wp(bones.LeftHand).y); root.traverse((o) => { if (o.isBone) box.expandByPoint(wp(o)); }); }
+    let barZ = 0;
+    for (const f of ex.anim.frames) {
+      applyPose(f.p);
+      const gy = Math.max(lastGrip[0].y, lastGrip[1].y);
+      if (gy > handTop) { handTop = gy; barZ = (lastGrip[0].z + lastGrip[1].z) / 2; }
+      root.traverse((o) => { if (o.isBone) box.expandByPoint(wp(o)); });
+    }
     // drog postavi tja, kjer so dlani
-    for (const o of sceneGroup.children) if (o.userData.bar) { o.position.y = handTop + 0.04; }
-    for (const o of sceneGroup.children) if (o.userData.post) { o.scale.y = (handTop + 0.04) / o.userData.h; o.position.y = (handTop + 0.04) / 2; }
+    for (const o of sceneGroup.children) if (o.userData.bar) { o.position.y = handTop; o.position.z = barZ; }
+    for (const o of sceneGroup.children) if (o.userData.post) { o.scale.y = handTop / o.userData.h; o.position.y = handTop / 2; o.position.z = barZ - 0.06; }
     for (const o of sceneGroup.children) { const bb = new THREE.Box3().setFromObject(o); box.expandByPoint(new THREE.Vector3(box.min.x, bb.max.y, (bb.min.z + bb.max.z) / 2)); }
     const center = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
     const radius = Math.max(size.x, size.y, size.z) * 0.56 + 0.16;

@@ -178,6 +178,55 @@ def subdivide_uv(P, T, TT, VT, attrs):
     P2 = np.concatenate([P, NP]); VT2 = np.concatenate([VT, NT])
     return P2, np.array(T2), np.array(TT2), VT2, [np.concatenate([at, np.array(n)]) for at, n in zip(attrs, NA)]
 
+def rot_about(pts, origin, axis, ang):
+    a = axis / np.linalg.norm(axis); c, s_ = np.cos(ang), np.sin(ang)
+    v = pts - origin
+    return origin + v * c + np.cross(a, v) * s_ + np.outer(v @ a, a) * (1 - c)
+
+def fist_morph(V, J, skel, W):
+    """Zaprta pest: vsak člen prsta upognemo proti dlani (linearno skiniranje z utežmi MakeHuman).
+    Vrne premike oglišč (dm) in točko + os prijema za vsako roko (dm, svetovne koordinate mirovne poze)."""
+    hd = lambda b: J[skel['bones'][b]['head']]; tl = lambda b: J[skel['bones'][b]['tail']]
+    tot = np.zeros(len(V))
+    for b, lst in W.items():
+        for vi, w in lst: tot[vi] += w
+    tot[tot == 0] = 1
+    D = np.zeros_like(V); grip = {}
+    for m, side in (('L', 'Left'), ('R', 'Right')):
+        wr = hd(f'wrist.{m}'); k2, k5 = hd(f'finger2-1.{m}'), hd(f'finger5-1.{m}'); k3 = hd(f'finger3-1.{m}')
+        n = np.cross(k3 - wr, k5 - k2); n /= np.linalg.norm(n)
+        if n[0] * (1 if m == 'L' else -1) > 0: n = -n  # dlan je obrnjena proti telesu
+        # dlan v mirovni pozi gleda proti stegnu; preveri in obrni še po smeri navzdol
+        moved = {}
+        for f in range(1, 6):
+            chain = [f'finger{f}-{k}.{m}' for k in (1, 2, 3)]
+            angs = [np.radians(a) for a in ((30, 35, 40) if f == 1 else (78, 98, 62))]
+            # vsak člen: zaporedje vrtenj od korena do konice
+            rots = []
+            for b, a in zip(chain, angs):
+                d = tl(b) - hd(b); d /= np.linalg.norm(d)
+                nn = n if f > 1 else (n * .6 + (k2 - k5) / np.linalg.norm(k2 - k5) * .4)
+                ax = np.cross(d, nn); rots.append((hd(b), ax, a))
+            for ci, b in enumerate(chain):
+                lst = W.get(b, [])
+                if not lst: continue
+                idx = np.array([x[0] for x in lst]); w = np.array([x[1] for x in lst]) / tot[idx]
+                q = V[idx].copy()
+                for (o, ax, a) in reversed(rots[:ci + 1]): q = rot_about(q, o, ax, a)
+                D[idx] += (q - V[idx]) * w[:, None]
+            # položaj sredine 2. člena po upogibu (za točko prijema)
+            mid = (hd(chain[1]) + tl(chain[1])) / 2
+            for (o, ax, a) in reversed(rots[:2]): mid = rot_about(mid[None], o, ax, a)[0]
+            moved[f] = mid
+        def cen(bones_, moved_=True):
+            ii = np.unique([vi for b in bones_ for vi, w in W.get(b, []) if w > .5])
+            return (V[ii] + (D[ii] if moved_ else 0)).mean(0)
+        cf = cen([f'finger{f}-2.{m}' for f in (2, 3, 4, 5)] + [f'finger{f}-3.{m}' for f in (2, 3, 4, 5)])
+        cp = cen([f'metacarpal{f}.{m}' for f in (2, 3, 4)], False)
+        gp = cf * .55 + cp * .45
+        grip[side] = dict(p=gp, axis=(k2 - k5) / np.linalg.norm(k2 - k5), n=n)
+    return D, grip
+
 def save_tex(src, dst, size, alpha=False):
     im = Image.open(src)
     im = im.convert('RGBA' if alpha else 'RGB').resize((size, size), Image.LANCZOS)
@@ -220,6 +269,8 @@ def main():
                        s + 'UpLeg': 'Hips', s + 'Leg': s + 'UpLeg', s + 'Foot': s + 'Leg', s + 'ToeBase': s + 'Foot'})
     assert pos['LeftArm'][0] > 0
     Vm = M(V)
+    FD, GRIP = fist_morph(V, J, skel, W)
+    FD = FD * .1
     parts = []
     # ---------------- dodatki (pred telesom: copati skrijejo stopala) ----------------
     hidden = set()
@@ -248,11 +299,11 @@ def main():
     keepF = [(f, ft) for f, ft in zip(Fb, FTb) if not all(v in hidden for v in f)]
     T, TT = tri_corners([k[0] for k in keepF], [k[1] for k in keepF])
     used = np.unique(T); remap = -np.ones(len(V), int); remap[used] = np.arange(len(used))
-    P = Vm[used]; T = remap[T]; A = accAll[used]; H = headish[used]
+    P = Vm[used]; T = remap[T]; A = accAll[used]; H = headish[used]; FDu = FD[used]
     vol = np.einsum('ij,ij->i', P[T[:, 0]], np.cross(P[T[:, 1]], P[T[:, 2]])).sum()
     if vol < 0: T = T[:, ::-1].copy(); TT = TT[:, ::-1].copy()
     # razdelitev za gladko kožo
-    P, T, TT, VTs, (A, H) = subdivide_uv(P, T, TT, VT, [A, H])
+    P, T, TT, VTs, (A, H, FDu) = subdivide_uv(P, T, TT, VT, [A, H, FDu])
     nb = neighbors(len(P), T)
     for it in range(4):
         avg = np.array([P[nb[i]].mean(0) for i in range(len(P))])
@@ -388,23 +439,28 @@ def main():
     for _ in range(2): conc = np.array([.5 * conc[i] + .5 * conc[nb[i]].mean() for i in range(len(P))])
     ao = np.clip(1 - conc / (np.percentile(np.abs(conc), 95) + 1e-9) * .7, .42, 1.0)
     P2, T2, A2, R2, AO2 = P, T, A, region, ao  # brez teksture: brez cepljenja po UV šivih (gladke normale)
-    parts.insert(0, dict(name='body', P=P2, UV=None, T=T2, A=A2, R=R2.astype(np.uint8), AO=AO2, mat=dict(color=WHITE, rough=.5, body=True)))
+    parts.insert(0, dict(name='body', P=P2, UV=None, T=T2, A=A2, R=R2.astype(np.uint8), AO=AO2, MD=FDu, mat=dict(color=WHITE, rough=.5, body=True)))
     print('telo', len(P2), 'oglišč', len(T2), 'trikotnikov')
     # ---------------- zapis ----------------
-    head = {'v': 3, 'bones': [{'name': b, 'parent': PARENT[b], 'pos': np.round(pos[b], 5).tolist()} for b in APP], 'regions': REGIONS,
+    grip = {sd: dict(p=np.round(M(g['p']) - pos[sd + 'Hand'], 5).tolist(), axis=np.round(g['axis'], 5).tolist(), n=np.round(g['n'], 5).tolist()) for sd, g in GRIP.items()}
+    head = {'v': 3, 'grip': grip, 'bones': [{'name': b, 'parent': PARENT[b], 'pos': np.round(pos[b], 5).tolist()} for b in APP], 'regions': REGIONS,
             'parts': [], 'source': 'MakeHuman base mesh, targets, rig, skins, hair, eyes, eyebrows, eyelashes, shoes (CC0)'}
     blobs = []
     for pt in parts:
         P, T, A = pt['P'].astype(np.float32), pt['T'].astype(np.uint32), pt['A']
         Nn = normals(P.astype(np.float64), T).astype(np.float32)
         order = np.argsort(-A, 1)[:, :4]; wts = np.take_along_axis(A, order, 1); wts /= wts.sum(1, keepdims=True) + 1e-12
-        rec = dict(name=pt['name'], nv=len(P), nf=len(T), uv=pt['UV'] is not None, region='R' in pt, ao='AO' in pt, mat=pt['mat'])
+        rec = dict(name=pt['name'], nv=len(P), nf=len(T), uv=pt['UV'] is not None, region='R' in pt, ao='AO' in pt, morph='MD' in pt, mat=pt['mat'])
         head['parts'].append(rec)
         b = [P.tobytes(), Nn.tobytes()]
         if rec['uv']: b.append(pt['UV'].astype(np.float32).tobytes())
         b += [T.tobytes(), order.astype(np.uint8).tobytes(), (wts * 255).round().astype(np.uint8).tobytes()]
         if rec['region']: b.append(pt['R'].tobytes())
         if rec['ao']: b.append((pt['AO'] * 255).round().astype(np.uint8).tobytes())
+        if rec['morph']:
+            MD = pt['MD'].astype(np.float32)
+            Nm = normals((P + MD).astype(np.float64), T).astype(np.float32)
+            b += [MD.tobytes(), (Nm - Nn).tobytes()]
         blobs.append(b)
     hj = json.dumps(head).encode(); hj += b' ' * ((4 - len(hj) % 4) % 4)
     out = os.path.join(OUTDIR, 'human.bin')
