@@ -1,3 +1,4 @@
+import { statsHtml, bindCharts, exerciseSeries, lineChart as stLine } from './stats.js';
 import { EXERCISES, EQUIPMENT, MUSCLES, byId, availableFor, canTrack, alternatives } from './exercises.js';
 import { Animator, staticThumb, isTall, frameThumb } from './animator.js';
 import { PROGRAMS, programById, quickWorkout, estimateMinutes, FOCUS, buildWorkout, itemFor, prefs, GOALS, goalById, goalStatus, restDays, WEEKDAYS } from './programs.js';
@@ -617,6 +618,7 @@ routes.exercise = (id) => {
     ${alternatives(e, state.equipment).length ? `<section class="card"><h3>Podobne vaje (alternative)</h3>${itemList(alternatives(e, state.equipment).slice(0, 5).map((x) => itemFor(x, 3, prefs().repGoal)))}</section>` : ''}
     <section class="card"><h3>⚠️ Pogoste napake</h3><ul class="mistakes">${e.mistakes.map((s) => `<li>${s}</li>`).join('')}</ul></section>`);
   mountAnims();
+  bindCharts(app);
   app.onclick = async (ev) => {
     const sp = ev.target.closest('[data-speed]');
     if (sp) { animators.forEach((a) => (a.speed = +sp.dataset.speed)); $$('[data-speed]').forEach((b) => b.classList.toggle('on', b === sp)); }
@@ -641,7 +643,7 @@ function progressCard(ex) {
   if (!pg) return '';
   const rc = recommend(ex, prefs().repGoal);
   return `<section class="card"><div class="card-h"><h3>📈 Tvoj napredek</h3><span class="${pg.pct >= 0 ? 'up' : 'down'}">${pg.pct >= 0 ? '+' : ''}${pg.pct}%</span></div>
-    ${lineChart(pg.pts, pg.unit)}
+    ${(() => { const S2 = exerciseSeries(ex.id); return S2 && S2.pts.length ? `<p class="muted small" style="margin:0">${S2.label} · polne pike = osebni rekord</p>` + stLine(S2.pts.map((q) => ({ x: fmtDate(q.date), v: q.v, pr: q.pr, tip: `${fmtDate(q.date)}: ${q.v} ${S2.unit}${q.best ? ` (${q.best.kg} kg × ${q.best.reps})` : ''}${q.pr ? ' · rekord' : ''}` })), { id: 'ch-exd', unit: S2.unit }) : lineChart(pg.pts, pg.unit); })()}
     ${ss.map((x) => `<div class="pr-row"><small class="muted">${fmtDate(x.date)}${x.sets.some((y) => y.test) ? ' · test' : ''}</small><small>${x.sets.map((y) => y.sec ? y.sec + ' s' : (y.kg ? y.kg + ' kg × ' : '') + y.reps).join(' · ')}</small></div>`).join('')}
     <div class="next-rec">🎯 Naslednjič: <b>${rc.kg ? fmtLoad(rc.kind, rc.kg) + ' × ' + rc.reps : rc.sec ? rc.sec + ' s' : rc.reps ? rc.reps + ' ponovitev' : '–'}</b><br><small class="muted">${rc.why || ''}</small></div></section>`;
 }
@@ -995,42 +997,31 @@ function bindScan(sel) {
 }
 
 // ================= NAPREDEK =================
+let statPeriod = '4w', statEx = null;
 routes.progress = () => {
   const H = state.history, li = levelInfo();
   const mins = Math.round(H.reduce((t, h) => t + h.durationSec, 0) / 60), kcal = H.reduce((t, h) => t + (h.kcal || 0), 0);
-  const days = [...Array(14)].map((_, i) => addDays(today(), i - 13));
-  const perDay = days.map((d) => Math.round(H.filter((h) => h.date === d).reduce((t, h) => t + h.durationSec, 0) / 60));
-  const maxD = Math.max(10, ...perDay);
-  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
-  const first = (new Date(y, m, 1).getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
-  const doneDays = new Set(H.map((h) => h.date));
-  const W = state.weights.slice(-20);
-  let wChart = '<p class="muted small">Vpiši težo za graf.</p>';
-  if (W.length >= 2) {
-    const ks = W.map((w) => w.kg), mn = Math.min(...ks) - 1, mx = Math.max(...ks) + 1;
-    const pts = W.map((w, i) => [10 + (i / (W.length - 1)) * 280, 90 - ((w.kg - mn) / (mx - mn)) * 75]);
-    wChart = `<svg viewBox="0 0 300 100" class="wchart"><polyline points="${pts.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#c6ff3d" stroke-width="2.5" stroke-linejoin="round"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#c6ff3d"/>${i === pts.length - 1 || i === 0 ? `<text x="${p[0]}" y="${p[1] - 8}" fill="#aab" font-size="10" text-anchor="middle">${W[i].kg}</text>` : ''}`).join('')}</svg>
-      <p class="muted small">Sprememba: <b>${(W[W.length - 1].kg - W[0].kg > 0 ? '+' : '') + (W[W.length - 1].kg - W[0].kg).toFixed(1)} kg</b></p>`;
-  }
   app.innerHTML = shell('progress', `
     <header class="ph"><h1>Napredek</h1></header>
     <a class="card map-mini" href="#muscles"><div class="map-pair">${bodyMapSvg('front')}${bodyMapSvg('back')}</div><div><b>🗺️ Mišice ta teden</b><small class="muted">${weekSummary()}</small><span class="pill">Odpri ›</span></div></a>
     <section class="card level"><div class="lv-badge">${li.lvl}</div><div><b>${li.title}</b><div class="xpbar"><i style="width:${li.pct * 100}%"></i></div><small class="muted">${state.xp} XP · še ${li.toNext} XP do naslednjega nivoja</small></div></section>
     <div class="tiles"><div><b>${H.length}</b><small>treningov</small></div><div><b>${totalCorrect()}</b><small>AI ponovitev</small></div><div><b>${mins}</b><small>minut</small></div><div><b>${kcal}</b><small>kcal</small></div><div><b>🔥 ${streak()}</b><small>trenutni niz</small></div><div><b>${bestStreak()}</b><small>najdaljši niz</small></div></div>
-    <section class="card"><h3>Zadnjih 14 dni (min)</h3><div class="bars">${perDay.map((v, i) => `<div class="b"><i style="height:${(v / maxD) * 100}%"></i><small>${new Date(days[i] + 'T12:00').getDate()}</small></div>`).join('')}</div></section>
-    <section class="card"><h3>${now.toLocaleDateString('sl-SI', { month: 'long', year: 'numeric' })}</h3><div class="cal">${['P', 'T', 'S', 'Č', 'P', 'S', 'N'].map((d) => `<small>${d}</small>`).join('')}${'<span></span>'.repeat(first)}${[...Array(nd)].map((_, i) => { const d = today(new Date(y, m, i + 1)); return `<span class="${doneDays.has(d) ? 'on' : ''} ${d === today() ? 'today' : ''}">${i + 1}</span>`; }).join('')}</div></section>
-    <section class="card"><div class="card-h"><h3>⚖️ Teža</h3></div>${wChart}<div class="inline"><input type="number" step="0.1" id="wkg" placeholder="kg" value="${state.profile.weight}"><button class="btn primary" id="wadd">Vpiši</button></div></section>
+    <div id="stats">${statsHtml(statPeriod, statEx)}</div>
     <section class="card"><h3>🏅 Dosežki (${BADGES.filter((b) => state.badges[b.id]).length}/${BADGES.length})</h3><div class="badges">${BADGES.map((b) => `<div class="badge ${state.badges[b.id] ? 'on' : ''}" title="${b.desc}"><span>${b.icon}</span><b>${b.name}</b><small>${b.desc}</small></div>`).join('')}</div></section>
-    ${(() => { const L = EXERCISES.map((e) => ({ e, p: progressOf(e) })).filter((x) => x.p && x.p.pts.length).sort((a, b) => b.p.pct - a.p.pct);
-      return L.length ? `<section class="card"><h3>💪 Napredek pri vajah</h3>${L.map(({ e, p }) => `<a class="pr-row" href="#exercise/${e.id}"><span>${e.name}<br><small class="muted">${p.first} → ${p.last} ${p.unit}</small></span><b class="${p.pct >= 0 ? 'up' : 'down'}">${p.pct >= 0 ? '+' : ''}${p.pct}%</b></a>`).join('')}</section>` : ''; })()}
-    <section class="card"><h3>🏆 Osebni rekordi</h3>${Object.keys(state.prs).length ? Object.entries(state.prs).map(([id, v]) => `<div class="pr-row"><span>${byId[id]?.name || id}</span><b>${v} ${byId[id]?.type === 'time' ? 's' : '×'}</b></div>`).join('') : '<p class="muted small">Še ni rekordov.</p>'}</section>
     <section class="card"><h3>Zgodovina</h3>${H.length ? H.slice().reverse().slice(0, 30).map((h) => `<div class="hist"><div><b>${esc(h.title)}</b><small>${fmtDate(h.date)} · ${Math.round(h.durationSec / 60)} min · ${h.kcal} kcal</small></div>${h.verified ? `<span class="ai">${h.score}%</span>` : '<span class="muted small">ročno</span>'}</div>`).join('') : '<p class="muted small">Še ni treningov. Začni danes! 💪</p>'}</section>`);
-  $('#wadd').onclick = () => {
-    const kg = parseFloat($('#wkg').value); if (!kg) return;
-    const ex = state.weights.find((w) => w.date === today());
-    if (ex) ex.kg = kg; else state.weights.push({ date: today(), kg });
-    state.profile.weight = kg; save(); announceBadges(); routes.progress();
+  const bindStats = () => {
+    const st = $('#stats');
+    bindCharts(st);
+    st.querySelector('#st-period').onclick = (e) => { const b = e.target.closest('[data-per]'); if (!b) return; statPeriod = b.dataset.per; st.innerHTML = statsHtml(statPeriod, statEx); bindStats(); };
+    const sel = st.querySelector('#st-ex'); if (sel) sel.onchange = () => { statEx = sel.value; st.innerHTML = statsHtml(statPeriod, statEx); bindStats(); };
+    $('#wadd').onclick = () => {
+      const kg = parseFloat($('#wkg').value); if (!kg) return;
+      const ex = state.weights.find((w) => w.date === today());
+      if (ex) ex.kg = kg; else state.weights.push({ date: today(), kg });
+      state.profile.weight = kg; save(); announceBadges(); routes.progress();
+    };
   };
+  bindStats();
 };
 
 // ================= BLOKADA DRUŽBENIH OMREŽIJ =================

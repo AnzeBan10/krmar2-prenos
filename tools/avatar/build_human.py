@@ -385,7 +385,7 @@ def main():
     # žlebovi med mišicami in trebušne ploščice (da se mišice lepo vidijo na belem)
     gw = np.zeros(len(P))
     PAIRS = {('abs', 'chest'), ('chest', 'delts'), ('biceps', 'delts'), ('delts', 'triceps'), ('biceps', 'triceps'), ('abs', 'obliques'),
-             ('hamstrings', 'quads'), ('glutes', 'hamstrings'), ('lats', 'obliques'), ('lats', 'lower_back'), ('delts', 'traps'),
+             ('hamstrings', 'quads'), ('glutes', 'hamstrings'), ('lats', 'obliques'), ('delts', 'traps'),
              ('chest', 'obliques'), ('delts', 'rear_delts'), ('rear_delts', 'triceps'), ('biceps', 'forearms'), ('forearms', 'triceps'),
              ('calves', 'none'), ('lats', 'rear_delts')}
     for i in range(len(P)):
@@ -431,6 +431,30 @@ def main():
         gw[i] = max(gw[i], g)
     gw[H > .3] = 0
     for _ in range(2): gw = np.array([.4 * gw[i] + .6 * gw[nb[i]].mean() for i in range(len(P))])
+    # prostornina mišic: vsaka mišica se od svojih robov (žlebov) zaobli navzven -> izbočeni »trebuhi« mišic
+    import heapq
+    src = np.where(gw > .45)[0]
+    dist = np.full(len(P), np.inf); dist[src] = 0
+    hq_ = [(0.0, int(i)) for i in src]; heapq.heapify(hq_)
+    while hq_:
+        d0, i = heapq.heappop(hq_)
+        if d0 > dist[i] or d0 > .08: continue
+        for j2 in nb[i]:
+            nd = d0 + float(np.linalg.norm(P[j2] - P[i]))
+            if nd < dist[j2]: dist[j2] = nd; heapq.heappush(hq_, (nd, int(j2)))
+    AMP = {'chest': .012, 'delts': .013, 'rear_delts': .008, 'biceps': .011, 'triceps': .009, 'forearms': .005, 'abs': .006,
+           'obliques': .005, 'lats': .008, 'traps': .008, 'lower_back': .005, 'glutes': .006, 'quads': .012, 'hamstrings': .007, 'calves': .011}
+    WID = {'abs': .014, 'obliques': .016, 'forearms': .02}
+    amp = np.array([AMP.get(REGIONS[r], 0) for r in region]); wid = np.array([WID.get(REGIONS[r], .028) for r in region])
+    dd = np.where(np.isinf(dist), .08, dist)
+    bulge = amp * (1 - np.exp(-(dd / wid) ** 2))
+    bulge[H > .3] = 0
+    # pod hlačami ni izbočenja (sicer bi koža prebila blago); ob robu hlač mehak prehod
+    near = sh.astype(float)
+    for _ in range(4): near = np.array([max(near[i], near[nb[i]].mean()) for i in range(len(P))])
+    bulge *= (1 - near)
+    for _ in range(3): bulge = np.array([.5 * bulge[i] + .5 * bulge[nb[i]].mean() for i in range(len(P))])
+    P = P + N * bulge[:, None]
     P = P - N * (gw * .0105)[:, None]
     N = normals(P, T)
     # senčenje gub
