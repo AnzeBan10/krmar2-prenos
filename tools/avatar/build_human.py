@@ -235,7 +235,14 @@ def main():
         print(name, len(P2), 'oglišč', len(T2), 'trikotnikov', ('skrije %d' % len(dele)) if dele else '')
     X = ASSETS
     # oči kot pri kipu: bele, brez šarenice
-    proxy('eyes', os.path.join(DATA, 'eyes/low-poly/low-poly.mhclo'), None, None, 0, False, dict(color=WHITE, rough=.5))
+    # oči kot pri marmornem kipu: bele z nežno vrezano šarenico in zenico (iz teksture oči, v sivih tonih)
+    eye_src = os.path.join(DATA, 'eyes/materials/brown_eye.png')
+    im = Image.open(eye_src).convert('RGBA'); a = np.array(im).astype(np.float32)
+    lum = (a[..., :3] @ np.array([.3, .59, .11])) / 255
+    g = np.clip(.62 + .38 * lum / max(lum.max(), 1e-3), 0, 1) * 238
+    a[..., 0] = a[..., 1] = a[..., 2] = g
+    Image.fromarray(a.astype(np.uint8), 'RGBA').save('/tmp/statue_eye.png')
+    proxy('eyes', os.path.join(DATA, 'eyes/high-poly/high-poly.mhclo'), '/tmp/statue_eye.png', 'eyes.png', 256, True, dict(alphaTest=.3, rough=.45))
     proxy('shoes', f'{X}/clothes/shoes05/shoes05.mhclo', f'{X}/clothes/shoes05/shoes05_diffuse.png', 'shoes.jpg', 512, False, dict(rough=.6))
     # ---------------- telo ----------------
     keepF = [(f, ft) for f, ft in zip(Fb, FTb) if not all(v in hidden for v in f)]

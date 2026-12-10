@@ -216,8 +216,8 @@ export const EXERCISES = [
     steps: ['Lezi na klop, stopala trdno na tleh.', 'Ročki drži nad prsmi.', 'Spusti ročki ob prsi, komolci ~45° od telesa.', 'Potisni nazaj gor.'],
     mistakes: ['Odbijanje od prsi', 'Dvigovanje zadnjice', 'Komolci široko'],
     anim: { frames: [
-      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { el: [134, 118], wr: [134, 91] } }, d: 800, hold: 150, label: 'Vdih – spusti' },
-      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { el: [126, 160], wr: [127, 134] } }, d: 800, hold: 200, label: 'Izdih – potisni' },
+      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: -1 }, armN: { el: [134, 118], wr: [134, 91] } }, d: 800, hold: 150, label: 'Vdih – spusti' },
+      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: -1 }, armN: { el: [126, 160], wr: [127, 134] } }, d: 800, hold: 200, label: 'Izdih – potisni' },
     ] },
     track: { metric: 'elbow', dir: 1, start: 100, end: 150, target: 160, targetMsg: 'Potisni do iztegnjenih rok', returnMsg: 'Spusti ročki do prsi', rules: [] },
   },
@@ -249,8 +249,8 @@ export const EXERCISES = [
     steps: ['Lezi na klop, oči pod palico.', 'Prijem malo širši od ramen, lopatice stisnjene.', 'Spusti palico na spodnji del prsi.', 'Potisni navzgor do iztegnjenih rok.'],
     mistakes: ['Odbijanje palice od prsi', 'Dvigovanje zadnjice s klopi', 'Neenakomeren potisk'],
     anim: { frames: [
-      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { el: [134, 118], wr: [134, 91] }, plate: 13 }, d: 900, hold: 150, label: 'Spusti do prsi' },
-      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 }, armN: { el: [126, 160], wr: [127, 134] }, plate: 13 }, d: 900, hold: 200, label: 'Potisni gor' },
+      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: -1 }, armN: { el: [134, 118], wr: [134, 91] }, plate: 13 }, d: 900, hold: 150, label: 'Spusti do prsi' },
+      { p: { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: -1 }, armN: { el: [126, 160], wr: [127, 134] }, plate: 13 }, d: 900, hold: 200, label: 'Potisni gor' },
     ] },
     track: { metric: 'elbow', dir: 1, start: 100, end: 150, target: 160, targetMsg: 'Potisni do iztegnjenih rok', returnMsg: 'Spusti palico do prsi', rules: [] },
   },
@@ -403,7 +403,7 @@ export const EXERCISES = [
 const base = (id) => EXERCISES.find((e) => e.id === id);
 const PUSH = base('pushup');
 const bench = (x, y, w) => [{ type: 'bench', x, y, w }];
-const LY = { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: 1 } }; // leže na klopi
+const LY = { hip: [82, 146], torso: 90, headA: 92, legN: { t: [46, ST], bend: -1 } }; // leže na klopi
 const BENT = { hip: [82, 112], torso: 128, legN: { t: [104, ST] }, legF: { t: [98, ST] } }; // predklon
 const BACK = { hip: [100, 172], torso: -90, headA: -92 }; // leže na hrbtu
 
@@ -639,6 +639,78 @@ for (const [id, r] of [['lat_pulldown', 0.65], ['cable_row', 0.65], ['leg_press'
 
 // brez slike lika (MuscledeX) – skrito iz seznamov
 for (const id of ['wall_sit', 'bike', 'treadmill_run']) { const e = EXERCISES.find((x) => x.id === id); if (e) e.hidden = true; }
+// ===== DODATNE VAJE (različice z istim, preverjenim gibom) =====
+const V = (id, over) => { const b = EXERCISES.find((e) => e.id === id); return { ...b, alt: undefined, load: undefined, skill: undefined, hidden: undefined, ...over, variantOf: id }; };
+const slow = (frames, k) => frames.map((f) => ({ ...f, d: Math.round(f.d * k), hold: Math.round((f.hold || 0) * k) }));
+EXERCISES.push(
+  // PRSI
+  V('db_bench', { id: 'db_fly', name: 'Razpiranje z ročkami na klopi (fly)', muscles: ['chest', 'shoulders'], level: 2,
+    steps: ['Leži na klopi, ročki nad prsmi, dlani obrnjeni druga proti drugi.', 'Komolca rahlo pokrči in ju drži tako ves čas.', 'V loku razpri roke vstran, dokler ne začutiš raztega v prsih.', 'V istem loku stisni ročki nazaj nad prsi.'],
+    mistakes: ['Prenizko spuščanje (ramena)', 'Iztegnjeni komolci', 'Pretežki ročki'] }),
+  V('pushup', { id: 'tempo_pushup', name: 'Počasne sklece (3 s dol)', level: 2,
+    anim: { frames: slow(EXERCISES.find((e) => e.id === 'pushup').anim.frames, 1.8) },
+    steps: ['Začni v položaju za sklece, telo ravno.', 'Spuščaj se počasi – šteješ do 3.', 'Na dnu se za trenutek ustavi.', 'Hitro potisni gor.'],
+    mistakes: ['Prehitro spuščanje', 'Povešeni boki', 'Premajhen obseg'] }),
+  V('decline_pushup', { id: 'feet_up_wide_pushup', name: 'Široke sklece z nogami na klopi', muscles: ['chest', 'shoulders', 'triceps'], level: 3,
+    steps: ['Noge položi na klop, dlani široko na tla.', 'Telo ravno, trebuh stisnjen.', 'Spusti prsi proti tlom, komolci vstran.', 'Potisni se gor – poudarek na zgornjem delu prsi.'] }),
+  // HRBET
+  V('db_row', { id: 'db_single_row', name: 'Enoročno veslanje z ročko', muscles: ['back', 'biceps'], level: 1,
+    steps: ['Eno koleno in roko nasloni na klop, hrbet vodoraven.', 'Ročko drži v drugi roki pod ramo.', 'Povleci ročko proti boku, komolec gre ob telesu nazaj.', 'Počasi spusti. Naredi vse ponovitve, nato zamenjaj stran.'],
+    mistakes: ['Obračanje trupa', 'Vlečenje z roko namesto s hrbtom'] }),
+  V('superman', { id: 'superman_hold', name: 'Superman zadrževanje', type: 'time', level: 1,
+    steps: ['Leži na trebuhu, roke iztegnjene naprej.', 'Hkrati dvigni roke, prsi in noge od tal.', 'Zadrži položaj, pogled proti tlom.', 'Diha enakomerno.'],
+    mistakes: ['Zabijanje glave nazaj', 'Prenizek dvig'] }),
+  // RAMENA
+  V('db_press', { id: 'arnold_press', name: 'Arnoldov potisk', muscles: ['shoulders', 'triceps'], level: 2,
+    steps: ['Ročki drži pred obrazom, dlani obrnjene k tebi.', 'Med potiskom gor zavrti dlani naprej.', 'Na vrhu iztegni roke.', 'Med spuščanjem dlani zavrti nazaj k sebi.'],
+    mistakes: ['Usločen hrbet', 'Prehiter gib', 'Nepopoln obrat'] }),
+  V('db_press', { id: 'bb_ohp', name: 'Potisk palice nad glavo (vojaški potisk)', eq: ['barbell'], props: ['bb'], level: 3,
+    anim: { frames: EXERCISES.find((e) => e.id === 'db_press').anim.frames.map((f) => ({ ...f, p: { ...f.p, plate: 13 } })) },
+    steps: ['Palico drži na zgornjem delu prsi, prijem malo širši od ramen.', 'Stisni zadnjico in trebuh.', 'Potisni palico naravnost nad glavo, glava gre skozi »okno«.', 'Nadzorovano spusti na prsi.'],
+    mistakes: ['Usločen spodnji hrbet', 'Palica gre naprej', 'Pomoč z nogami'] }),
+  V('db_lateral', { id: 'lateral_hold', name: 'Zadrževanje odročenja', type: 'time', level: 2,
+    steps: ['Dvigni ročki vstran do višine ramen.', 'Zadrži položaj, komolca rahlo pokrčena.', 'Ramena drži spuščena stran od ušes.', 'Diha enakomerno.'],
+    mistakes: ['Dvigovanje ramen', 'Roke padajo pod višino ramen'] }),
+  // BICEPS
+  V('db_curl', { id: 'zottman_curl', name: 'Zottmanov upogib', muscles: ['biceps', 'forearms'],
+    steps: ['Dvigni ročki z dlanmi obrnjenimi gor.', 'Na vrhu zavrti dlani navzdol.', 'Počasi spusti z dlanmi navzdol.', 'Spodaj zavrti nazaj in ponovi.'],
+    mistakes: ['Zibanje s trupom', 'Prehitro spuščanje'] }),
+  V('bb_curl', { id: 'bb_reverse_curl', name: 'Upogib s palico z nadprijemom', muscles: ['biceps', 'forearms'],
+    steps: ['Palico primi z nadprijemom (dlani navzdol) v širini ramen.', 'Komolci ob telesu.', 'Dvigni palico do ramen.', 'Počasi spusti.'],
+    mistakes: ['Upogibanje zapestij', 'Zamah s trupom'] }),
+  V('db_curl', { id: 'slow_curl', name: 'Počasni upogib z ročkami (4 s dol)', anim: { frames: slow(EXERCISES.find((e) => e.id === 'db_curl').anim.frames, 1.7) },
+    steps: ['Dvigni ročki do ramen.', 'Na vrhu stisni biceps za 1 s.', 'Spuščaj počasi – šteješ do 4.', 'Spodaj popolnoma iztegni roke.'],
+    mistakes: ['Prehitro spuščanje', 'Komolci gredo naprej'] }),
+  // TRICEPS
+  V('bb_bench', { id: 'close_bench', name: 'Ozki potisk s prsi (triceps)', muscles: ['triceps', 'chest'], level: 3,
+    steps: ['Leži na klopi, palico primi v širini ramen.', 'Komolci ostanejo tesno ob telesu.', 'Spusti palico na spodnji del prsi.', 'Potisni gor s tricepsi.'],
+    mistakes: ['Prijem preozek (zapestja)', 'Komolci gredo vstran'] }),
+  V('bench_dip', { id: 'slow_dip', name: 'Počasni dipi na klopi', muscles: ['triceps', 'chest'], anim: { frames: slow(EXERCISES.find((e) => e.id === 'bench_dip').anim.frames, 1.7) },
+    steps: ['Dlani na rob klopi, noge iztegnjene.', 'Spuščaj se počasi 3 s, komolci nazaj.', 'Spodaj se za trenutek ustavi.', 'Potisni se gor.'] }),
+  // MEČA
+  V('calf_raise', { id: 'db_calf_raise', name: 'Dvig na prste z ročkami', eq: ['dumbbell'], props: ['db'], level: 1,
+    steps: ['Stoj pokončno z ročkama ob telesu.', 'Dvigni se čim višje na prste.', 'Na vrhu zadrži 1 s.', 'Počasi spusti pete.'] }),
+  V('calf_raise', { id: 'slow_calf_raise', name: 'Počasni dvig na prste', anim: { frames: slow(EXERCISES.find((e) => e.id === 'calf_raise').anim.frames, 1.8) },
+    steps: ['Stoj na robu stopnice ali na tleh.', 'Počasi se dvigni na prste (2 s).', 'Na vrhu zadrži 2 s.', 'Počasi spusti (3 s).'] }),
+  // ZADNJICA / NOGE
+  V('lunge', { id: 'reverse_lunge', name: 'Vzvratni izpadni korak', muscles: ['glutes', 'legs'],
+    steps: ['Stoj pokončno.', 'Z eno nogo naredi velik korak nazaj.', 'Spusti zadnje koleno skoraj do tal, sprednje koleno nad gležnjem.', 'Odrini se nazaj v stoj.'] }),
+  V('sumo_squat', { id: 'db_sumo_squat', name: 'Sumo počep z ročko', eq: ['dumbbell'], props: ['db'], muscles: ['glutes', 'legs'], level: 2,
+    steps: ['Stopala zelo široko, prsti obrnjeni ven.', 'Ročko drži z obema rokama med nogami.', 'Počepni, kolena potiskaj ven.', 'Dvigni se in stisni zadnjico.'] }),
+  V('hip_thrust', { id: 'db_hip_thrust', name: 'Dvig bokov z ročko', eq: ['bench', 'dumbbell'], props: ['db'], level: 2,
+    steps: ['Zgornji del hrbta nasloni na klop, ročko položi na boke.', 'Stopala v širini bokov.', 'Dvigni boke, da je telo vodoravno.', 'Na vrhu stisni zadnjico, počasi spusti.'] }),
+  // TREBUH
+  V('crunch', { id: 'bicycle_crunch', name: 'Kolesarski trebušnjaki', muscles: ['core'], level: 2,
+    steps: ['Leži na hrbtu, roke za glavo.', 'Dvigni ramena in noge od tal.', 'Komolec vodi proti nasprotnemu kolenu.', 'Izmenjuj strani počasi in nadzorovano.'] }),
+  V('leg_raise', { id: 'flutter_kicks', name: 'Škarje (flutter kicks)', muscles: ['core'], level: 2,
+    steps: ['Leži na hrbtu, roke ob telesu ali pod zadnjico.', 'Spodnji del hrbta pritisni v tla.', 'Dvigni noge malo od tal.', 'Izmenično hitro dviguj in spuščaj nogi.'] }),
+  V('plank', { id: 'plank_tap', name: 'Deska z dotiki ramen', type: 'time', level: 2,
+    steps: ['Postavi se v desko na iztegnjenih rokah.', 'Z eno roko se dotakni nasprotne rame.', 'Izmenjuj roki, boki ostanejo mirni.', 'Trebuh ves čas stisnjen.'] }),
+);
+for (const [id, l] of [['db_fly', ['db', 0.16]], ['db_single_row', ['db', 0.4]], ['arnold_press', ['db', 0.2]], ['bb_ohp', ['bb', 0.6]], ['lateral_hold', ['db', 0.06]], ['zottman_curl', ['db', 0.14]],
+  ['bb_reverse_curl', ['bb', 0.32]], ['slow_curl', ['db', 0.13]], ['close_bench', ['bb', 0.8]], ['db_calf_raise', ['db', 0.3]], ['db_sumo_squat', ['db1', 0.45]], ['db_hip_thrust', ['db1', 0.5]]]) {
+  const e = EXERCISES.find((x) => x.id === id); if (e) e.load = { kind: l[0], ratio: l[1] };
+}
 export const byId = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 
 export function availableFor(eqList) {

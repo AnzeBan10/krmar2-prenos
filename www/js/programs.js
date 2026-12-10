@@ -1,14 +1,14 @@
 // Programi: split treningi po delih telesa, sestavljalnik, načrti do cilja in 30-dnevni izzivi
 import { EXERCISES, byId, availableFor, canTrack } from './exercises.js';
-import { state, SKILLS } from './store.js';
+import { state, SKILLS, addDays, today } from './store.js';
 import { REP_GOALS } from './weights.js';
 
 export const FOCUS = {
-  chest: { name: 'Prsi', icon: '🫁', muscles: ['chest'], finisher: 'triceps' },
-  back: { name: 'Hrbet', icon: '🔙', muscles: ['back'], finisher: 'biceps' },
+  chest: { name: 'Prsi', icon: '🫁', muscles: ['chest'] },
+  back: { name: 'Hrbet', icon: '🔙', muscles: ['back'] },
   legs: { name: 'Noge', icon: '🦵', muscles: ['legs', 'glutes', 'calves'] },
   arms: { name: 'Roke', icon: '💪', muscles: ['biceps', 'triceps'] },
-  shoulders: { name: 'Ramena', icon: '🏔️', muscles: ['shoulders'], finisher: 'core' },
+  shoulders: { name: 'Ramena', icon: '🏔️', muscles: ['shoulders'] },
   core: { name: 'Trebuh', icon: '🍫', muscles: ['core'] },
   glutes: { name: 'Zadnjica', icon: '🍑', muscles: ['glutes', 'legs'] },
   push: { name: 'Potisk (prsi, ramena, triceps)', short: 'Potisk', icon: '⬆️', muscles: ['chest', 'shoulders', 'triceps'] },
@@ -20,13 +20,28 @@ export const FOCUS = {
 };
 
 // razpored po dnevih (split) glede na število treningov na teden
+// vsak trening = en del telesa; deli se vrtijo po vrsti ne glede na število dni
 export const SPLITS = {
-  2: ['upper', 'legs'],
-  3: ['push', 'pull', 'legs'],
-  4: ['chest', 'back', 'legs', 'armsh'],
+  2: ['chest', 'back', 'legs', 'shoulders', 'arms'],
+  3: ['chest', 'back', 'legs', 'shoulders', 'arms'],
+  4: ['chest', 'back', 'legs', 'shoulders', 'arms'],
   5: ['chest', 'back', 'legs', 'shoulders', 'arms'],
   6: ['chest', 'back', 'legs', 'shoulders', 'arms', 'core'],
 };
+// ===== DNEVI POČITKA (izbere jih uporabnik) =====
+export const WEEKDAYS = [[1, 'Pon'], [2, 'Tor'], [3, 'Sre'], [4, 'Čet'], [5, 'Pet'], [6, 'Sob'], [0, 'Ned']];
+export function restDays() {
+  const r = state.prefs?.restDays;
+  if (Array.isArray(r) && r.length) return r;
+  const n = Math.max(2, Math.min(6, state.profile.daysPerWeek || 4));
+  const tr = TRAIN_DAYS[n].map((i) => (i + 1) % 7); // 0 = ponedeljek -> JS getDay
+  return [0, 1, 2, 3, 4, 5, 6].filter((w) => !tr.includes(w));
+}
+const progStart = () => state.activeProgram?.start || today();
+const weekdayOf = (d) => new Date(addDays(progStart(), d) + 'T12:00').getDay();
+export const isRestDow = (d) => restDays().includes(weekdayOf(d));
+// če si je uporabnik sam izbral dneve počitka, veljajo za vse programe
+const userRest = (d) => (Array.isArray(state.prefs?.restDays) && state.prefs.restDays.length ? isRestDow(d) : null);
 const TRAIN_DAYS = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] };
 
 export const prefs = () => ({ exCount: 5, sets: 3, repGoal: 'hyper', ...(state.prefs || {}) });
@@ -84,11 +99,12 @@ export function estimateMinutes(items) {
 }
 
 function splitDay(d, goalOverride, weekOffset = 0) {
-  const n = Math.max(2, Math.min(6, state.profile.daysPerWeek || 4));
-  const days = TRAIN_DAYS[n], split = SPLITS[n], dow = d % 7;
-  if (!days.includes(dow)) return { rest: true, title: 'Dan počitka', note: 'Mišice rastejo med počitkom. Lahek sprehod ali raztezanje.' };
+  if (isRestDow(d)) return { rest: true, title: 'Dan počitka', note: 'Mišice rastejo med počitkom. Lahek sprehod ali raztezanje.' };
+  const R = restDays(), nTrain = 7 - R.length;
+  const split = SPLITS[Math.max(2, Math.min(6, nTrain))];
+  let k = 0; for (let j = 0; j < d; j++) if (!R.includes(weekdayOf(j))) k++;
   const week = Math.floor(d / 7) + weekOffset;
-  const key = split[(Math.floor(d / 7) * days.length + days.indexOf(dow)) % split.length];
+  const key = split[k % split.length];
   const F = FOCUS[key];
   return { title: `${F.icon} ${F.short || F.name}`, focus: key, items: buildWorkout(key, { seed: week, repGoal: goalOverride || prefs().repGoal }) };
 }
@@ -143,7 +159,7 @@ function goalProgram(g) {
     id: g.id, goal: true, name: g.name, emoji: g.icon, days: 84, color: '#3dd6ff', needs: g.need,
     desc: 'Načrt se sproti prilagaja tvojemu rekordu: zadnja serija vsakega treninga je »do odpovedi« in AI posodobi tvoj rekord.',
     day(d) {
-      if (![0, 2, 4].includes(d % 7)) return { rest: true, title: 'Počitek', note: 'Za napredek je počitek enako pomemben kot trening.' };
+      if (userRest(d) ?? ![0, 2, 4].includes(d % 7)) return { rest: true, title: 'Počitek', note: 'Za napredek je počitek enako pomemben kot trening.' };
       const s = goalStatus(g);
       const items = g.day(s.M, s.st).filter((i) => byId[i.id]);
       return { title: `${g.icon} ${s.stageName || 'Trening do cilja'} · rekord ${s.M}${g.unit}`, items };
@@ -172,7 +188,7 @@ export const PROGRAMS = [
     id: 'squat30', name: '30-dnevni izziv počepov', emoji: '🍑', days: 30, color: '#ff8a3d', challenge: true,
     desc: 'Od nekaj počepov do več kot 100 na dan. AI preverja globino vsakega počepa.',
     day(d) {
-      if (d % 4 === 3) return { rest: true, title: 'Počitek' };
+      if (userRest(d) ?? d % 4 === 3) return { rest: true, title: 'Počitek' };
       const r = Math.round((10 + d * 1.6) * [0.7, 1, 1.3][(state.profile.level || 1) - 1]);
       return { title: `Dan ${d + 1}: ${r * 3} počepov`, items: [{ id: 'squat', sets: 3, reps: r, rest: 40 }] };
     },
@@ -181,7 +197,7 @@ export const PROGRAMS = [
     id: 'push30', name: '30-dnevni izziv sklec', emoji: '💪', days: 30, color: '#3dd6ff', challenge: true,
     desc: 'Zgradi moč prsi in rok.',
     day(d) {
-      if (d % 4 === 3) return { rest: true, title: 'Počitek' };
+      if (userRest(d) ?? d % 4 === 3) return { rest: true, title: 'Počitek' };
       const r = Math.max(3, Math.round((5 + d * 0.7) * [0.7, 1, 1.3][(state.profile.level || 1) - 1]));
       return { title: `Dan ${d + 1}: ${r * 4} sklec`, items: [{ id: 'pushup', sets: 4, reps: r, rest: 60 }] };
     },
@@ -190,7 +206,7 @@ export const PROGRAMS = [
     id: 'plank28', name: '28-dnevni izziv deske', emoji: '🧱', days: 28, color: '#b03dff', challenge: true,
     desc: 'Od 20 sekund do več kot 2 minut.',
     day(d) {
-      if (d % 7 === 6) return { rest: true, title: 'Počitek' };
+      if (userRest(d) ?? d % 7 === 6) return { rest: true, title: 'Počitek' };
       const s = Math.round((20 + d * 4.5) * [0.7, 1, 1.3][(state.profile.level || 1) - 1]);
       return { title: `Dan ${d + 1}: deska ${s} s`, items: [{ id: 'plank', sets: 2, sec: s, rest: 60 }] };
     },
@@ -199,7 +215,7 @@ export const PROGRAMS = [
     id: 'hiit21', name: '21-dnevni HIIT', emoji: '🔥', days: 21, color: '#ff3d6e', challenge: true,
     desc: 'Kratki intenzivni krožni treningi za kurjenje kalorij.',
     day(d) {
-      if (d % 7 === 3 || d % 7 === 6) return { rest: true, title: 'Aktivni počitek' };
+      if (userRest(d) ?? (d % 7 === 3 || d % 7 === 6)) return { rest: true, title: 'Aktivni počitek' };
       return { title: `HIIT krog ${d + 1}`, items: buildWorkout('cardio', { seed: d, sets: 3, exCount: 5 }) };
     },
   },

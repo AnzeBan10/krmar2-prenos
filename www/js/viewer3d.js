@@ -262,7 +262,11 @@ export function mount3D(container, ex, opts = {}) {
         const fix = (v, x) => (view === 'side' ? v.setX(x) : v);
         ik2(side + 'UpLeg', side + 'Leg', side + 'Foot', fix(P3(q.an, view), hx), fix(P3(q.kn, view), hx).add(fwd.clone().multiplyScalar(0.02)));
         aim(bones[side + 'Foot'], side + 'ToeBase', D3(q.an, q.toe, view));
-        ik2(side + 'Arm', side + 'ForeArm', side + 'Hand', fix(P3(q.wr, view), sx), fix(P3(q.el, view), sx));
+        // roka glede na dejansko 3D ramo (trup 3D lika je drugačne dolžine kot na risbi)
+        const sh3 = wp(bones[side + 'Arm']), rel = (pt) => P3(pt, view).sub(P3(q.sh, view));
+        const wrT = sh3.clone().add(rel(q.wr)), elT = sh3.clone().add(rel(q.el));
+        if (view === 'side') { wrT.x = sx; elT.x = sx; }
+        ik2(side + 'Arm', side + 'ForeArm', side + 'Hand', wrT, elT);
       }
       root.updateMatrixWorld(true);
       // stik s tlemi: točke, ki so v animaciji na tleh, postavi na tla
@@ -271,11 +275,43 @@ export function mount3D(container, ex, opts = {}) {
         let minY = Infinity;
         for (const [pt, bn] of cands) if (pt[1] >= GROUND - 7 && bones[bn]) minY = Math.min(minY, wp(bones[bn]).y);
         if (minY < Infinity) { const dy = 0.035 - minY; hips.position.copy(hips.parent.worldToLocal(wp(hips).add(new THREE.Vector3(0, dy, 0)))); root.updateMatrixWorld(true); }
+        // sklece/deska (od strani): če so na tleh hkrati noge in dlani, telo zasuči okoli prstov, da dlani pridejo do tal
+        if (view === 'side') {
+          const elbowDown = (bn) => (bn === 'RightHand' ? j.elN : j.elF)[1] >= GROUND - 14; // deska na podlakteh
+          const handsOn = cands.filter(([pt, bn]) => bn.endsWith('Hand') && pt[1] >= GROUND - 7 && !elbowDown(bn)).map(([, bn]) => bn);
+          const feetOn = cands.filter(([pt, bn]) => !bn.endsWith('Hand') && pt[1] >= GROUND - 7).map(([, bn]) => bn);
+          if (handsOn.length && feetOn.length) {
+            const piv = feetOn.map((bn) => wp(bones[bn])).reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / feetOn.length);
+            const hand = handsOn.map((bn) => wp(bones[bn])).reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / handsOn.length);
+            const vy = hand.y - piv.y, vz = hand.z - piv.z, L = Math.hypot(vy, vz), ty = 0.045 - piv.y;
+            if (L > 0.3 && hand.y > 0.07 && Math.abs(ty) < L) {
+              const a0 = Math.atan2(vy, vz), a1 = Math.atan2(ty, Math.sign(vz) * Math.sqrt(L * L - ty * ty));
+              const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a0 - a1);
+              const hw = wp(hips).sub(piv).applyQuaternion(q).add(piv);
+              const hq = new THREE.Quaternion(); hips.getWorldQuaternion(hq); hq.premultiply(q);
+              const pq = new THREE.Quaternion(); hips.parent.getWorldQuaternion(pq);
+              hips.quaternion.copy(pq.invert().multiply(hq));
+              hips.position.copy(hips.parent.worldToLocal(hw));
+              root.updateMatrixWorld(true);
+            }
+          }
+        }
+        // dlani, ki so v animaciji na tleh, naj se res dotikajo tal (roke 3D lika so drugačne dolžine kot pri 2D)
+        for (const [pt, bn] of cands) {
+          if (!bn.endsWith('Hand') || pt[1] < GROUND - 7) continue;
+          if (view === 'side' && (bn === 'RightHand' ? j.elN : j.elF)[1] >= GROUND - 14) continue;
+          const sd = bn.replace('Hand', ''), h = wp(bones[bn]);
+          if (h.y > 0.05) { ik2(sd + 'Arm', sd + 'ForeArm', sd + 'Hand', new THREE.Vector3(h.x, 0.04, h.z), wp(bones[sd + 'ForeArm']).add(new THREE.Vector3(0, 0.05, 0))); }
+          // dlan položi ravno na tla, prsti naprej (v smeri glave)
+          const fw = view === 'front' ? new THREE.Vector3(0, -0.15, 1) : new THREE.Vector3(0, -0.15, Math.sign(wp(bones.Head).z - wp(hips).z) || 1);
+          aim(bones[sd + 'Hand'], sd + 'HandEnd', fw.normalize());
+        }
+        root.updateMatrixWorld(true);
       }
       // rekviziti na dlaneh
       const pr = p.props || ex.props || [];
       const hR = wp(bones.RightHand), hL = wp(bones.LeftHand);
-      const palm = (b) => { const h = wp(b), f = wp(b.children.find((c) => c.isBone) || b); return h.add(f.sub(h).multiplyScalar(1.4)); };
+      const palm = (b) => { const h = wp(b), f = wp(b.children.find((c) => c.isBone) || b); return h.add(f.sub(h).multiplyScalar(0.55)); };
       const pR = palm(bones.RightHand), pL = palm(bones.LeftHand);
       dbs[0].visible = dbs[1].visible = pr.includes('db');
       if (pr.includes('db')) { dbs[0].position.copy(pR); dbs[1].position.copy(pL); }
@@ -299,13 +335,20 @@ export function mount3D(container, ex, opts = {}) {
     floor.position.y = 0; grid.position.set(center.x, 0.001, center.z);
     key.target.position.copy(center); scene.add(key.target);
 
+    // mehke kontaktne sence pod dlanmi in stopali (lik ne »lebdi«)
+    const blobTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,0.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })();
+    const blobs = ['RightHand', 'LeftHand', 'RightFoot', 'LeftFoot', 'RightToeBase', 'LeftToeBase', 'Hips'].map((n) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.renderOrder = 1; scene.add(m); return [n, m];
+    });
+    const updBlobs = () => { for (const [n, m] of blobs) { const p = wp(bones[n]); const h = Math.max(0, p.y); const k = n === 'Hips' ? 0.5 : 0.14; m.position.set(p.x, 0.003, p.z); m.scale.setScalar(k * (1 + h * 1.5)); m.material.opacity = Math.max(0, 1 - h / (n === 'Hips' ? 1.2 : 0.35)); } };
     const t0 = performance.now();
     let lastIdx = -1;
     const loop = (now) => {
       if (stopped) return;
       if (!container.isConnected) { stop(); return; }
       const { pose, idx, label } = poseAt(ex, (now - t0) * (opts.speed || 1));
-      applyPose(pose);
+      applyPose(pose); updBlobs();
       if (idx !== lastIdx) { lastIdx = idx; opts.onPhase && opts.onPhase(idx, label); }
       const dist = radius / Math.tan((camera.fov * Math.PI) / 360) * (camera.aspect < 1 ? 1.25 / camera.aspect : 1);
       const baseAz = front ? 0 : -Math.PI / 2; // od strani: kamera na -X

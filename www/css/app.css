@@ -410,3 +410,10 @@ button.item { width: 100%; text-align: left; border: 0; }
 .sth img { width: 100%; height: 100%; object-fit: cover; }
 .sth span { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; text-align: center; }
 .sth.ok { border-color: #3ecf8e; } .sth.no { border-color: #e5484d; }
+/* dnevi počitka */
+.wd-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 8px 0; }
+.wd-row button { border: 1px solid #2c323c; background: #1a1e25; color: #dfe4ea; border-radius: 12px; padding: 8px 0 6px; font: 600 13px/1.2 inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.wd-row button small { font-size: 15px; }
+.wd-row button.on { background: rgba(34, 197, 94, .14); border-color: #22c55e; color: #fff; }
+.rest-link { display: flex; gap: 12px; align-items: center; text-decoration: none; color: inherit; margin-top: 10px; }
+.rest-link > span { font-size: 24px; } .rest-link small { display: block; }

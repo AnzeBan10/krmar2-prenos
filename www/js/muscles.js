@@ -28,7 +28,17 @@ export const EX_REGIONS = {
   sumo_squat: R(['quads', 'glutes']), bulgarian: R(['quads', 'glutes'], ['hamstrings']), jump_squat: R(['quads', 'glutes'], ['calves']), hip_thrust: R(['glutes'], ['hamstrings']),
   donkey_kick: R(['glutes']), lat_pulldown: R(['lats'], ['biceps', 'rear_delts']), cable_row: R(['lats'], ['rear_delts', 'biceps', 'traps']),
   leg_press: R(['quads', 'glutes'], ['hamstrings']), leg_extension: R(['quads']), triceps_pushdown: R(['triceps']), leg_raise: R(['abs'], ['obliques']), dead_bug: R(['abs'], ['obliques']),
-};
+};Object.assign(EX_REGIONS, {
+  db_single_row: R(['lats'], ['rear_delts', 'biceps', 'traps']), superman_hold: R(['lower_back'], ['glutes', 'hamstrings']),
+  db_fly: R(['chest'], ['delts']), tempo_pushup: R(['chest'], ['triceps', 'delts', 'abs']), feet_up_wide_pushup: R(['chest', 'delts'], ['triceps']),
+  arnold_press: R(['delts'], ['triceps', 'traps']), bb_ohp: R(['delts'], ['triceps', 'traps', 'abs']), lateral_hold: R(['delts'], ['traps']),
+  zottman_curl: R(['biceps', 'forearms']), bb_reverse_curl: R(['forearms', 'biceps']), slow_curl: R(['biceps'], ['forearms']),
+  close_bench: R(['triceps'], ['chest', 'delts']), slow_dip: R(['triceps'], ['chest', 'delts']),
+  db_calf_raise: R(['calves']), slow_calf_raise: R(['calves']), reverse_lunge: R(['glutes', 'quads'], ['hamstrings']),
+  db_sumo_squat: R(['glutes', 'quads'], ['hamstrings']), db_hip_thrust: R(['glutes'], ['hamstrings']),
+  bicycle_crunch: R(['abs', 'obliques']), flutter_kicks: R(['abs'], ['quads']), plank_tap: R(['abs', 'obliques'], ['delts']),
+});
+
 export const exercisesFor = (region) => [...Object.entries(EX_REGIONS).filter(([, v]) => v.p.includes(region)), ...Object.entries(EX_REGIONS).filter(([, v]) => v.s.includes(region))].map(([id]) => id);
 
 export const WEEK_TARGET = 10; // priporočeno: ~10 serij na mišico na teden
